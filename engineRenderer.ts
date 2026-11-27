@@ -665,8 +665,9 @@ const drawFlightTrail = (ctx: CanvasRenderingContext2D, entity: Entity, radius: 
 
 const comboEnergy = ['36 182 255', '46 194 255', '53 207 255', '62 224 255', '101 243 255', '255 167 51'];
 const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', '206 143 255', '221 159 255', '255 136 221'];
+const comboGlow = new WeakMap<Entity, { count: number; startedAt: number | null }>();
 
-export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, reduceMotion: boolean) => {
+export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean) => {
   const radius = ball.radius ?? 0;
   if (!Number.isFinite(radius) || radius <= 0) return;
 
@@ -677,6 +678,37 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, reduceMoti
   const rim = ball.isEntangled ? '#ead5ff' : combo >= 5 ? '#fff0ae' : '#c8f7ff';
   ctx.save();
   if (!reduceMotion) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
+
+  const glow = comboGlow.get(ball) ?? { count: combo, startedAt: null };
+  if (combo !== glow.count) {
+    glow.startedAt = combo > glow.count && combo <= 5 ? time : null;
+    glow.count = combo;
+  }
+  comboGlow.set(ball, glow);
+
+  if (tier > 0) {
+    const haloRadius = radius + (tier === 5 ? 8 : 2 + tier);
+    const halo = ctx.createRadialGradient(x, y, radius * 0.9, x, y, haloRadius);
+    halo.addColorStop(0, `rgb(${energy} / ${tier === 5 ? 0.58 : 0.21 + tier * 0.065})`);
+    halo.addColorStop(1, `rgb(${energy} / 0)`);
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (!reduceMotion && glow.startedAt !== null) {
+    const progress = (time - glow.startedAt) / (tier === 5 ? 260 : 170);
+    if (progress >= 0 && progress < 1) {
+      const spread = tier === 5 ? 11 : 5 + tier;
+      const ringRadius = radius + 1.5 + spread * progress;
+      ctx.strokeStyle = `rgb(${energy} / ${(1 - progress) * (tier === 5 ? 0.95 : 0.72)})`;
+      ctx.lineWidth = tier === 5 ? 2 : 1.2;
+      ctx.beginPath();
+      ctx.arc(x, y, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
 
   ctx.shadowColor = `rgb(${energy} / 0.72)`;
   ctx.shadowBlur = Math.min(radius * (tier === 5 ? 2 : 1.1 + tier * 0.13), 16);
