@@ -55,14 +55,12 @@ export const drawReboundWalls = (ctx: CanvasRenderingContext2D, width: number, h
 const artReady = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
 type RGB = readonly [number, number, number];
-type PaddleTone = { shadow: RGB; highlight: RGB };
+type PaddleTone = { shadow: RGB; highlight: RGB; glow?: RGB };
 
-const paddleTones = {
-  rail: { shadow: [7, 16, 34], highlight: [112, 209, 252] },
+const paddleCoreTones = {
   core: { shadow: [12, 13, 32], highlight: [208, 194, 250] },
-  protectedCore: { shadow: [12, 13, 32], highlight: [222, 228, 255] },
-  burstRail: { shadow: [10, 17, 33], highlight: [236, 195, 133] },
-  burstCore: { shadow: [12, 13, 32], highlight: [255, 231, 192] },
+  protectedCore: { shadow: [34, 27, 79], highlight: [231, 219, 255], glow: [148, 108, 255] },
+  burstCore: { shadow: [55, 26, 18], highlight: [255, 249, 177], glow: [255, 158, 37] },
 } satisfies Record<string, PaddleTone>;
 
 const paddleTints = new Map<PaddleTone, { middle: CanvasImageSource; end: CanvasImageSource }>();
@@ -88,7 +86,7 @@ const tintPaddlePiece = (image: HTMLImageElement, tone: PaddleTone): CanvasImage
   return piece;
 };
 
-const drawPaddleStrip = (
+const drawPaddleCore = (
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -100,15 +98,15 @@ const drawPaddleStrip = (
   const endWidth = Math.min(height * 0.75, width * 0.4);
   ctx.save();
   const highlight = tone.highlight.join(' ');
-  if (glow > 0) {
-    ctx.shadowColor = `rgb(${highlight} / 0.65)`;
+  if (tone.glow) {
+    ctx.shadowColor = `rgb(${tone.glow.join(' ')} / 0.86)`;
     ctx.shadowBlur = glow;
   }
 
   if (artReady(paddleArt.middle) && artReady(paddleArt.end)) {
     let art = paddleTints.get(tone);
     if (!art) {
-      art = tone === paddleTones.rail ? paddleArt : {
+      art = {
         middle: tintPaddlePiece(paddleArt.middle, tone),
         end: tintPaddlePiece(paddleArt.end, tone),
       };
@@ -142,6 +140,48 @@ const drawPaddleStrip = (
   ctx.restore();
 };
 
+const drawPaddleProjection = (ctx: CanvasRenderingContext2D, player: Player, isBurst: boolean, pulse: number) => {
+  const { pos, attrs } = player;
+  const width = attrs.paddleWidth;
+  const left = pos.x - width / 2;
+  const right = pos.x + width / 2;
+  const top = pos.y - paddleHeight / 2;
+  const bottom = top + paddleHeight;
+  const tip = Math.min(7, width * 0.2);
+  const color = isBurst ? '255 168 48' : '77 213 255';
+
+  ctx.save();
+  const glass = ctx.createLinearGradient(0, top, 0, bottom);
+  glass.addColorStop(0, `rgb(${color} / ${isBurst ? 0.48 : 0.22})`);
+  glass.addColorStop(0.43, `rgb(${color} / ${isBurst ? 0.2 : 0.045})`);
+  glass.addColorStop(0.8, `rgb(${color} / ${isBurst ? 0.23 : 0.065})`);
+  glass.addColorStop(1, `rgb(${color} / ${isBurst ? 0.47 : 0.18})`);
+  ctx.beginPath();
+  ctx.moveTo(left + tip, top);
+  ctx.lineTo(right - tip, top);
+  ctx.lineTo(right, pos.y);
+  ctx.lineTo(right - tip, bottom);
+  ctx.lineTo(left + tip, bottom);
+  ctx.lineTo(left, pos.y);
+  ctx.closePath();
+  ctx.fillStyle = glass;
+  ctx.fill();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgb(${color} / ${isBurst ? 0.92 : 0.5})`;
+  ctx.shadowColor = `rgb(${color} / ${isBurst ? 0.9 : 0.5})`;
+  ctx.shadowBlur = isBurst ? 14 * pulse : 4;
+  ctx.stroke();
+
+  // 投影上緣以平直亮線標示接球面。
+  ctx.beginPath();
+  ctx.moveTo(left + tip, top + 1);
+  ctx.lineTo(right - tip, top + 1);
+  ctx.strokeStyle = isBurst ? '#fff0ab' : 'rgb(164 235 255 / 0.8)';
+  ctx.stroke();
+  ctx.restore();
+};
+
 export const drawPlayerPaddle = (
   ctx: CanvasRenderingContext2D,
   player: Player,
@@ -150,18 +190,15 @@ export const drawPlayerPaddle = (
   reduceMotion: boolean
 ) => {
   const { pos, attrs, invincibilityTimer } = player;
-  const { paddleWidth, hitboxWidth } = attrs;
+  const { hitboxWidth } = attrs;
   const isBurst = burstRemaining > 0;
   const isProtected = invincibilityTimer > 0 && !isBurst;
-  const burstFading = !reduceMotion && isBurst && burstRemaining < 1000 && Math.floor(time / 100) % 2 === 0;
-  const protectionFading = !reduceMotion && isProtected && Math.floor(time / 80) % 2 === 0;
-  const railTone = isBurst ? paddleTones.burstRail : paddleTones.rail;
-  const coreTone = isBurst ? paddleTones.burstCore : isProtected ? paddleTones.protectedCore : paddleTones.core;
-  const railGlow = isBurst ? (burstFading ? 3 : 6) : 0;
-  const coreGlow = isProtected ? (protectionFading ? 2 : 5) : railGlow;
+  const pulse = reduceMotion ? 1 : 0.88 + 0.12 * Math.sin(time * 0.008);
+  const coreTone = isBurst ? paddleCoreTones.burstCore : isProtected ? paddleCoreTones.protectedCore : paddleCoreTones.core;
+  const coreGlow = (isBurst ? 13 : isProtected ? 12 : 0) * pulse;
 
-  drawPaddleStrip(ctx, pos.x - paddleWidth / 2, pos.y - paddleHeight / 2, paddleWidth, paddleHeight, railTone, railGlow);
-  drawPaddleStrip(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
+  drawPaddleProjection(ctx, player, isBurst, pulse);
+  drawPaddleCore(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
 };
 
 export const drawPlayerHealth = (ctx: CanvasRenderingContext2D, player: Player) => {
@@ -277,86 +314,100 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
 
 export const drawFullscreenHalo = (ctx: CanvasRenderingContext2D, width: number, height: number, pulseFactor: number) => {
   ctx.save();
-  const haloSize = 40 + pulseFactor * 20;
-  const haloAlpha = 0.15 + pulseFactor * 0.15;
+  const haloSize = 18 + pulseFactor * 8;
+  const haloColor = `rgba(82, 179, 255, ${0.08 + pulseFactor * 0.05})`;
+  const transparentEdge = 'rgba(82, 179, 255, 0)';
   
   let grad = ctx.createLinearGradient(0, 0, 0, haloSize);
-  grad.addColorStop(0, `rgba(251, 191, 36, ${haloAlpha})`);
-  grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  grad.addColorStop(0, haloColor);
+  grad.addColorStop(1, transparentEdge);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, haloSize);
   
   grad = ctx.createLinearGradient(0, height, 0, height - haloSize);
-  grad.addColorStop(0, `rgba(251, 191, 36, ${haloAlpha})`);
-  grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  grad.addColorStop(0, haloColor);
+  grad.addColorStop(1, transparentEdge);
   ctx.fillStyle = grad;
   ctx.fillRect(0, height - haloSize, width, height);
   
   grad = ctx.createLinearGradient(0, 0, haloSize, 0);
-  grad.addColorStop(0, `rgba(251, 191, 36, ${haloAlpha})`);
-  grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  grad.addColorStop(0, haloColor);
+  grad.addColorStop(1, transparentEdge);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, haloSize, height);
   
   grad = ctx.createLinearGradient(width, 0, width - haloSize, 0);
-  grad.addColorStop(0, `rgba(251, 191, 36, ${haloAlpha})`);
-  grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  grad.addColorStop(0, haloColor);
+  grad.addColorStop(1, transparentEdge);
   ctx.fillStyle = grad;
   ctx.fillRect(width - haloSize, 0, haloSize, height);
   ctx.restore();
 };
 
-export const drawBurstBar = (ctx: CanvasRenderingContext2D, x: number, y: number, progress: number, pulseFactor: number, isActive: boolean) => {
-  const burstRadius = 100;
+export const drawBurstBar = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  progress: number,
+  remainingMs: number
+) => {
+  const radius = 32;
+  const segmentCount = 8;
+  const start = Math.PI * 0.9;
+  const span = Math.PI * 1.2;
+  const segmentSpan = span / segmentCount;
+  const gap = 0.065;
+  const progressEnd = start + span * Math.max(0, Math.min(1, progress / 100));
+  const isActive = remainingMs > 0;
+  const isReady = !isActive && progress >= 100;
+  const progressColor = isActive ? 'rgba(255, 189, 86, 0.84)' : isReady ? 'rgba(103, 232, 249, 0.78)' : 'rgba(123, 197, 255, 0.48)';
+  const trackColor = 'rgba(116, 155, 194, 0.23)';
+
   ctx.save();
-  ctx.lineWidth = 10; 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)'; 
-  ctx.beginPath();
-  ctx.arc(x, y, burstRadius, 0, Math.PI * 2);
-  ctx.stroke();
-  
-  if (progress > 0) {
-    const isFull = !isActive && progress >= 100;
-    const baseAlpha = (isFull || isActive) ? (0.2 + pulseFactor * 0.2) : 0.15;
-    ctx.strokeStyle = (isFull || isActive) ? `rgba(217, 119, 6, ${baseAlpha})` : `rgba(34, 211, 238, ${baseAlpha})`;
+  ctx.lineWidth = isActive || isReady ? 3 : 2;
+  ctx.lineCap = 'butt';
+  for (let index = 0; index < segmentCount; index++) {
+    const segmentStart = start + index * segmentSpan;
+    const segmentEnd = segmentStart + segmentSpan - gap;
+    ctx.strokeStyle = trackColor;
     ctx.beginPath();
-    ctx.arc(x, y, burstRadius, -Math.PI/2, -Math.PI/2 + (Math.PI * 2 * (progress / 100)));
+    ctx.arc(x, y, radius, segmentStart, segmentEnd);
     ctx.stroke();
+
+    if (progressEnd > segmentStart) {
+      ctx.strokeStyle = progressColor;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, segmentStart, Math.min(segmentEnd, progressEnd));
+      ctx.stroke();
+    }
   }
-  ctx.restore();
-};
 
-export const drawBurstV = (ctx: CanvasRenderingContext2D, x: number, y: number, time: number, pulseFactor: number) => {
-  ctx.save();
-  const goldColorBase = 'rgba(251, 191, 36';
-  ctx.lineWidth = 3; 
-  ctx.lineCap = 'butt'; 
-  ctx.lineJoin = 'miter'; 
-  const flowSpeed = 0.1; 
-  const flowHeight = 110; 
-  
-  for (let i = 0; i < 3; i++) {
-    const offset = i * (flowHeight / 3);
-    const flowProgress = ((time * flowSpeed + offset) % flowHeight) / flowHeight;
-    const currentYOffset = -flowHeight / 2 + flowProgress * flowHeight;
-    const alpha = (1 - flowProgress) * (0.5 + pulseFactor * 0.3);
-    ctx.strokeStyle = `${goldColorBase}, ${alpha})`;
-    
-    const vX = x;
-    const vY = y + currentYOffset;
-    const outerH = 45; 
-    const outerV = 25; 
-    const vThickness = 12; 
+  if (isActive || isReady) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 12px Inter, "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = isActive ? '#fff1a6' : '#c8efff';
+    ctx.shadowColor = 'rgba(4, 13, 30, 0.95)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(isActive ? '爆裂中' : '爆裂就緒', x, y + 19);
 
-    ctx.beginPath();
-    ctx.moveTo(vX - outerH, vY - outerV);
-    ctx.lineTo(vX, vY);
-    ctx.lineTo(vX + outerH, vY - outerV);
-    ctx.lineTo(vX + outerH, vY - outerV + vThickness);
-    ctx.lineTo(vX, vY + vThickness);
-    ctx.lineTo(vX - outerH, vY - outerV + vThickness);
-    ctx.closePath();
-    ctx.stroke();
+    if (isActive) {
+      const seconds = (Math.ceil(remainingMs / 100) / 10).toFixed(1);
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText(`${seconds}s`, x, y + 33);
+    } else {
+      ctx.lineWidth = 1.25;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(156, 230, 255, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y + 29);
+      ctx.lineTo(x, y + 33);
+      ctx.lineTo(x + 5, y + 29);
+      ctx.moveTo(x - 5, y + 34);
+      ctx.lineTo(x, y + 38);
+      ctx.lineTo(x + 5, y + 34);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 };

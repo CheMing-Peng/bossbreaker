@@ -28,7 +28,6 @@ export const renderGame = (
 ) => {
   const p = playerRef.current;
   const isBurstActive = burstTimerRef.current > 0;
-  const pulseFactor = 0.5 + Math.sin(time * 0.003) * 0.5;
   const showField = !isTutorial || flags.grid;
   const reduceMotion = motionPreference.matches;
   const shake = reduceMotion ? 0 : screenShake.current;
@@ -72,14 +71,12 @@ export const renderGame = (
     if (isBurstActive && illustrationImg.current) {
       Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current, burstTimerRef.current / burstDurationRef.current);
     }
-    if (p.burstEnergy >= 100) {
-      Renderer.drawFullscreenHalo(ctx, canvas.width, canvas.height, pulseFactor);
+    if (!isBurstActive && p.burstEnergy >= 100) {
+      const haloPulse = reduceMotion ? 0.5 : 0.5 + Math.sin(time * 0.003) * 0.5;
+      Renderer.drawFullscreenHalo(ctx, canvas.width, canvas.height, haloPulse);
     }
     const burstProgress = isBurstActive ? (burstTimerRef.current / burstDurationRef.current) * 100 : p.burstEnergy;
-    Renderer.drawBurstBar(ctx, canvas.width / 2, canvas.height / 2, burstProgress, pulseFactor, isBurstActive);
-    if (p.burstEnergy >= 100 && burstTimerRef.current <= 0) {
-      Renderer.drawBurstV(ctx, canvas.width / 2, canvas.height / 2, time, pulseFactor);
-    }
+    Renderer.drawBurstBar(ctx, canvas.width / 2, canvas.height / 2, burstProgress, burstTimerRef.current);
   }
 
   // 反彈線保持在畫布邊界，放在爆裂底層之上及戰鬥物件之下。

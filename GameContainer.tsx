@@ -340,19 +340,16 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
   return (
     <div className="relative w-full h-full flex flex-col">
+      {(!isTutorial || showGrid) && <div className="battle-arena" aria-hidden="true" />}
       {!isTutorial && (
-        <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-slate-950/80 to-transparent flex items-center px-6 justify-between z-10 pointer-events-none">
-           <div className="flex flex-col">
-              <span className="font-black text-2xl italic tracking-tighter text-blue-500 leading-none">LV.{level}</span>
-              <span className="text-[10px] text-slate-500 font-mono mt-1">LOOP {Math.floor((level-1)/10) + 1}</span>
-           </div>
+        <div className="battle-level mono">
+          <strong>LV.{level}</strong>
+          <span>LOOP {Math.floor((level - 1) / 10) + 1}</span>
         </div>
       )}
-      <canvas ref={canvasRef} className="flex-1 block w-full h-full" />
+      <canvas ref={canvasRef} className="relative flex-1 block w-full h-full" />
       {!isTutorial && (
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center pointer-events-none opacity-30 z-0">
-          <span className="text-4xl font-black italic tracking-tighter text-slate-700 uppercase">SCORE: {score.toLocaleString()}</span>
-        </div>
+        <div className="battle-score mono">SCORE <strong>{score.toLocaleString()}</strong></div>
       )}
     </div>
   );

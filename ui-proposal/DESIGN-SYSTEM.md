@@ -33,14 +33,14 @@
 - **卡片與資料框**以一致的輪廓包住內容。卡片的主要辨識順序是立繪、名字、稀有度或狀態。資訊欄的分隔線與光暈低於可操作邊界。唯讀框的亮度低於操作框。限閱卡依 UX 套用遮罩與標籤，角色詳情的全像段顯示完整立繪。
 - **文字**保留正式中文名稱，英文字用於既有副標與技術讀數。字標採正式銀白金屬圖，保留語意名稱及缺圖文字。數字、價格、台詞、選項與提示由程式排版。立繪和背景維持獨立，使字級可放大、內容可折行。
 - **圖示**用單純的輪廓和同一級的線寬。相同行為跨頁沿用同一圖示。焦點、停用、選取、危險與加密以輪廓、讀數、標籤或圖示和顏色共同表達。
-- **戰鬥擋板**的擊球區和受擊核心共用斜角金屬端件、平直邊光及深色內槽。外軌用冷藍，核心用淡紫內框。受傷後短暫無敵提亮核心冷白光，爆裂則將原外軌與核心轉為淡金和銀金亮邊。輪廓、內槽與掛點跨狀態一致。 [擋板素材表](art-plan/index.html#paddle)
+- **戰鬥擋板**以斜角及平直接球邊維持一致的外形。常態的純擊球區是青藍半透明投影，透出網格及場景，對應敵彈可穿過外翼的判定。中央受擊核心以金屬切片和淡紫內框呈現實體。受傷後短暫無敵以明亮紫光集中在核心，爆裂時高彩金橙護面覆蓋整段外軌，與整段擋彈對位。低動態使用穩定光暈辨識保護狀態。 [擋板素材表](art-plan/index.html#paddle)
 
 ## 4. 各頁可以變化的地方
 
 | 頁面 | 場景與主要焦點 | 跨頁一致的部分 |
 | --- | --- | --- |
 | 劇情、主選單與出擊 | 劇情尾聲、選單與出擊使用同一個全幅星場。標題、正式立繪與出擊依序吸引目光。躍遷使用冷藍白高速星流、清楚的消失點與銀灰忙碌狀態。 | 遠、中、近景和獨立星光維持分層，對話或確認層不改變底景。 [選單待機](concepts/observatory-starfield-sequence/02-menu-idle-v3.png) · [出擊](concepts/observatory-starfield-sequence/03-menu-warp-v3.png) · [回顧確認](concepts/observatory-story-review/story-review-confirm-v3.png) |
-| 戰鬥與教學 | 觀測站和戰場網格退後，反彈線、擋板、球芯、敵方投射物和首領弱點優先。光暈保留形體輪廓。教學對話貼下緣，讓出手勢區域。 | 戰鬥 HUD 用冷色儀器輪廓，危險訊號使用短暫的暖色。碰撞和世界座標取自遊戲。 [戰場](concepts/observatory-battle-revised/paddle-and-walls.png) · [球槽](concepts/observatory-battle-revised/ball-slot-recharge.png) |
+| 戰鬥與教學 | 觀測站輪廓集中於上緣，中央與下緣維持低對比深藍，留給碰撞線、擋板、球芯、敵彈和弱點。教學先揭露星光，投影場隨網格亮起。 | 左上關卡與循環、底部分數以冷色等寬讀數呈現，中央爆裂採小型分段弧與狀態讀數。碰撞與世界座標取自遊戲。 [戰場](concepts/observatory-battle-revised/paddle-and-walls.png) · [球槽](concepts/observatory-battle-revised/ball-slot-recharge.png) |
 | 召喚與揭曉 | 觀測台、活動角色與事件光源可加強紫色。單次與十連結果的卡面用正式立繪等比滿版，按各自比例選焦。 | 頂部操作與底部讀數使用共用控制語言。池別和價格為程式狀態，觀測球、波形、閃光和遮罩分層。 [召喚](concepts/observatory-summon-text-only/summon-event-idle-v1.png) · [十連結果](concepts/observatory-summon-states/05-ten-results-portraits-v2.png) |
 | 角色檔案與詳情 | 清單維持肖像卡和檔案庫景深。詳情保留身分與數據的閱讀順序，全像段以立繪本身為焦點，限閱沿用相同世界觀。 | 角色版本、稀有度、影像裁切和面板材質沿用共用規則。 [角色列表](concepts/observatory-roster-text-only/roster-portraits-v2.png) · [身分中心](concepts/observatory-roster-detail/schrodinger-ssr-identity-v1.png) · [數據檔案](concepts/observatory-roster-detail/schrodinger-ssr-data-archive-v1.png) |
 | 強化、暫停與結算 | 前景讀數和決策優先。暫停框採霧面低對比，結算保留戰場與敵方延續演出，量子強化以卡片內容為主。 | 使用低調暗罩與同組深藍面材，停用或選取按規格顯示。 [量子強化](concepts/observatory-quantum-upgrade/quantum-upgrade-v1.png) · [暫停／中斷](concepts/observatory-mission-interrupt/mission-interrupt-v1.png) · [任務失敗](concepts/observatory-mission-failure/mission-failure-battle-v2.png) |
