@@ -22,6 +22,7 @@ for (const file of readdirSync(sourceAssets)) {
 
 const reviewFiles = [
   'art-plan/index.html',
+  'DESIGN-SYSTEM.md',
   'concepts/observatory-battle-revised/paddle-and-walls.png',
   'concepts/observatory-battle-revised/ball-slot-recharge.png',
   'concepts/observatory-battle-revised/center-respawn.png',
