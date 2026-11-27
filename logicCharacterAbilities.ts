@@ -106,12 +106,8 @@ export const SchrodingerSSRLogic: AbilityHooks = {
     balls.push(shadowBall);
   },
 
-  onTargetCollision: (ball, target, player, balls, isBurst, createAnnihilationEffect, performQuantumExplosion) => {
-    // 這裡不做任何事，完全交給 CollisionManager 的 entangledHitMap 處理
-    // 這樣可以支持同時碰撞時的隨機選擇邏輯
-  },
-
   onBurstEnd: (player, balls, createAnnihilationEffect, performQuantumExplosion) => {
+    if (!balls.some(ball => ball && (ball.isEntangled || ball.isTemporary))) return;
     const maxBalls = player.attrs.maxBalls;
     if (balls.length > maxBalls) {
       for (let i = balls.length - 1; i > 0; i--) {

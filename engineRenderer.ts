@@ -741,24 +741,39 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   }
 
   if (tier > 0) {
-    const orbit = radius + 4 + tier * 0.65;
-    const orbitHeight = orbit * 0.76;
-    const angle = reduceMotion ? -Math.PI / 2 : time * 0.004;
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = `rgb(${energy} / ${tier === 5 ? 0.32 : 0.2})`;
-    ctx.lineWidth = 0.7;
-    ctx.beginPath();
-    ctx.ellipse(x, y, orbit, orbitHeight, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.shadowColor = `rgb(${energy} / 0.85)`;
-    ctx.shadowBlur = tier === 5 ? 5 : 3;
-    ctx.fillStyle = rim;
-    for (let index = 0; index < tier; index++) {
-      const phase = angle + index * Math.PI * 2 / tier;
-      ctx.beginPath();
-      ctx.arc(x + Math.cos(phase) * orbit, y + Math.sin(phase) * orbitHeight, tier === 5 ? 1.65 : 1.35, 0, Math.PI * 2);
-      ctx.fill();
+    drawElectronOrbit(ctx, x, y, radius + 4, 0, Math.min(2, tier),
+      reduceMotion ? 0 : time * 0.004, energy, rim, tier === 5);
+    for (let index = 0; index < tier - 2; index++) {
+      const tilt = (index - 1) * Math.PI / 3;
+      drawElectronOrbit(ctx, x, y, radius + 10 + index, tilt, 1,
+        0.5 + index * 2 + (reduceMotion ? 0 : time * 0.0026), energy, rim, tier === 5);
     }
+  }
+  ctx.restore();
+};
+
+const drawElectronOrbit = (
+  ctx: CanvasRenderingContext2D, x: number, y: number, width: number, tilt: number,
+  count: number, angle: number, energy: string, rim: string, charged: boolean
+) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  const height = width * 0.72;
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = `rgb(${energy} / ${charged ? 0.32 : 0.2})`;
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, width, height, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowColor = `rgb(${energy} / 0.85)`;
+  ctx.shadowBlur = charged ? 5 : 3;
+  ctx.fillStyle = rim;
+  for (let index = 0; index < count; index++) {
+    const phase = angle - Math.PI / 2 + index * Math.PI;
+    ctx.beginPath();
+    ctx.arc(Math.cos(phase) * width, Math.sin(phase) * height, charged ? 1.65 : 1.35, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 };

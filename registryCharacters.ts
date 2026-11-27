@@ -117,7 +117,7 @@ export const CHARACTERS: Character[] = [
     } 
   },
   { 
-    id: 'schrodinger_ssr', name: '薛丁格 (量子升級)', emoji: '🌀', rarity: 'SSR', description: '波函數收束。發球時產生糾纏對。爆裂期間雙球共存。',
+    id: 'schrodinger_ssr', name: '薛丁格 (量子升級)', emoji: '🌀', rarity: 'SSR', description: '接球產生糾纏對。命中敵人時全場坍縮，保留命中球與最多等於球槽上限的其他球，全部恢復成普通球。',
     burstType: 'QUANTUM_OVERLOAD', startingUpgrades: {},
     fullArt: new URL('./img/schrodinger_ssr.webp', import.meta.url).href,
     abilities: SchrodingerSSRLogic,

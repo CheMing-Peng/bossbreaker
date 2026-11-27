@@ -251,7 +251,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="contact-spark">
-<tr><th scope="row">接觸火花<small class="qty" data-count="0">程式碎光</small></th><td data-label="UX 位置與狀態">球撞擊擋板、左牆、右牆或頂牆</td><td data-label="新母稿或沿用項目">每次接觸畫三枚細小碎光，向場內或擋板上方散開。</td><td data-label="程式銜接">依實際碰撞點觸發，低動態省略碎光。</td><td data-label="驗收">可追蹤反彈位置。球面採同心漸層，第 1 至 4 次接球逐階提亮球芯與柔光，每次升階加上短暫向外擴散的光圈，第 5 次以更亮的金橙光提示。每階增加一顆外側環繞的電子光點，最多 5 顆。電子與軌道屬裝飾，低動態使用固定點位與靜態光暈。</td></tr>
+<tr><th scope="row">接觸火花<small class="qty" data-count="0">程式碎光</small></th><td data-label="UX 位置與狀態">球撞擊擋板、左牆、右牆或頂牆</td><td data-label="新母稿或沿用項目">每次接觸畫三枚細小碎光，向場內或擋板上方散開。</td><td data-label="程式銜接">依實際碰撞點觸發，低動態省略碎光。</td><td data-label="驗收">可追蹤反彈位置。球面採同心漸層，第 1 至 4 次接球逐階提亮球芯與柔光，每次升階加上短暫向外擴散的光圈，第 5 次以更亮的金橙光提示。每階增加一顆電子光點，最多 5 顆。前兩顆共用內層，第三顆起分別沿不同傾角的外層軌跡環繞。電子與軌道屬裝飾，低動態使用固定點位與靜態光暈。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>對位真實觸點。碰牆用牆面切點，接板用球與接球段的碰撞位置。</dd></div><div><dt>狀態與資料</dt><dd>只在已發生的反彈事件觸發。現行物理更新速度與位置，火花是新增的視覺回饋。</dd></div><div><dt>圖層與交付限制</dt><dd>透明短線／扇形母片 ×1。原點在火花根部，旋轉指向離開表面，外圍淡出。與球芯、敵彈分層，接觸特效不加寬有效碰撞面。</dd></div><div><dt>必測情境</dt><dd>牆角與高頻接球測同一幀落點清楚，火花沒有可當作一顆球的圓形實體。</dd></div></dl>
 <p class="source">對照程式　enginePhysics.ts:51–67 · logicCollisionManager.ts:55–77</p>
@@ -449,9 +449,9 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="schrodinger-entanglement">
-<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">依球碰板配對與坍縮事件掛識別。結束保留合法球數並清除配對標記。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
+<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">接球形成糾纏對。命中小怪或首領時全場坍縮，命中球必留，其他球最多保留球槽上限，全部恢復普通形態。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
-<dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對。平時分身算非臨時球，碰撞決定坍縮，三星可爆炸。5 秒爆裂新增分身是臨時球、坍縮暫停，結束依容量保留並洗掉標識。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
+<dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對，平時分身占用球槽，爆裂分身為臨時球。平時與爆裂中命中敵人都使全場坍縮。同幀多顆命中時，以第一個處理到的命中球為必留球，其餘優先留非臨時球。三星的淘汰球會觸發爆炸。爆裂結束時仍有未收束的糾纏球或臨時球，依原有容量規則收尾。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
 <p class="source">對照程式　logicCharacterAbilities.ts:82–142 · logicCollisionManager.ts:147–228 · registryCharacters.ts:120–129</p>
 </details></td></tr>
 </tbody>
@@ -507,7 +507,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <p class="source">對照程式　logicRenderManager.ts:29–42、145–190 · GameContainer.tsx:248–266</p>
 </details></td></tr>
 </tbody></table><p class="source">對照來源　TutorialSequence.tsx:368 起 · App.tsx:450–499 · UIComponents.tsx:125 起 · useInputManager.ts</p></section>
-<section id="issues"><h2>製作前需確認的規格</h2><ul class="criteria"><li><h3>薛丁格 SSR</h3><p>角色描述寫發球，現行在球接觸擋板時產生糾纏。共用識別件可先定型，觸發時機以正式規格確認。</p></li><li><h3>霍金 SSR</h3><p>初始引力的文案和光圈暗示與現行更新不同。先規劃已存在的爆裂吸引，再確認平時需不需要演出。</p></li><li><h3>超量提升</h3><p>文字描述與每次接球回能公式目前方向不一致。量表連線可先以遊戲值為準，固定節奏等規格確認。</p></li><li><h3>長板貼牆時的完整讀數</h3><p>現行先按外軌寬繪製生命與球槽，再由畫布裁切。若要在貼牆時看到完整生命與每格，需另定 HUD 的版面方案。</p></li><li><h3>首領護衛</h3><p>共用射擊和護衛專用射擊皆可能影響顯示。先規劃共用預警，實測後決定是否提供方向提示。</p></li></ul></section>
+<section id="issues"><h2>製作前需確認的規格</h2><ul class="criteria"><li><h3>霍金 SSR</h3><p>初始引力的文案和光圈暗示與現行更新不同。先規劃已存在的爆裂吸引，再確認平時需不需要演出。</p></li><li><h3>超量提升</h3><p>文字描述與每次接球回能公式目前方向不一致。量表連線可先以遊戲值為準，固定節奏等規格確認。</p></li><li><h3>長板貼牆時的完整讀數</h3><p>現行先按外軌寬繪製生命與球槽，再由畫布裁切。若要在貼牆時看到完整生命與每格，需另定 HUD 的版面方案。</p></li><li><h3>首領護衛</h3><p>共用射擊和護衛專用射擊皆可能影響顯示。先規劃共用預警，實測後決定是否提供方向提示。</p></li></ul></section>
 <section id="checks"><h2>交接與驗收</h2><ul class="criteria"><li><h3>碰撞與觸控</h3><p>對照 80／80、80／30 和 350／30 的遊戲座標測例，其中 350／30 是壓力組合。左右牆與上牆沿實際座標，球心碰撞保留半徑。外翼接球、普通敵彈穿過外翼、核心扣血、短暫無敵、爆裂擋彈各測一次。底部保留落球。拖曳、按住蓄滿自動發球及向下滑動維持現行判定。</p></li><li><h3>球槽與時間</h3><p>一槽和四槽都試可發、占用、回補。走完普通球掉落回補、臨時球掉落、海森堡成功重生三條路徑。核對伏特、回補升級與 0 蓄力條件。</p></li><li><h3>疊層與密度</h3><p>同時測五角首領、護衛、弱點、低血、爆裂立繪與多球。先讀到球、敵彈、弱點、受擊核心，再讀特效。檢查色盲或灰階下的外形。</p></li><li><h3>手機版</h3><p>360 px 與 500 px 直式各測一次，另測短螢幕和有瀏海的安全區。驗證貼牆時血條與球槽、上方三組資訊和手勢操作區。既有按鈕以 44×44 CSS px 為設計目標。</p></li><li><h3>素材交接</h3><p>透明 PNG 母稿逐件交付，標記錨點、可拉伸區、出血與光暈範圍。先以 2× 手機參考比例打包，再依實際畫布定輸出尺寸。牆、擋板中段可平鋪，端件保留比例。時間、讀數、碰撞輪廓和狀態切換由程式產生。</p></li></ul></section>
 <footer>規劃以正式遊戲的碰撞、角色事件和操作位置為基準。主選單概念留在產出盤點。</footer>
 <section id="summon"><h2>召喚頁素材表</h2>
