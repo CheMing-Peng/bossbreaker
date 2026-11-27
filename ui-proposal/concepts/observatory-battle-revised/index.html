@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b1b">
+  <meta name="description" content="降維戰爭星海觀測站的四張對戰介面修訂稿。">
+  <title>降維戰爭｜對戰介面修訂稿</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      color: #f0ecf8;
+      background: #100b1b;
+      font: 16px/1.65 system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    main {
+      max-width: 66rem;
+      margin-inline: auto;
+      padding: max(1.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+
+    h1, h2, p, figure, ul { margin: 0; }
+
+    h1, h2 { line-height: 1.3; }
+
+    h1 { font-size: clamp(1.65rem, 5vw, 2.5rem); }
+
+    h2 { font-size: 1.2rem; }
+
+    p { color: #c1b8d3; }
+
+    header p { margin-top: 0.5rem; }
+
+    nav { margin-block: 1.25rem 1.5rem; }
+
+    nav ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    nav a {
+      display: grid;
+      min-height: 44px;
+      padding: 0.4rem 0.5rem;
+      place-items: center;
+      border: 1px solid #504366;
+      border-radius: 0.5rem;
+      color: #f0ecf8;
+      background: #211731;
+      font-size: 0.9375rem;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    a:focus-visible { outline: 3px solid #f1cd8c; outline-offset: 3px; }
+
+    .drafts { display: grid; gap: 1.5rem; }
+
+    figure {
+      min-width: 0;
+      scroll-margin-top: max(1rem, env(safe-area-inset-top));
+    }
+
+    figcaption { margin-bottom: 0.6rem; }
+
+    figcaption p { margin-top: 0.25rem; font-size: 0.9375rem; }
+
+    .artwork {
+      display: block;
+      overflow: hidden;
+      border: 1px solid #504366;
+      border-radius: 0.6rem;
+      background: #191024;
+    }
+
+    .artwork img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; }
+
+    @media (min-width: 48rem) {
+      main { padding-inline: 2rem; }
+      nav ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .drafts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+      figure { display: flex; flex-direction: column; }
+      figcaption { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>降維戰爭｜對戰介面修訂稿</h1>
+      <p>點圖片開啟原圖。</p>
+    </header>
+    <nav aria-label="跳至指定對戰情境">
+      <ul>
+        <li><a href="#paddle">長板貼牆</a></li>
+        <li><a href="#recharge">球槽回補</a></li>
+        <li><a href="#respawn">中央重生</a></li>
+        <li><a href="#boss">首領與爆裂</a></li>
+      </ul>
+    </nav>
+    <div class="drafts">
+      <figure id="paddle">
+        <figcaption>
+          <h2>長板貼牆</h2>
+          <p>檢查左右、上方的直線反彈邊界，以及加寬接球面與縮小受傷核心的辨識度。</p>
+        </figcaption>
+        <a class="artwork" href="./paddle-and-walls.png" aria-label="開啟長板貼牆原圖">
+          <img src="./paddle-and-walls.png" alt="加寬的擋板靠近場邊，受傷核心仍清楚可辨。" width="900" height="1600" fetchpriority="high" decoding="async">
+        </a>
+      </figure>
+      <figure id="recharge">
+        <figcaption>
+          <h2>球槽回補</h2>
+          <p>確認可發球、回補中與已占用能同時辨認，並和場上的臨時球區分。</p>
+        </figcaption>
+        <a class="artwork" href="./ball-slot-recharge.png" aria-label="開啟球槽回補原圖">
+          <img src="./ball-slot-recharge.png" alt="多球場景下，擋板下方的球槽依各自狀態顯示進度。" width="900" height="1600" loading="lazy" decoding="async">
+        </a>
+      </figure>
+      <figure id="respawn">
+        <figcaption>
+          <h2>中央重生</h2>
+          <p>海森堡的球重生時，仍能辨認球的位置、出射方向及爆裂就緒提示。</p>
+        </figcaption>
+        <a class="artwork" href="./center-respawn.png" aria-label="開啟中央重生原圖">
+          <img src="./center-respawn.png" alt="海森堡的球在中央重生，同時可見爆裂就緒提示。" width="900" height="1600" loading="lazy" decoding="async">
+        </a>
+      </figure>
+      <figure id="boss">
+        <figcaption>
+          <h2>首領與爆裂</h2>
+          <p>首領弱點、彈幕與爆裂演出同時出現時，檢查球路及擋板資訊是否仍可讀。</p>
+        </figcaption>
+        <a class="artwork" href="./boss-and-burst.png" aria-label="開啟首領與爆裂原圖">
+          <img src="./boss-and-burst.png" alt="首領戰中的弱點、彈幕與角色爆裂演出。" width="900" height="1600" loading="lazy" decoding="async">
+        </a>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

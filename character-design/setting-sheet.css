@@ -1,0 +1,29 @@
+:root { color-scheme: light; color: #292531; background: #e5e0de; font-family: 'Microsoft JhengHei', system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .board { max-width: 1550px; margin: auto; padding: clamp(16px, 3vw, 42px); background: #f6f2ee; }
+    h1, h2, h3, p, figure { margin: 0; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid #8a778b; }
+    h1 { font-family: 'PMingLiU', serif; font-size: clamp(2rem, 5vw, 3.25rem); color: #413747; }
+    header p { color: #57485d; margin-top: 5px; }
+    .version { border: 1px solid #a192a4; padding: 6px 10px; color: #44384c; white-space: nowrap; font-size: .85rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: clamp(16px, 2.5vw, 34px); margin-top: 21px; align-items: start; }
+    h2 { font-size: 1rem; color: #44384c; border-bottom: 1px solid #baadb9; padding-bottom: 6px; margin-bottom: 9px; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid #c9bfca; }
+    figcaption, .note { color: #5f5363; font-size: .82rem; line-height: 1.55; margin-top: 7px; }
+    aside { display: grid; gap: 19px; }
+    .cards { display: grid; gap: 8px; }
+    .card { padding: 9px 10px; border-left: 2px solid #968298; background: #eae3e9; }
+    .card h3 { color: #382c40; font-size: .91rem; margin-bottom: 3px; }
+    .card p, .profile { color: #463d49; font-size: .84rem; line-height: 1.55; }
+    .swatches { list-style: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; }
+    .swatches li { background: #eee8ed; font-size: .73rem; padding: 5px; }
+    .sample { display: block; border: 1px solid #a99ca7; height: 22px; margin-bottom: 4px; }
+    code { display: block; color: #54455b; font-size: .72rem; }
+    .palette { margin-top: 16px; }
+    footer { margin-top: 15px; border-top: 1px solid #baadb9; padding-top: 8px; font-size: .83rem; }
+    a { color: #51365e; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } aside { grid-template-columns: 1fr 2fr; } }
+    @media (max-width: 580px) { aside { grid-template-columns: 1fr; } .swatches { grid-template-columns: repeat(4, 1fr); } }
+    @page { size: A3 landscape; margin: 9mm; }
+    @media print { :root { background: white; print-color-adjust: exact; } .board { padding: 0; } .layout { grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 18px; } aside { grid-template-columns: 1fr; } }

@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Version archives and generated local output
+/version-archives/
+/art-archive/
+/video/
+/character-design/保存用/
+/character-design/立繪/候選/
+/character-design/立繪/召喚頁畫風候選-v2/
+/node-compile-cache/
+/.verify-*-build/
+/.verify-versioning/
+.env
+.env.*
+!.env.example
+/ui-proposal/.openai/hosting.json

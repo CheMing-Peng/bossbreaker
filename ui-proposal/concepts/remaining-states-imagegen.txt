@@ -1,0 +1,22 @@
+內建 ImageGen。五張皆為沿用核可風格的狀態候選。
+驗收：緊急召喚保留系統、SKIP、TAP 與正確揭露階段；星點方向待實機。單次只一張立繪卡和確認鍵，正式直接用已登錄立繪，使用短屏驗裁切。三種突破稿的同步點與係數正確。滿星稿的綠色邊略亮，正式應顯示唯讀狀態，避免按鈕外觀。零星未明存的舊存檔可能不顯示一般潛能提示，原因是現行文案比較直接讀 breakthroughs[id]。接入時用顯示讀數相同的零星預設值驗證。
+
+ui-proposal/concepts/observatory-starfield-sequence/story-emergency-summon-v1.png
+D:/game/降維戰爭-261125/ui-proposal/concepts/observatory-starfield-sequence/01-story-disconnect.png
+《降維戰爭》390:844 直式手遊開場劇情，沿用參考圖的深空、右上 SKIP 與底部終端對話框。當下為劇情中段：躍遷已結束，星空上只有很淡而稀疏向下移動的星點，先於格線與擋板出現。全幅深空，沒有長放射線或中央發亮核心。底部對話框左上說話者標籤「系統」，正文逐字繁中兩行「...已接受指令。」「放棄正常程序。執行緊急召喚。」。右下小型唯讀「▼ TAP」。這一屏只有系統、待玩家點按，保留右上唯一 SKIP。無代理人、牛頓、格線、擋板、選單或結果。只畫單張完整遊戲畫面。
+
+ui-proposal/concepts/observatory-summon-states/06-single-result-portrait-v1.png
+D:/game/降維戰爭-261125/ui-proposal/concepts/observatory-summon-states/05-ten-results-portraits-v2.png；D:/game/降維戰爭-261125/img/schrodinger_ssr.webp
+《降維戰爭》390:844 直式單次召喚結果頁。圖一只作紫色觀測站、標題位置、共用框和底部按鈕的美術依據。頁首「波函數收束」，副標「WAVEFUNCTION_COLLAPSE_SUCCESS」。這次僅一欄一張寬幅滿版立繪唯讀卡，圖二是這張卡的薛丁格 SSR 正式立繪，畫出銀灰紫長髮、白長毛貓與雙環，等比裁切鋪滿卡面，人物保留辨識度。卡內底部漸層上顯示完整姓名「薛丁格 (量子升級)」，右上小字「SSR」。這是結果卡，維持全部在短螢幕易讀的寬幅比例，不延長成揭曉全屏。底部固定唯一按鈕「確認結果」。不要其他卡、圖示、解鎖徽章、關閉、卡池、價格、星級、跳過或逐張進度。全幅單頁。
+
+ui-proposal/concepts/observatory-roster-detail/schrodinger-data-insufficient-v1.png
+D:/game/降維戰爭-261125/ui-proposal/concepts/observatory-roster-detail/schrodinger-ssr-data-archive-v1.png
+《降維戰爭》390:844 手機直式遊戲頁。精準編輯參考圖的角色詳情數據檔案：保留相同的低對比薛丁格與白貓背景、面板與版型、DATA_ARCHIVE_PROTOCOL、右上唯一可按 ×、並排 LOOP_RECORD LV.0 及 BEST_SCORE 0、SYNC_STATUS、潛能標籤 // POTENTIAL_REVEALED、底部 END_OF_ARCHIVE。移除原稿上緣雙箭頭。按此實際狀態改動數值、圓點、潛能字句和底部狀態：只有一張持有，0 星。恰好三個同步點全暗。數值 OFFENSIVE_COEFF +20%、DEFENSIVE_COEFF +10%。潛能「滿星解鎖過載核心。」。底部同位置為深色停用按鈕「INSUFFICIENT_DATA (1/2)」。無「極限突破」、無額外操作。 所有文字照寫，繁中正確，只有一張完整頁。
+
+ui-proposal/concepts/observatory-roster-detail/schrodinger-data-breaking-v1.png
+D:/game/降維戰爭-261125/ui-proposal/concepts/observatory-roster-detail/schrodinger-ssr-data-archive-v1.png
+《降維戰爭》390:844 手機直式遊戲頁。精準編輯參考圖的角色詳情數據檔案：保留相同的低對比薛丁格與白貓背景、面板與版型、DATA_ARCHIVE_PROTOCOL、右上唯一可按 ×、並排 LOOP_RECORD LV.0 及 BEST_SCORE 0、SYNC_STATUS、潛能標籤 // POTENTIAL_REVEALED、底部 END_OF_ARCHIVE。移除原稿上緣雙箭頭。按此實際狀態改動數值、圓點、潛能字句和底部狀態：持有四張，剛從一星升到兩星，正在播放突破演出。恰好三個同步點：左兩點亮，右一點暗。OFFENSIVE_COEFF +60%、DEFENSIVE_COEFF +30%。潛能「滿星解鎖過載核心。」。底部同位置呈淡金色動畫光效的停用按鈕「BREAKING_CORE...」，無百分比、進度條、確認或倒數。體現同一屏更新數據，僅在同步點和按鈕周圍加微光。 所有文字照寫，繁中正確，只有一張完整頁。
+
+ui-proposal/concepts/observatory-roster-detail/schrodinger-data-max-stars-v1.png
+D:/game/降維戰爭-261125/ui-proposal/concepts/observatory-roster-detail/schrodinger-ssr-data-archive-v1.png
+《降維戰爭》390:844 手機直式遊戲頁。精準編輯參考圖的角色詳情數據檔案：保留相同的低對比薛丁格與白貓背景、面板與版型、DATA_ARCHIVE_PROTOCOL、右上唯一可按 ×、並排 LOOP_RECORD LV.0 及 BEST_SCORE 0、SYNC_STATUS、潛能標籤 // POTENTIAL_REVEALED、底部 END_OF_ARCHIVE。移除原稿上緣雙箭頭。按此實際狀態改動數值、圓點、潛能字句和底部狀態：持有四張、已達三顆星，沒有動畫進行。恰好三個同步點全部亮。OFFENSIVE_COEFF +80%、DEFENSIVE_COEFF +40%。潛能「已達極限：量子潛能完全釋放。」。原突破鍵位置改為低調深綠色唯讀狀態「AUTHORIZED / FULL_POTENTIAL」，呈現狀態條而非可按按鈕。沒有追加的選項。 所有文字照寫，繁中正確，只有一張完整頁。

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>降維戰爭｜星海介面預覽</title>
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="presentation.css">
+  <script src="preview.js" defer></script>
+  <script src="battle-preview.js" defer></script>
+</head>
+<body>
+  <header class="preview-header">
+    <span>降維戰爭 · 星海風格預覽</span>
+    <nav aria-label="預覽畫面">
+      <button data-page="menu" aria-current="page">主選單</button>
+      <button data-page="battle">遊玩狀態</button>
+      <button data-page="summon">召喚</button>
+      <button data-page="roster">角色檔案</button>
+    </nav>
+  </header>
+  <main class="game-frame">
+    <section class="screen menu" id="menu" aria-label="主選單">
+      <div class="menu-scene" aria-hidden="true"><img id="menu-art" class="menu-art" alt="" hidden></div>
+      <div class="top"><span class="balance">◇ 100</span><button data-story>回顧劇情</button></div>
+      <div class="menu-content">
+        <div class="brand"><i aria-hidden="true"></i><h1>降維戰爭</h1><p>DIMENSIONAL WAR</p></div>
+        <div class="carousel" aria-label="選擇特務"></div>
+        <article class="character-summary plate" aria-live="polite">
+          <h2><span class="rarity" id="menu-rarity">R</span> <span id="menu-name">焦耳 (Joule)</span></h2>
+          <p id="menu-description">能量之源。初始獲得攻擊強化。</p>
+        </article>
+        <div class="menu-actions">
+          <button class="primary sortie illustrated" data-page="battle">出擊 <span aria-hidden="true">❯</span></button>
+          <div class="pair"><button data-page="roster">角色檔案</button><button data-page="summon">進行召喚</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen battle" id="battle" aria-label="遊玩狀態" hidden>
+      <div class="top"><div class="stage"><strong>LV.1</strong><small>LOOP 1</small></div><div class="battle-score"><small>分數</small><output id="trial-score">0000</output></div><button data-exit>✕ 離開</button></div>
+      <div class="field"><div class="field-frame" aria-hidden="true"></div><canvas id="trial-field" tabindex="0" aria-label="戰鬥樣段。移動或拖曳擋板，按空白鍵發球。"></canvas><p id="trial-message">移動或拖曳擋板接球</p></div>
+      <div class="trial-controls">
+        <div class="trial-meters"><label>生命 <meter id="trial-health" min="0" max="100" value="100"></meter></label><label>爆裂 <meter id="trial-energy" min="0" max="100" value="0"></meter></label></div>
+        <div class="trial-actions"><button id="trial-sound" aria-pressed="false">音效：關</button><button id="trial-fx" aria-pressed="true">特效：高</button><button id="trial-launch">發球</button><button id="trial-burst" class="primary" disabled>爆裂</button></div>
+      </div>
+    </section>
+
+    <section class="screen summon" id="summon" aria-label="召喚" hidden>
+      <div class="top"><span class="balance">◇ 100</span><button data-page="menu" aria-label="關閉召喚">✕</button></div>
+      <div class="pair pools" aria-label="觀測池">
+        <button data-pool="standard" aria-pressed="false">標準觀測</button>
+        <button data-pool="event" aria-pressed="true">特異點觀測 <small>UP</small></button>
+      </div>
+      <div class="summon-banner">
+        <div class="rift-art" aria-hidden="true"></div>
+        <img class="banner-art" src="../img/schrodinger_ssr.webp" alt="薛丁格立繪">
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="banner-copy"><div class="featured" id="pool-featured"><span class="rarity">SSR</span> 薛丁格</div><h2 id="pool-title">量子坍縮：特異點觀測</h2><p id="pool-description">觀測目標：量子實體 A, B, C</p></div>
+      </div>
+      <div class="pair summon-actions">
+        <button class="primary illustrated observe" data-observe>單次觀測 <span>◇ 100</span></button>
+        <button class="illustrated observe" disabled>十連觀測 <span>◇ 1000</span></button>
+      </div>
+    </section>
+
+    <section class="screen roster" id="roster" aria-label="角色檔案" hidden>
+      <div class="roster-top"><div><h2>代理人檔案庫</h2><p class="roster-count">已解鎖 <strong>6</strong> / 15</p></div><button data-page="menu" aria-label="關閉角色檔案">✕</button></div>
+      <div class="roster-grid" aria-label="代理人列表"></div>
+      <div class="roster-detail" hidden>
+        <div class="detail-scroll" tabindex="0" aria-label="代理人詳細檔案"></div>
+        <button class="detail-close" aria-label="返回代理人列表">✕</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="plate" id="notice" aria-labelledby="notice-title">
+    <h2 id="notice-title"></h2><p id="notice-copy"></p>
+    <form method="dialog" class="pair"><button value="cancel">關閉</button><button class="primary" value="confirm" id="notice-confirm" hidden>中止並退出</button></form>
+  </dialog>
+</body>
+</html>

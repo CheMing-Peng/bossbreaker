@@ -1,0 +1,14 @@
+《降維戰爭》開場劇情素材庫
+
+world-overlap-background.png
+由開場概念稿經 ImageGen 去除旁白與 SKIP 生成的乾淨底圖。
+整幅等比裁切，保留中央閱讀淨空。旁白與 SKIP 由程式覆蓋。
+
+story-layers.css
+劇情對話框、說話者標籤與 TAP 的 CSS 母稿。執行時由 AVGDialog 接入。
+
+星空與躍遷沿用 SpaceBackground。格線、擋板與教學沿用戰鬥畫面。告別失真沿用 tutorialGlitchPaddle，投影退場沿用劇本的遊戲層淡出。
+
+UX 依據 ../../concepts/observatory-story-text-only/story-ux.txt
+整合規劃 ../../art-plan/index.html#story
+程式入口 ../../../TutorialSequence.tsx

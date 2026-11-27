@@ -1,0 +1,42 @@
+import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
+
+const output = new URL('./dist/', import.meta.url);
+mkdirSync(output, { recursive: true });
+
+const files = [
+  'index.html', 'app.js', 'styles.css', 'battle.js', 'battle.css',
+  'summon.js', 'summon.css', 'roster.js', 'roster.css',
+];
+for (const file of files) {
+  copyFileSync(new URL(file, import.meta.url), new URL(file, output));
+}
+
+const sourceAssets = new URL('./assets/', import.meta.url);
+const outputAssets = new URL('assets/', output);
+mkdirSync(outputAssets, { recursive: true });
+for (const file of readdirSync(sourceAssets)) {
+  if (file.endsWith('.webp')) {
+    copyFileSync(new URL(file, sourceAssets), new URL(file, outputAssets));
+  }
+}
+
+const reviewFiles = [
+  'art-plan/index.html',
+  'concepts/observatory-battle-revised/paddle-and-walls.png',
+  'concepts/observatory-battle-revised/ball-slot-recharge.png',
+  'concepts/observatory-battle-revised/center-respawn.png',
+  'concepts/observatory-battle-revised/boss-and-burst.png',
+  'concepts/observatory-battle-text-only/battle-charging.png',
+  'concepts/observatory-battle-v2/battle-charging.png',
+  'concepts/observatory-battle-v2/battle-burst-ready.png',
+  'concepts/observatory-v1/menu-observatory-hall.png',
+  'concepts/observatory-v1/menu-joule-console.png',
+  'concepts/observatory-v1/battle-charging.png',
+  'concepts/observatory-v1/battle-burst-ready.png',
+  'concepts/observatory-battle-revised/index.html',
+];
+for (const file of reviewFiles) {
+  const destination = new URL(file, output);
+  mkdirSync(new URL('.', destination), { recursive: true });
+  copyFileSync(new URL(file, import.meta.url), destination);
+}

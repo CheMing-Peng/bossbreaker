@@ -1,0 +1,315 @@
+.roster-screen {
+  --roster-low: #181222;
+  min-width: 0;
+  color: var(--text);
+}
+
+.roster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.roster-head h2,
+.roster-identity h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 5.8vw, 1.75rem);
+  line-height: 1.25;
+}
+
+.roster-head p,
+.roster-identity p {
+  margin: .3rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.roster-head p strong {
+  color: var(--gold);
+}
+
+.roster-head .roster-close,
+.roster-head .roster-back {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: .75rem;
+}
+
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  padding: 0 0 .25rem;
+  margin: 0;
+  list-style: none;
+}
+
+.roster-grid > li {
+  min-width: 0;
+}
+
+.roster-card {
+  display: grid;
+  grid-template-rows: 4.1rem 1fr;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--roster-low);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.roster-card:hover {
+  border-color: var(--gold);
+}
+
+.roster-card:focus-visible,
+.roster-tabs .button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.roster-card-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 95%, #654778 0%, #2b203d 58%, #1f162d 100%);
+}
+
+.roster-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 23%;
+}
+
+.roster-mark {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font: 400 2rem/1 system-ui, sans-serif;
+}
+
+.roster-card-info {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: .25rem;
+  min-width: 0;
+  padding: .4rem .45rem .5rem;
+}
+
+.roster-card-info strong {
+  max-width: 100%;
+  font-size: .875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.roster-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 1.8rem;
+  padding: .1rem .28rem;
+  border: 1px solid currentColor;
+  border-radius: .2rem;
+  color: var(--muted);
+  font: 700 .75rem/1 system-ui, sans-serif;
+  vertical-align: middle;
+}
+
+.roster-badge--sr {
+  color: #dfb8ff;
+}
+
+.roster-badge--ssr {
+  color: var(--gold);
+}
+
+.roster-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.roster-lock {
+  position: relative;
+  width: .61rem;
+  height: .48rem;
+  margin-top: .17rem;
+  border: 1px solid currentColor;
+  border-radius: .12rem;
+}
+
+.roster-lock::before {
+  position: absolute;
+  inset: auto .065rem 100%;
+  height: .31rem;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+  border-radius: .24rem .24rem 0 0;
+  content: '';
+}
+
+.roster-identity {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0 0 1rem;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: linear-gradient(120deg, #332444, var(--roster-low));
+}
+
+.roster-identity .roster-mark {
+  flex: 0 0 3rem;
+  min-height: 3rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--roster-low);
+}
+
+.roster-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.roster-tabs .button {
+  position: relative;
+  min-height: 44px;
+  padding-inline: .25rem;
+  font-size: .875rem;
+}
+
+.roster-tabs .button[aria-selected="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.roster-tabs .button[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 35% .2rem;
+  height: 2px;
+  background: var(--gold);
+  content: '';
+}
+
+.roster-panel {
+  padding: .9rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--roster-low);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.roster-panel p {
+  margin: 0;
+}
+
+.roster-panel .roster-note {
+  margin-top: .65rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.roster-data {
+  display: grid;
+  gap: .65rem;
+  margin: 0;
+}
+
+.roster-data dt {
+  color: var(--gold);
+  font-size: .875rem;
+}
+
+.roster-data dd {
+  margin: 0;
+}
+
+.roster-upgrade {
+  margin-top: .95rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+
+.roster-upgrade h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.roster-upgrade .roster-upgrade-status {
+  margin: .25rem 0 .65rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.roster-upgrade .roster-upgrade-button {
+  min-height: 44px;
+}
+
+.roster-art-panel {
+  padding: .65rem;
+}
+
+.roster-art {
+  margin: 0;
+  text-align: center;
+}
+
+.roster-art img {
+  display: block;
+  width: 100%;
+  max-height: min(60svh, 28rem);
+  object-fit: contain;
+  border-radius: .25rem;
+  background: radial-gradient(ellipse, #3b294c, #211731 65%);
+}
+
+.roster-art figcaption {
+  margin-top: .4rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.roster-art-placeholder {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 8.5rem;
+  gap: .35rem;
+  color: var(--muted);
+}
+
+.roster-art-placeholder > span {
+  color: var(--gold);
+  font-size: 2.5rem;
+}
+
+@media (min-width: 480px) {
+  .roster-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .roster-card {
+    grid-template-rows: 5.4rem 1fr;
+  }
+}

@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="降維戰爭對戰與召喚頁的美術拆件、製作順序與手機驗收規劃。">
+<title>降維戰爭｜主選單、對戰、召喚與角色檔案美術規劃</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Noto Sans TC",sans-serif;--ink:#ebf3fa;--muted:#b3c7d8;--accent:#80e7e6;--edge:#2a4559;--surface:#102235;--sheet:#0b1929}
+*{box-sizing:border-box}
+body{margin:0;background:#071320;color:var(--ink);line-height:1.65}
+main{max-width:1180px;margin:auto;padding:clamp(17px,4vw,48px)}
+header{padding:clamp(19px,4vw,45px);border:1px solid var(--edge);border-radius:20px;background:linear-gradient(145deg,#14334b,#0c2038 75%);border-top-color:#699399}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.75rem,4.3vw,3.15rem);line-height:1.18;text-wrap:balance}
+h2{font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.27}
+h3{font-size:1.07rem}
+header p{margin-top:14px;max-width:53rem}
+section{margin-top:43px;scroll-margin-top:18px}
+section>p{margin:9px 0 15px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:#c9fffc}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+nav a,.gallery{border:1px solid var(--edge);border-radius:8px;padding:9px 13px;display:inline-flex;align-items:center;min-height:44px;background:var(--surface);text-decoration:none}
+.highlight{color:var(--accent);font-weight:700}
+.steps,.criteria,.inventory{display:grid;gap:12px;padding:0;list-style:none;margin:16px 0 0}
+.steps{grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:phase}
+.criteria,.inventory{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps li,.criteria li,.inventory article{min-width:0;border:1px solid var(--edge);border-radius:12px;padding:15px 16px;background:var(--sheet)}
+.steps li{counter-increment:phase}
+.steps h3::before{content:counter(phase) ". ";color:var(--accent)}
+.steps p,.criteria p,.inventory p{color:var(--muted);margin-top:5px}
+.inventory ul{list-style:none;padding:0;margin:8px 0 0}
+.inventory li{padding:9px 0;border-top:1px solid var(--edge)}
+.inventory li a{display:inline-flex;align-items:center;min-height:44px}
+.inventory li p{margin-top:0}
+table{width:100%;table-layout:fixed;border:1px solid var(--edge);border-radius:12px;border-spacing:0;background:var(--sheet);font-size:.92rem}
+thead{background:var(--surface)}
+thead th:first-child{width:16%;border-top-left-radius:12px}
+thead th:last-child{border-top-right-radius:12px}
+th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+tbody tr:last-child>*{border-bottom:0}
+tbody tr:nth-child(even){background:#0f1f31}
+.qty{display:block;margin-top:5px;color:var(--muted);font-weight:500}
+.qty[data-count]:not([data-count="0"]){color:var(--accent)}
+.source{font-size:.84rem;overflow-wrap:anywhere}
+footer{margin-top:34px;border-top:1px solid var(--edge);padding-top:13px;font-size:.91rem;color:var(--muted)}
+@media(max-width:850px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+section{margin-top:32px}
+.steps,.criteria,.inventory{grid-template-columns:1fr}
+table,tbody,tr,th,td{display:block;width:100%}
+table{background:transparent;border:none}
+thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+tbody tr,tbody tr:nth-child(even){margin-bottom:11px;border:1px solid var(--edge);border-radius:11px;background:var(--sheet)}
+tbody tr th,tbody tr:last-child th{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-bottom:1px solid var(--edge);padding:10px 13px;background:var(--surface);border-radius:10px 10px 0 0}
+td{border-bottom:0;padding:8px 13px 2px}
+td:last-child{padding-bottom:12px}
+td::before{display:block;content:attr(data-label);color:var(--muted);font-size:.82rem;font-weight:700}
+.qty{margin-top:0}
+}
+
+.slot-layout{margin:18px 0;padding:clamp(14px,3vw,24px);border:1px solid var(--edge);border-radius:12px;background:var(--surface);overflow-wrap:anywhere;scroll-margin-top:12px}
+.slot-layout p{margin:.55rem 0}
+.slot-layout>a{display:inline-flex;align-items:center;min-height:44px}
+.equation{color:var(--accent);font-weight:700}
+.equation code{white-space:normal}
+.slot-demo{list-style:none;margin:12px 0;padding:0;max-width:40rem}
+.slot-demo li{display:grid;grid-template-columns:minmax(7rem,auto) minmax(0,1fr);align-items:center;gap:10px;margin:8px 0}
+.slot-demo-track{display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));gap:5%;height:12px}
+.slot-demo i{background:var(--accent);border-radius:2px}
+tbody.spec-item>tr>*{font-size:1rem}
+tbody.spec-item:nth-of-type(even){background:#0f1f31}
+tbody.spec-item .spec-row{background:transparent}
+tbody.spec-item .spec-row>td{padding:0 12px 10px;border-bottom:1px solid var(--edge)}
+tbody.spec-item:last-child .spec-row>td{border-bottom:0}
+.asset-detail{border-top:1px solid var(--edge);font-size:1rem}
+.asset-detail summary{color:var(--accent);padding:10px 0;min-height:44px;cursor:pointer;font-weight:700}
+.asset-detail summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.asset-detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0;padding:4px 0 8px}
+.asset-detail dt{font-weight:700;color:var(--muted)}
+.asset-detail dd{margin:2px 0 0;overflow-wrap:anywhere}
+.asset-detail .source{margin:0 0 8px;color:var(--muted)}
+.spec-item{scroll-margin-top:12px}
+@media(min-width:641px){tbody.spec-item>tr:first-child>*{border-bottom:0}}
+@media(max-width:640px){
+tbody.spec-item,tbody.spec-item:nth-of-type(even){margin-bottom:11px;border:1px solid var(--edge);border-radius:11px;background:var(--sheet)}
+tbody.spec-item tr,tbody.spec-item tr:nth-child(even){border:0;background:none;margin:0}
+tbody.spec-item .spec-row>td{border:0;padding:0 13px 4px}
+tbody.spec-item .spec-row>td::before{display:none}
+.asset-detail dl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>主選單、對戰、召喚與角色檔案美術規劃</h1>
+<p>以《降維戰爭》現行對戰 UX 為準，延續星海觀測站的青藍儀器、半透明景深與航天器輪廓。規劃涵蓋對戰、15 位角色技能及相連流程。</p>
+<p class="highlight">89 個規劃項目 · 39 件母稿規劃 · 33 張既有概念稿</p>
+<p>可展開列列出交付細節，各頁表格也直接標示錨點、程式銜接和驗收方式。母稿件數為交接估算。鏡射件、程式繪製、即時變化的狀態及已採用立繪沿用既有資產或方法。</p>
+</header>
+<nav aria-label="規劃目錄">
+<a href="#mission-failure">任務失敗素材</a><a href="#mission-failure-steps">任務失敗修改計畫</a>
+<a href="#quantum-upgrade">量子強化素材</a><a href="#quantum-upgrade-steps">量子強化修改計畫</a>
+<a href="#story">開場劇情素材</a>
+<a href="#roster-identity">身分中心素材</a><a href="#roster-data">數據檔案素材</a><a href="#roster-detail-steps">詳情修改計畫</a>
+<a href="#roster">角色檔案素材</a><a href="#roster-steps">角色檔案修改計畫</a>
+<a href="#menu">主選單素材</a><a href="#menu-steps">主選單修改計畫</a>
+<a href="#summon">召喚素材</a><a href="#summon-steps">召喚修改計畫</a>
+<a href="#inventory">概念稿</a><a href="#steps">修改順序</a><a href="#field">場地</a><a href="#spec-rules">交付規格</a><a href="#slot-layout">球槽寬度</a><a href="#paddle">擋板與球</a><a href="#combat">爆裂與敵人</a><a href="#characters">角色</a><a href="#flow">相連流程</a><a href="#issues">待確認</a><a href="#checks">驗收</a>
+<a href="#mission-interrupt-steps">中斷任務修改計畫</a>
+<a href="#shared-assets">共用素材</a><a href="#mobile-matrix">手機尺寸驗收</a>
+</nav>
+<section id="inventory">
+<h2>本輪概念稿盤點</h2>
+<p>修訂稿用於確認狀態與畫面優先順序。下方保留各輪的原圖，方便追溯修改。</p>
+<a class="gallery" href="../concepts/observatory-battle-revised/index.html">瀏覽四張修訂稿</a>
+<div class="inventory"><article><h3>修訂稿 · 4 張</h3><p>作為拆件與壓力測試基準。</p><ul><li><a href="../concepts/observatory-battle-revised/paddle-and-walls.png">長板、窄核心與三面牆</a><p>拆開接球面、受擊核心及窗框，核對極端尺寸、貼牆與下緣。</p></li><li><a href="../concepts/observatory-battle-revised/ball-slot-recharge.png">球槽與臨時球</a><p>實作球槽三態，壓測牛頓的四個普通槽和兩顆臨時球。</p></li><li><a href="../concepts/observatory-battle-revised/center-respawn.png">中央重生與爆裂就緒</a><p>核對海森堡落球重生和中央爆裂提示的疊層。</p></li><li><a href="../concepts/observatory-battle-revised/boss-and-burst.png">首領、爆裂與反射</a><p>核對首領血條／弱點、立繪淨空和愛因斯坦三類球彈。</p></li></ul></article><article><h3>文字 UX 稿 · 1 張</h3><p>作為戰鬥美術方向基準。</p><ul><li><a href="../concepts/observatory-battle-text-only/battle-charging.png">觀測站戰鬥基調</a><p>保留青藍儀器、半透明深景與航天器輪廓。</p></li></ul></article><article><h3>位置修訂 · 2 張</h3><p>用於追溯 HUD 與狀態的修訂。</p><ul><li><a href="../concepts/observatory-battle-v2/battle-charging.png">充能中</a><p>回看生命、球槽和中央槽的位置。</p></li><li><a href="../concepts/observatory-battle-v2/battle-burst-ready.png">爆裂就緒</a><p>回看下滑提示和量表的層級。</p></li></ul></article><article><h3>第一輪 · 4 張</h3><p>世界觀與初期構圖探索。</p><ul><li><a href="../concepts/observatory-v1/menu-observatory-hall.png">觀測站大廳</a><p>主選單世界觀方向，納入本次產出盤點。</p></li><li><a href="../concepts/observatory-v1/menu-joule-console.png">焦耳終端</a><p>主選單角色呈現探索，納入本次產出盤點。</p></li><li><a href="../concepts/observatory-v1/battle-charging.png">早期充能畫面</a><p>保留構圖演變作為比對。</p></li><li><a href="../concepts/observatory-v1/battle-burst-ready.png">早期爆裂畫面</a><p>保留訊號優先順序的演變作為比對。</p></li></ul></article></div>
+</section>
+<section id="steps"><h2>修改順序</h2><ol class="steps"><li><h3>場地與擋板</h3><p>先對齊三面反彈線，拆好擋板、核心和基本球彈。用長板、窄核心、貼牆和球槽三態定義尺寸與對位。</p></li><li><h3>共用戰鬥回饋</h3><p>完成短暫無敵、爆裂切換、敵人與首領。先驗證三面反彈和危險訊號，再調整背景與粒子。</p></li><li><h3>角色技能</h3><p>用現有 15 張立繪做裁切檢查。用四項角色專屬件驗證多球、糾纏、躍遷和友方反射。</p></li><li><h3>相連流程與手機驗收</h3><p>核對教學、強化、離開及結果畫面。以窄版、短螢幕和低動態配置完成整輪驗收。</p></li></ol></section>
+<section id="spec-rules">
+<h2>尺寸與素材交付共通規則</h2>
+<ul class="criteria">
+<li><h3>畫布座標</h3><p>戰場寬、高記為 W、H，當下外軌寬記為 P。Canvas 以元素寬高配置，左上原點，x 向右、y 向下。擋板中心是 cx、cy。HTML HUD 的尺寸另標 CSS px。</p></li>
+<li><h3>母稿與有效範圍</h3><p>每件透明母稿附畫布尺寸、原點、有效輪廓、可伸縮或平鋪區、端件接縫與光暈出血。以 2× 為出圖參考，驗收按畫面邏輯尺寸。角色與球芯等比縮放，可伸直段和固定端件分開。</p></li>
+<li><h3>掛點與遮罩</h3><p>先依完整邏輯尺寸組裝，再裁到畫布。用實際程式資料控制碰撞、物件位置、量表和所有數字。光暈與粒子獨立，保留球芯、敵彈、弱點和操作提示的辨識度。</p></li>
+<li><h3>規格與驗收</h3><p>每列可展開交付限制、正式程式來源和具體測例。新演出、額外數字與版面調整標為提案，測例在素材整合後執行。</p></li>
+</ul>
+</section>
+<section id="shared-assets"><h2>共用素材與跨頁交接</h2>
+<p>同一母稿在其來源列計一次，以下列出各頁如何使用。新版使用者核可圖決定美術方向，正式狀態、輸入與數值依程式及本表明列的修改規格。各頁圖稿可作取景示例，頁面尺寸與功能以實際交接條件為準。</p>
+<table aria-label="共用素材適用規格"><thead><tr><th scope="col">共用素材</th><th scope="col">來源與用途</th><th scope="col">母稿與錨點</th><th scope="col">各頁差異</th><th scope="col">跨頁驗收</th></tr></thead><tbody>
+<tr><th scope="row">正式角色立繪</th><td data-label="來源與用途"><code>registryCharacters.ts</code> 的 <code>fullArt</code>，以角色版本 ID 共用 15 張正式立繪。</td><td data-label="母稿與錨點">保留同一張原圖。依版本記錄臉部焦點、重要道具與安全框，座標用原圖寬高 0–1 比例。裁切參數按畫面用途設定。</td><td data-label="各頁差異">選角、檔案列表與召喚結果使用滿版等比裁切；單次寬卡與十連雙欄各有焦點。詳情、選單 SSR 背景用低對比遮罩；全像段等比完整顯示；戰鬥爆裂只做底側切入。加密列表可用灰階遮罩，限閱詳情只留角色圖示。圖示也供缺圖備援。</td><td data-label="跨頁驗收">核對 SR／SSR 版本、重複結果、長名、重要道具與頭部裁切。爆裂切入在實體、彈幕與讀數後方。</td></tr>
+<tr><th scope="row">框、面板與操作</th><td data-label="來源與用途"><a href="#summon">召喚共用九宮格母稿</a>。主選單、召喚、角色檔案、確認層、強化與結算共用；戰鬥離開採同系列輕量配置。</td><td data-label="母稿與錨點">透明 2× 母稿標示四角切線、可伸展直段、內距及外光出血。文字、暗罩、底色、焦點及光效獨立。</td><td data-label="各頁差異">可點按鈕、唯讀卡、停用、選中和危險操作各有對應樣式。加密卡仍可點；抽卡結果、數值面板、滿星狀態唯讀。確認層採霧面深靛藍，危險色只提示中止。</td><td data-label="跨頁驗收">從最小關閉鍵到全寬卡逐一驗四角、文字、按下／焦點、窄卡和遮罩。改動共用框時回測所有引用頁。</td></tr>
+<tr><th scope="row">深空底景與星光</th><td data-label="來源與用途"><a href="#menu">主選單三層深空母稿</a>供劇情尾聲、主選單與躍遷共同使用。緊急召喚借用深空與低亮向下星點。</td><td data-label="母稿與錨點">遠景不透明、星雲與近霧透明，三層對齊同一中心；依最大位移預留出血。Canvas 星光獨立，以畫布幾何中心投影；白閃再獨立。</td><td data-label="各頁差異">尾聲與主選單慢速徑向，躍遷加速拉尾，緊急召喚及對戰星光向下。戰鬥使用專屬場景及反彈線，開場旁白使用降維底圖。中斷確認定格，結算保留敵方演出。</td><td data-label="跨頁驗收">單獨開關底景與星光層，驗劇情尾聲到選單無重置、三層位移不露底、白閃前文字可讀。</td></tr>
+<tr><th scope="row">球芯、粒子與衝擊波</th><td data-label="來源與用途"><a href="#paddle">戰鬥球芯</a>、<a href="#combat">共用碎屑與衝擊波</a>，召喚、教學及結算重用。</td><td data-label="母稿與錨點">球芯、外輝與拖尾分層；依球心、碰撞點、弱點或擋板死亡位置掛接。貼圖外光出血獨立，旋轉與縮放由程式。</td><td data-label="各頁差異">戰鬥以實際物理半徑和敵我辨識優先；召喚只表現蓄力及稀有度；失敗爆裂只播一次，後續敵彈屬演出。</td><td data-label="跨頁驗收">小球貼邊、密集彈幕、召喚命中及結算碎屑。上層文字、場內物件與特效能分辨。</td></tr>
+<tr><th scope="row">暗罩、對話及提示</th><td data-label="來源與用途"><a href="#story">劇情／教學對話</a>、<a href="#menu">主選單回顧</a>、<a href="#mission-interrupt">戰鬥中斷</a>與<a href="#mission-failure">任務失敗</a>共用疊層原則。</td><td data-label="母稿與錨點">全幅暗罩獨立，面板依安全區定位。劇情對話貼下側，確認面板置中，結算依可用高度分配捲動。</td><td data-label="各頁差異">劇情 TAP 與詳情段落提示為唯讀；劇情按步驟接收整屏點按。確認／結算由前景接收操作，背景不接觸控或鍵盤焦點。</td><td data-label="跨頁驗收">對白與教學手勢並存、兩種確認焦點往返、結算敵方可見但無法操作。低動態時保留關鍵提示。</td></tr>
+</tbody></table></section>
+<section id="mobile-matrix"><h2>手機尺寸與驗收矩陣</h2>
+<p>以下皆為 <strong>CSS px</strong>，畫布最大寬 500。390×844 為概念基準，點擊尺寸以 44×44 為設計目標。尺寸組合為壓力測例。開發時以可見視窗高度及各側安全區計算，頂／底固定項使用對應 inset；同一安全距離只加一次。文字與卡高允許重排，整頁等比縮圖只供看稿。</p>
+<table aria-label="手機尺寸與驗收矩陣"><thead><tr><th scope="col">視窗</th><th scope="col">重點</th><th scope="col">驗收條件</th><th scope="col">補測</th></tr></thead><tbody>
+<tr><th scope="row">320×568</th><td data-label="重點">最窄短屏，主選單、確認層、量子強化。</td><td data-label="驗收條件">先收背景裝飾與非必要留白；長名可換行，頁面無橫向溢出。面板高於可見空間時讓內容可捲到底，兩個操作都可達。</td><td data-label="補測">長文案、放大系統字級、按鈕焦點與觸控。</td></tr>
+<tr><th scope="row">360×640</th><td data-label="重點">窄屏戰鬥和十連總覽。</td><td data-label="驗收條件">戰場碰撞邊對得上 Canvas。十連維持兩欄，僅結果清單內捲，調整卡高與裁切焦點，確認鍵固定可達。</td><td data-label="補測">四球槽、貼牆血條、敵彈、末列及重複長名。</td></tr>
+<tr><th scope="row">390×844</th><td data-label="重點">基準直式，有瀏海及底部手勢條。</td><td data-label="驗收條件">四側安全區下右上離開／關閉／SKIP、固定確認鍵均可點。劇情到選單到躍遷的星光與同一中心不跳位。</td><td data-label="補測">有瀏海及瀏覽器地址列展開／收合。</td></tr>
+<tr><th scope="row">430×932</th><td data-label="重點">高屏、大字與長內容。</td><td data-label="驗收條件">背景各層可位移且不露底。檔案列表維持三欄，詳情段落可捲到最後一句與按鈕。長內容優先可達，再定吸附位置。</td><td data-label="補測">長角色名、長得分、長潛能、中止和重部署。</td></tr>
+<tr><th scope="row">500×700／更寬視窗</th><td data-label="重點">寬短、主畫面寬度上限。</td><td data-label="驗收條件">正式畫布置中。卡框、立繪等比及星雲出血均成立；觸控座標以實際 Canvas 元素位置與邏輯尺寸換算。</td><td data-label="補測">寬短視窗切回直式；若支援旋轉，沿用同樣安全區與輸入映射。</td></tr>
+</tbody></table>
+<ul class="criteria"><li><h3>固定層與捲動層</h3><p>選角列只橫滑；戰鬥和長按觀測不隨文件捲動。角色列表與召喚結果各自只讓清單垂直捲；詳情由單一容器捲動並吸附、關閉固定；強化及過高彈層的內容須能到達末鍵。</p></li><li><h3>整合順序</h3><p>先定共用框、立繪焦點及星場疊層，再接各頁。每更動一件共用素材，先驗其來源頁和最狹小的引用頁，再走主選單 → 劇情／角色檔案／召喚，以及出擊 → 戰鬥 → 暫停／強化／結算的正式路徑。</p></li></ul>
+</section>
+<section id="field"><h2>場地與固定資訊</h2><p>左、右、上三面牆用程式連續繪製，窗框只負責外觀。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<tbody class="spec-item" id="arena-backdrop">
+<tr><th scope="row">觀測站場景底圖<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">全高二維投影場後方</td><td data-label="新母稿或沿用項目">一張乾淨的觀測站深景，站體、行星成立，畫面內無敵人、文字與量表。</td><td data-label="程式銜接">依視窗裁切。大物件安排在上緣背景或外圍。</td><td data-label="驗收">360px 寬度能追蹤中央與三側的小球。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>以戰場矩形 W×H 為覆蓋區，背景等比滿版裁切。360 與 500 寬及短機型共用一份底圖。</dd></div><div><dt>狀態與資料</dt><dd>全背景與戰鬥狀態分層。教學的網格、擋板、爆裂依各自旗標顯示。</dd></div><div><dt>圖層與交付限制</dt><dd>交付 1 張純場景底圖，附基準裁切及上下安全範圍。窗梁、星體、儀器維持低對比，三條物理邊與球區留淨空。畫面文字及量表由程式疊加。</dd></div><div><dt>必測情境</dt><dd>裁切到不同寬高後，場地仍沿畫布四邊連續。在頂部中央和左右側放小球檢查追蹤。</dd></div></dl>
+<p class="source">對照程式　GameContainer.tsx:207–218 · logicRenderManager.ts:39–42</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="window-trim">
+<tr><th scope="row">窗口邊件<small class="qty" data-count="2">新增 2 件</small></th><td data-label="UX 位置與狀態">外側直邊、直角接合</td><td data-label="新母稿或沿用項目">直邊可重複段 ×1，直角接件 ×1。左右允許鏡射。</td><td data-label="程式銜接">程式把邊件排在碰撞線外側或後方，畫面過窄時依版面取捨。</td><td data-label="驗收">頂部、左右接點可讀，倒角和橫梁不形成第二面牆。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>沿左 x=0、右 x=W、上 y=0 建立直段及兩個上直角，裝飾可跨出畫布而被裁切。</dd></div><div><dt>狀態與資料</dt><dd>跟畫布尺寸排版，與怪物、球和擋板的位置無關。下方兩側自然收尾。</dd></div><div><dt>圖層與交付限制</dt><dd>交付直段與 90° 接件各 1 張透明母稿。標記內緣、平鋪長度、直角對位點及左右鏡射，平鋪首尾同亮度與方向。裝飾放在碰撞輪廓後層。</dd></div><div><dt>必測情境</dt><dd>以窄屏測接縫與直角，用沿上方與側邊反彈的球檢查裝飾有沒有形成假牆。</dd></div></dl>
+<p class="source">對照程式　enginePhysics.ts:51–54</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="boundary">
+<tr><th scope="row">反彈線與下緣<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">左／右／上反彈，底部落球</td><td data-label="新母稿或沿用項目">用程式畫三面平直反彈線，底部保留開口。</td><td data-label="程式銜接">依 Canvas 邊界繪製。外圍裝飾位置不參與碰撞。</td><td data-label="驗收">大球沿三面牆反彈。檢查上方兩個直角及下緣兩側的開口。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>普通球心碰左／右／上邊時校正至 x=r、x=W−r、y=r。下邊界判定球心 y&gt;H。</dd></div><div><dt>狀態與資料</dt><dd>同一三邊模型適用普通球及其尺寸變體。敵彈與反射彈另有自己的出界規則。</dd></div><div><dt>圖層與交付限制</dt><dd>程式保持邊界貫通、上角直角。底部保持開口，離場光只附著球或兩側。</dd></div><div><dt>必測情境</dt><dd>拿 r=6 與大球測三邊相切。底部球心過界時繼續離場或觸發角色重生。</dd></div></dl>
+<p class="source">對照程式　enginePhysics.ts:51–54 · logicCollisionManager.ts:163–175、274–307</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="arena-grid">
+<tr><th scope="row">場地網格<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">全場定位與教學逐步顯示</td><td data-label="新母稿或沿用項目">沿用程式格線，調整明度和密度。</td><td data-label="程式銜接">依畫布、教學顯示旗標和遊戲狀態繪製。</td><td data-label="驗收">格線、星點與真實投射物在窄螢幕可區分。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>現行從 (0,0) 起每 50 單位、線寬 1，鋪滿整個 Canvas。</dd></div><div><dt>狀態與資料</dt><dd>教學依 showGrid。現行呼叫以 invincibilityTimer&gt;1000 選色，與玩家實際爆裂布林分開。</dd></div><div><dt>圖層與交付限制</dt><dd>網格以程式繪製，層級低於球、飛彈與固定資訊。維持原點及連續性，避免用底圖內的假水平線代替。</dd></div><div><dt>必測情境</dt><dd>測頂部 HUD 後的網格、邊格裁切、短暫無敵與長保護。</dd></div></dl>
+<p class="source">對照程式　engineRenderer.ts:4–9 · logicRenderManager.ts:39–42</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="field-hud">
+<tr><th scope="row">關卡、循環、分數<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">左上關卡與循環，底中分數</td><td data-label="新母稿或沿用項目">沿用文字與排版元件。</td><td data-label="程式銜接">關卡切換、長分數格式及手機安全區由介面處理。</td><td data-label="驗收">多位數、落球和角色立繪同框時，分數可讀且不成為假牆。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>現行左上 HUD 容器高 64 CSS px、水平內距 24。分數水平居中，離底 24 CSS px。</dd></div><div><dt>狀態與資料</dt><dd>關卡直接讀 level，循環是 ⌊(level−1)/10⌋+1，分數即時格式化。教學省略這三項。</dd></div><div><dt>圖層與交付限制</dt><dd>讀數用文字、唯讀不攔手勢。作為網頁覆層獨立於戰場位移與擋板；預留多位數、瀏海及右上離開區。</dd></div><div><dt>必測情境</dt><dd>試 Lv.10／11、長分數與爆裂立繪同框，頂部 HUD 不成為碰撞輪廓。</dd></div></dl>
+<p class="source">對照程式　GameContainer.tsx:321–338</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="exit-control">
+<tr><th scope="row">離開按鈕<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">右上離開，按下、鍵盤焦點</td><td data-label="新母稿或沿用項目">沿用按鈕與關閉／退出圖示。</td><td data-label="程式銜接">狀態、觸控範圍與確認框由程式和既有元件處理。</td><td data-label="驗收">窄螢幕避開瀏海與首領血條，按鈕與狀態讀數易區分。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>現行右上距頂及右各 16 CSS px，與 Canvas 上方血條是兩個掛點。</dd></div><div><dt>狀態與資料</dt><dd>只在正常遊玩畫面。按下開中斷確認，具續玩與退出兩條路徑。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用程式按鈕。建議實際觸控區至少 44×44 CSS px，兼顧視覺邊框和鍵盤焦點，維持右上與安全區。</dd></div><div><dt>必測情境</dt><dd>窄屏測按下、續玩，右上按鈕、左上讀數與首領血條可區分。</dd></div></dl>
+<p class="source">對照程式　App.tsx:450–470</p>
+</details></td></tr>
+</tbody></table><p class="source">對照來源　enginePhysics.ts:51–54 · logicRenderManager.ts:124–141</p></section>
+<section id="paddle"><h2>擋板、球與回補</h2><p>保留跟隨擋板的生命條、球槽和蓄力預覽。擋板外軌與受擊核心各讀自己的寬度。</p><aside id="slot-layout" class="slot-layout">
+<h3>球槽整排與當下外軌同寬</h3>
+<p>增加普通槽只等分同一條軌。只有外軌變寬或回縮時，整排才跟著改寬。格縫計入總寬，首尾無額外留白。</p>
+<p class="equation"><code>單槽寬 =（外軌寬 − 4 ×（槽數 − 1））÷ 槽數</code></p>
+<p>外軌寬 80、格縫寬 4 的分割示例。</p>
+<ul class="slot-demo"><li><span>1 槽 · 每槽 80</span><span class="slot-demo-track" style="--slots:1" aria-hidden="true"><i></i></span></li>
+<li><span>2 槽 · 每槽 38</span><span class="slot-demo-track" style="--slots:2" aria-hidden="true"><i></i><i></i></span></li>
+<li><span>3 槽 · 每槽 24</span><span class="slot-demo-track" style="--slots:3" aria-hidden="true"><i></i><i></i><i></i></span></li>
+<li><span>4 槽 · 每槽 17</span><span class="slot-demo-track" style="--slots:4" aria-hidden="true"><i></i><i></i><i></i><i></i></span></li></ul>
+<p>四槽有兩顆普通球、兩顆臨時球和一個回補時，依序為「可發｜回補｜占用｜占用」。回補從該格左端填量，既有版本無秒數。</p>
+<p>以戰場寬 360、外軌寬 350、核心寬 30 貼右牆為例。中心移至 x=345。槽軌仍以 x=170–520 排版，畫布只保留 x=170–360。可見空間不參與等分，末端格可能完全被裁掉。</p>
+<a href="#ball-slots">查看球槽逐項規格</a>
+</aside><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<tbody class="spec-item" id="paddle-rail">
+<tr><th scope="row">擋板接球區<small class="qty" data-count="2">新增 2 件</small></th><td data-label="UX 位置與狀態">外層接球面，常態、擴張、爆裂放大與回縮</td><td data-label="新母稿或沿用項目">平直接球面中段 ×1、端帽母片 ×1。左右端帽互相鏡射。透明底、可延展直段。</td><td data-label="程式銜接">外層依 paddleWidth 組裝。貼牆時依實際畫布裁切。沿用共用爆裂覆層。</td><td data-label="驗收">同一套圖可從基礎 80 延展到 350 的測試配置，貼牆時平面保持平直。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>中心 (cx,cy)，cy=H−120。外軌 P=paddleWidth，左右為 cx±P/2、上緣 cy−8、高 16。球判定 |Δx|&lt;P/2+r、|Δy|&lt;15。一般爆裂擋彈則取敵彈中心 |Δx|&lt;P/2、|Δy|&lt;20。</dd></div><div><dt>狀態與資料</dt><dd>基礎 W=80，反射擴張每次 +30。馬克士威另按星等加寬，爆裂期間再 +100。按核心寬度限制移動，外軌可出畫。</dd></div><div><dt>圖層與交付限制</dt><dd>交付平直中段和端帽各 1 張透明母稿。以 16 高為實體對位，標記端帽接縫、水平拉伸區、光暈透明出血。端帽固定比例，中段水平延展，保留無縫平直上緣。</dd></div><div><dt>必測情境</dt><dd>80 與 350、左右壁貼邊、縮回前後測同一中心。裁切最後做，保留原本可反彈的區段。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:145–192 · enginePhysics.ts:57–64 · logicCollisionManager.ts:263–270 · useInputManager.ts:61–65</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="vulnerable-core">
+<tr><th scope="row">受擊核心<small class="qty" data-count="2">新增 2 件</small></th><td data-label="UX 位置與狀態">擋板中央，獨立縮窄</td><td data-label="新母稿或沿用項目">核心中段 ×1、核心端件 ×1。極窄時預留可用簡線繪製的版本。</td><td data-label="程式銜接">核心依 hitboxWidth 拉伸，與外層共用中心。</td><td data-label="驗收">同時測 350／30、80／30 與 10 單位的核心下限。核心貼牆與爆裂中仍有清楚的邊界。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>同一 (cx,cy)，左右 cx±hitboxWidth/2、上緣 cy−8、高 16。彈芯判定 |Δx|&lt;hitboxWidth/2、|Δy|&lt;20。</dd></div><div><dt>狀態與資料</dt><dd>基礎 80。核心縮小每次 −10，程式下限 10。標準海森堡 SR 三星配滿其餘四次為 15。外軌與核心分開計算。</dd></div><div><dt>圖層與交付限制</dt><dd>核心中段及端件各 1 件透明母稿。標記畫布中心、內部可伸區及端蓋寬。最窄 10 時兩端不得相交，空間不足採程式細框。外軌後層與兩種保護狀態都保留核心辨識。</dd></div><div><dt>必測情境</dt><dd>同寬 80／80、長窄 350／30、15 與 10 下限。普通彈掠過外翼不扣血，核心命中後才出傷害。</dd></div></dl>
+<p class="source">對照程式　constants.ts:1–11 · registryPowerups.ts:16 · registryCharacters.ts:87–94 · logicCollisionManager.ts:293–304</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="contact-spark">
+<tr><th scope="row">接觸火花<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">球撞牆、接球或擦過邊緣</td><td data-label="新母稿或沿用項目">短接觸火花母片 ×1，兩種事件共用。</td><td data-label="程式銜接">依碰撞點放置、調方向與淡出，實際球仍置於特效上層。</td><td data-label="驗收">接球點、反彈方向好辨識，連擊時不留下假球。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>對位真實觸點。碰牆用牆面切點，接板用球與接球段的碰撞位置。</dd></div><div><dt>狀態與資料</dt><dd>只在已發生的反彈事件觸發。現行物理更新速度與位置，火花是新增的視覺回饋。</dd></div><div><dt>圖層與交付限制</dt><dd>透明短線／扇形母片 ×1。原點在火花根部，旋轉指向離開表面，外圍淡出。與球芯、敵彈分層，接觸特效不加寬有效碰撞面。</dd></div><div><dt>必測情境</dt><dd>牆角與高頻接球測同一幀落點清楚，火花沒有可當作一顆球的圓形實體。</dd></div></dl>
+<p class="source">對照程式　enginePhysics.ts:51–67 · logicCollisionManager.ts:55–77</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="damage-reaction">
+<tr><th scope="row">受傷反應<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">敵彈命中核心後</td><td data-label="新母稿或沿用項目">短裂點或撞擊脈衝母片 ×1，附不遮住核心的透明邊。</td><td data-label="程式銜接">以實際扣血事件觸發，生命同步更新。強度與淡出在程式。</td><td data-label="驗收">可看出哪裡受傷，與接球回饋、回血事件明顯不同。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>以命中時的敵彈中心對位，在核心及臨近區域短暫顯示。</dd></div><div><dt>狀態與資料</dt><dd>只有真實生命減少觸發。普通外翼掠過、短暫無敵通過、爆裂碎彈或反射各走自己的狀態。</dd></div><div><dt>圖層與交付限制</dt><dd>撞擊脈衝母片 ×1，透明底，中心原點，外圈淡出。核心本體優先，光效強度與淡出由程式，任何時長需以演出驗收後定稿。</dd></div><div><dt>必測情境</dt><dd>同次命中對照 HP、核心反應、來彈消失與短暫無敵四件事。低生命與多枚敵彈下仍能看出起點。</dd></div></dl>
+<p class="source">對照程式　logicCollisionManager.ts:263–307</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="damage-invincibility">
+<tr><th scope="row">受傷後短暫無敵<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">仍可操作的短時保護</td><td data-label="新母稿或沿用項目">沿用核心輪廓和共用保護元件。</td><td data-label="程式銜接">依 invincibilityTimer 畫較弱的保護輪廓，與爆裂使用不同辨識。</td><td data-label="驗收">核心一直可追蹤。降低動態時仍能判斷開始、持續和結束。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>維持外軌及核心兩個既有邊框掛點。</dd></div><div><dt>狀態與資料</dt><dd>invincibilityTimer&gt;0 且爆裂未啟用。基礎 500 ms，教學固定 500 ms。多普勒、強化會調長。現行閃爍依 80 ms 區段。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用輪廓和程式透明度。淡化時仍保留輪廓的最低可辨識度，與整個外軌的爆裂護層有不同視覺訊號。</dd></div><div><dt>必測情境</dt><dd>受傷立即進入、結束恢復，短暫無敵沒有碎彈或反射的視覺。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:145–190 · constants.ts:9 · logicCollisionManager.ts:293–304</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="heal-pulse">
+<tr><th scope="row">回血反應<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">愛因斯坦接球回血、緊急修復</td><td data-label="新母稿或沿用項目">小型修復環或回收脈衝母片 ×1。</td><td data-label="程式銜接">愛因斯坦接球播放修復環，回升幅度取生命差。緊急修復演出列為提案。</td><td data-label="驗收">生命量上升能辨認，與受傷反應、爆裂保護不同。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>回血環以當下擋板中心為錨，現行愛因斯坦補血環參考 size=50。回量在生命條自己的寬度內更新。</dd></div><div><dt>狀態與資料</dt><dd>愛因斯坦接球按 collisionHeal×1.5 回復並夾至上限，既有滿血也會顯示環。緊急修復直接回滿，若要加入回血環需新增回饋。</dd></div><div><dt>圖層與交付限制</dt><dd>透明修復環 ×1，中心對齊、均勻縮放。可在事件框內改亮度，避免把回血環做成盾面或新球。</dd></div><div><dt>必測情境</dt><dd>比較滿血與低血反彈。滿血可有接球提示，生命量只在有實際增量才更新。</dd></div></dl>
+<p class="source">對照程式　logicCollisionManager.ts:74–76 · registryPowerups.ts:19</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="player-health">
+<tr><th scope="row">生命條<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">擋板中心下約 25 遊戲單位，滿、低血、扣血、回血</td><td data-label="新母稿或沿用項目">沿用程式底軌與填量。低血可以加短輪廓變化。</td><td data-label="程式銜接">隨擋板移動，按實際生命比例更新。先畫完整軌，再按畫布裁切。</td><td data-label="驗收">半血依完整外軌算填量，再裁切可見區。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>總寬 P=paddleWidth，同外軌左右端，頂端 cy+25、高 5。左端固定，填量長 P×hp/maxHp。</dd></div><div><dt>狀態與資料</dt><dd>只依生命更新顯示比例。外軌寬度變化才改總寬。增加球槽或縮小核心只改各自的區域。</dd></div><div><dt>圖層與交付限制</dt><dd>底軌與填量用程式，圖框若套同族外觀，遵循 5 高與可裁切端點。光暈置於讀數之外。</dd></div><div><dt>必測情境</dt><dd>半血、回血、長板貼牆時先依完整 P 算比例再裁切。可見區被截斷是既有行為，全讀數需求見待確認。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:203–206</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="ball-slots">
+<tr><th scope="row">普通球槽與回補<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">擋板中心下約 35 單位，1–4 槽，涵蓋可發、回補、占用三態</td><td data-label="新母稿或沿用項目">程式繪製底軌，用實心、帶方向的回補填量及暗空槽區分。</td><td data-label="程式銜接">由程式讀槽容量、在場球與回補。格縫也計入整排總寬。</td><td data-label="驗收">驗收等寬、格縫及三態。貼牆依畫布裁切。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail" open><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>整排同當下外軌 P 的左右端，頂端 cy+35、高 4。N 是普通槽的容量，固定格縫 4。每格寬 s=(P−4×(N−1))/N，最左格起點 cx−P/2，格 i 起點再加 i×(s+4)。</dd></div><div><dt>狀態與資料</dt><dd>由左至右為可發、回補、占用。可發格數為 max(0, N−場上非臨時球數−冷卻列數)。回補依陣列順序從格左向右填 1−剩餘時間/回補時間。基礎 3000 ms，倒數 ≤0 即移出回補列。占用仍有底軌。槽代表容量，排列可在狀態改變時重排。</dd></div><div><dt>圖層與交付限制</dt><dd>一條 4 高唯讀底軌分格，由程式產生。各格只用一套狀態樣式。首尾無額外填白，格縫保持 4。既有無秒數，若評估加數字應獨立排版。臨時球無額外格或按鈕。</dd></div><div><dt>必測情境</dt><dd>P=80 時 1–4 槽的單格依序 80／38／24／17。四槽、兩普通球、兩臨時球與一回補時呈可發／回補／占用／占用。貼牆以整排算出後裁切，詳見上方範例。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:208–229 · GameContainer.tsx:271–282 · App.tsx:111–133</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="launch-preview">
+<tr><th scope="row">發球預備<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">按住時跟隨擋板，中心上約 45 單位</td><td data-label="新母稿或沿用項目">共用小球輪廓或程式幾何。</td><td data-label="程式銜接">有可發球槽時按住累積，蓄滿自動發球。鬆手後未蓄滿的預覽消退。</td><td data-label="驗收">放手、0 蓄力、連續發球及冷卻結束時，預備球與在場球不混淆。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>預覽中心 (cx,cy−45)。現行半徑 ballSize+8×蓄力比例。實球生成中心 (cx,cy−15)，半徑讀當下 ballSize。</dd></div><div><dt>狀態與資料</dt><dd>有可發容量、仍按住且首領未結算時累積。達 chargeTime 自動發球，放手或容量不足使蓄力每次更新以 4×deltaTime 消退。零蓄力直接進發球。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用程式或共用球芯加預覽覆層。預覽與實球都各自對位，用外觀區分預備與進場。球槽、進度提示及觸控面保持獨立。</dd></div><div><dt>必測情境</dt><dd>先放手而未蓄滿時只有預覽消退。長按可自動發球，另測零蓄力、沒有可發槽及擊破後。</dd></div></dl>
+<p class="source">對照程式　GameContainer.tsx:274–283 · logicRenderManager.ts:193–201 · useInputManager.ts:72–75</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="live-ball">
+<tr><th scope="row">正式球與大球<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">普通實球、連擊與大半徑實球</td><td data-label="新母稿或沿用項目">球芯母片 ×1，可等比縮放，外輝獨立。</td><td data-label="程式銜接">依每顆球的實際半徑畫球芯。沿用程式連擊環與短尾跡。</td><td data-label="驗收">大小球同場可判接觸點，連擊外光不冒充碰撞邊界。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>球心直接取 entity.pos，實體半徑 entity.radius，基礎 r=6。以圓形實體界線作反彈可讀基準。</dd></div><div><dt>狀態與資料</dt><dd>發出時建立半徑。球體強化或波耳 SR 爆裂參數影響其後新發球，已在場球保留自己的半徑。</dd></div><div><dt>圖層與交付限制</dt><dd>球芯母片 ×1，中心透明畫布、可等比縮放。標記可碰撞圓的像素範圍，球芯與外暈獨立，不沿單軸拉伸。</dd></div><div><dt>必測情境</dt><dd>普通／大球同場及貼牆時，球芯接觸實際邊界。大小兩顆及它們的外暈可各自追蹤。</dd></div></dl>
+<p class="source">對照程式　constants.ts:6 · GameContainer.tsx:279 · engineRenderer.ts:279–305</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="ball-trail">
+<tr><th scope="row">球尾跡與連擊<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">方向與連擊提示</td><td data-label="新母稿或沿用項目">程式繪製短尾跡與發光環。</td><td data-label="程式銜接">尾跡跟已走過的路，撞擊和跳躍時清理舊尾跡。</td><td data-label="驗收">引力、擦邊、跳躍時能跟住真球，尾跡不被讀成未來彈道。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>尾跡掛球心後方的已走路徑，連擊視覺繞各自球心。現行連擊線的半徑以球半徑再加 8 與脈衝偏移。</dd></div><div><dt>狀態與資料</dt><dd>發球從 bounceCount=0 起算，擋板反彈增加。短尾在瞬移、消失、重新生成時更新或清掉已離開的路徑。</dd></div><div><dt>圖層與交付限制</dt><dd>程式畫環及短尾，保留球芯在最上。尾跡方向跟實際行進，轉向時避免連接兩處相隔的瞬移位置。</dd></div><div><dt>必測情境</dt><dd>反彈、引力轉向、中央重生與多球交錯時，尾跡仍說清楚球已走的方向。</dd></div></dl>
+<p class="source">對照程式　enginePhysics.ts:61–64 · engineRenderer.ts:279–305</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="hostile-projectile">
+<tr><th scope="row">敵方投射物<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">危險彈體與移動方向</td><td data-label="新母稿或沿用項目">敵彈球芯母片 ×1，可由短尾體現方向。</td><td data-label="程式銜接">碰撞半徑、色光強度和運動由程式。</td><td data-label="驗收">高密度下和主球、臨時球、星點、友方彈均可辨識。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>中心 bul.pos，常見 r=4／5／6。反射前後沿用該彈實際半徑。</dd></div><div><dt>狀態與資料</dt><dd>射出後依 bul.vel 移動。敵彈向下出界時移除，爆裂命中外板後碎裂或轉友方。</dd></div><div><dt>圖層與交付限制</dt><dd>敵彈透明球芯母片 ×1，實體圓對齊半徑，亮邊或輕微方向尾跡另層。讓顏色以外的輪廓提示能區分普通球與反射彈。</dd></div><div><dt>必測情境</dt><dd>r=4 小彈及多枚 r=6 同場測，核心與光暈清楚，形狀不冒充假敵人。</dd></div></dl>
+<p class="source">對照程式　logicLevelDirector.ts:108–139 · logicRenderManager.ts:236–249 · logicCollisionManager.ts:258–307</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="ball-dissolve">
+<tr><th scope="row">落球消散<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">底部掉球、球槽回補開始</td><td data-label="新母稿或沿用項目">短消散母片 ×1，可共用於敵彈消散或糾纏湮滅。</td><td data-label="程式銜接">普通球離場後顯示回補。臨時球離場只播消散，海森堡成功重生時播位移。</td><td data-label="驗收">玩家知道掉球已發生，沒有底部反彈錯覺。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>普通球離場判定 y&gt;H。消散特效若在畫布外，使用與離場 x 對齊的底緣可視區，不改球的位置。</dd></div><div><dt>狀態與資料</dt><dd>未被技能接住的普通球開始回補。臨時球離場不回補；海森堡判定成功同球回場。現行一般落底只有移除與震動，消散屬提案。</dd></div><div><dt>圖層與交付限制</dt><dd>共用消散透明母片 ×1。薄碎片及淡出向外，底部不連成整面亮線，獨立顯示海森堡重生。</dd></div><div><dt>必測情境</dt><dd>普通、臨時、成功重生三種分跑，畫面反應與對應槽態一致。</dd></div></dl>
+<p class="source">對照程式　logicCollisionManager.ts:163–175 · logicActionExecutor.ts:6–17</p>
+</details></td></tr>
+</tbody></table><p class="source">對照來源　logicRenderManager.ts:145–249 · logicCollisionManager.ts:163–175、263 起 · GameContainer.tsx:271 起</p></section>
+<section id="combat"><h2>爆裂、敵人與首領</h2><p>維持中央爆裂槽和上方首領資訊。敵人及弱點的裝飾外殼配合實際碰撞。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<tbody class="spec-item" id="burst-meter">
+<tr><th scope="row">爆裂量表<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">中央，累積、滿能、啟用倒數、結束</td><td data-label="新母稿或沿用項目">薄量表與方向提示用程式繪製。</td><td data-label="程式銜接">依 burstEnergy 或剩餘時效切換。保留快速下滑手勢。</td><td data-label="驗收">滿能等待和已啟用容易區分，量表不被誤認成按鈕。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>中心 (W/2,H/2)，現行半徑 100、線寬 10。進度從 12 點方向順時針。若改縮尺寸，核對中央疊層後另定，維持中心錨。</dd></div><div><dt>狀態與資料</dt><dd>充能時取 energy，達 100 且未啟用才出就緒箭頭。啟用後清零蓄能並顯示 100×剩餘／總時長。結束或首領擊破復原。</dd></div><div><dt>圖層與交付限制</dt><dd>用程式畫底軌與比例，中心保留球路。資訊覆層無點擊區。數字倒數屬提案，若採用則讀遊戲計時、另排短字。</dd></div><div><dt>必測情境</dt><dd>0%、40%、就緒、啟用末段、結束逐項測。中央有真球、首領警告、重生效果時仍能分辨。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:66–78 · engineRenderer.ts:127–179 · logicActionExecutor.ts:132–176</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="burst-shield">
+<tr><th scope="row">爆裂保護覆層<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">啟動、持續、將結束，疊在外板和核心</td><td data-label="新母稿或沿用項目">一張可延展的透明能量材質母片。</td><td data-label="程式銜接">兩層按各自寬度裁切。可以依狀態切換強度與輪廓。</td><td data-label="驗收">外板、核心和短暫無敵各有可辨輪廓，3 或 5 秒保護結束時清除覆層。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>與外軌及核心共用同一中心、高 16。外層套 paddleWidth，內層獨立依 hitboxWidth 套用。</dd></div><div><dt>狀態與資料</dt><dd>burstTimer&gt;0 才有保護；總時長 3000 或 5000 ms。現行末 1000 ms 以 100 ms 區段變換透明度。外板擋彈，愛因斯坦反射。</dd></div><div><dt>圖層與交付限制</dt><dd>透明可延展保護母片 ×1，標記實體邊及外暈出血，內外遮罩獨立。填充及末段動畫由程式，尾光按事件消退。</dd></div><div><dt>必測情境</dt><dd>窄核心、350 長外板、最後 1 秒和首領擊破強制結束。檢查保護層清除與外板尺寸復原同時發生。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:145–190 · logicActionExecutor.ts:107–153、171–197 · logicCollisionManager.ts:263–271</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="burst-ready-cues">
+<tr><th scope="row">側緣就緒與啟動<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">就緒的邊緣提示、啟動與回復</td><td data-label="新母稿或沿用項目">沿用程式漸層和邊緣亮度提示。</td><td data-label="程式銜接">依技能狀態調節。降低動態時可用穩定的輪廓。</td><td data-label="驗收">畫面可辨識可下滑，邊緣不形成另一條碰撞線。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>全場側緣提示與中央箭頭分離。現行側緣漸層 40–60 單位；向下 V 三枚，以場中心為錨，各約 90 單位寬，沿 110 高區域移動。</dd></div><div><dt>狀態與資料</dt><dd>能量滿且未啟用用於提示。現行觸發檢查本次按住最多一次，總位移向下至少 100，瞬時向下速度大於 0.5 單位/ms。</dd></div><div><dt>圖層與交付限制</dt><dd>用程式畫箭頭和漸層，低對比半透明。箭頭可讀作下滑；側緣是光暈，三面物理邊界仍平直，底部保持開口。</dd></div><div><dt>必測情境</dt><dd>水平拖不觸發，長下滑才變啟用狀態。驗收就緒與啟用分離、降低動態下仍看得到方向。</dd></div></dl>
+<p class="source">對照程式　engineRenderer.ts:96–125、147–179 · logicRenderManager.ts:71–78 · useInputManager.ts:51–57</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="burst-portrait">
+<tr><th scope="row">爆裂立繪切入<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">底側，啟用後顯示並淡出</td><td data-label="新母稿或沿用項目">沿用 15 張已登錄立繪，先做裁切遮罩。</td><td data-label="程式銜接">以角色資產裁切頭肩，圖放在遊戲物件之後，依時效淡出。</td><td data-label="驗收">愛因斯坦樣張、窄螢幕與低血量時，彈幕、擋板、球槽仍可讀。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>底端高 130、寬 W 的剪裁區。現行讀原圖 y=50 到 250 的全寬，等比放大鋪滿後置中裁切；頂部 45 單位漸隱。</dd></div><div><dt>狀態與資料</dt><dd>只在爆裂且資產已載入才顯示。現行透明度上限 0.85，最後 10% 隨剩餘比例淡出。</dd></div><div><dt>圖層與交付限制</dt><dd>共用既有 15 張登錄立繪，逐張在底端條測眼睛／頭肩焦點。以透明漸層裁切，沿用獨立層級，球、槳、血量與槽畫在上方。</dd></div><div><dt>必測情境</dt><dd>360 與 500 寬、短屏、低血及多彈時驗收。前景不得被素材裁切或漸變清除。</dd></div></dl>
+<p class="source">對照程式　engineRenderer.ts:12–51 · logicRenderManager.ts:66–76、144–249 · registryCharacters.ts</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="combat-debris">
+<tr><th scope="row">碎彈與擊破碎屑<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">爆裂擋彈、敵人受擊與擊破</td><td data-label="新母稿或沿用項目">共用粒子母片 ×1，可調大小與角度。</td><td data-label="程式銜接">依碰撞事件設定位置、數量和淡出。球芯與彈芯畫在碎屑上方。</td><td data-label="驗收">多次接觸同框，小球與碎片保持清楚。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>碎彈錨在來彈中心，擊破在物件中心，弱點命中在弱點座標。</dd></div><div><dt>狀態與資料</dt><dd>現行爆裂碎彈 8 粒，一般擊破 20 粒，弱點球命中 12 粒。特效生命按更新衰減，持續由程式。</dd></div><div><dt>圖層與交付限制</dt><dd>共用透明母片 ×1，以細屑或短片作輪廓，標示中心、可旋轉範圍。粒子動畫與密度由事件組裝，物件核心優先可辨。</dd></div><div><dt>必測情境</dt><dd>密集碎彈、首領擊破、弱點命中同框。碎屑和彈體形狀可分，愛因斯坦轉友方時視覺保留同一顆彈。</dd></div></dl>
+<p class="source">對照程式　logicActionExecutor.ts:18–34、120–126 · logicCollisionManager.ts:137–141、265–270 · GameContainer.tsx:250–254</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="shockwave">
+<tr><th scope="row">衝擊波<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">量子爆炸、強敵擊破與技能作用點</td><td data-label="新母稿或沿用項目">一張透明衝擊波紋理。</td><td data-label="程式銜接">程式繪警戒、實際爆炸範圍和持續時間，套用紋理做強弱差異。</td><td data-label="驗收">先看出預警，再看出命中。最大爆炸與彈幕同時出現仍可閱讀。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>以事件中心等比放大，量子爆炸基礎半徑 R=40+5×連擊。傷害測試另加目標半徑，取程式實值。</dd></div><div><dt>狀態與資料</dt><dd>波耳即發／延遲與薛丁格坍縮可調用。現行畫面從約 0.2R 擴至 R，預警圈則按剩餘比例縮小。首領擊破裝飾圈另有 size=600。</dd></div><div><dt>圖層與交付限制</dt><dd>透明徑向紋理 ×1，中心及 R 邊界清楚，外暈獨立。預警、爆炸和慶祝圈分層，慶祝圈不作傷害提示。</dd></div><div><dt>必測情境</dt><dd>用連擊 0 與 5 測 R=40、65，驗證相同母片等比伸展；與等待中的虛線預警、碰撞判定好區分。</dd></div></dl>
+<p class="source">對照程式　logicActionExecutor.ts:36–100、120–126 · engineRenderer.ts:182–220 · logicRenderManager.ts:44–61</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="minion-shells">
+<tr><th scope="row">敵人外殼<small class="qty" data-count="3">新增 3 件</small></th><td data-label="UX 位置與狀態">方形、三角形、圓形，普通／預備發射／受擊</td><td data-label="新母稿或沿用項目">三類小怪各一張透明外殼，保留類別輪廓。</td><td data-label="程式銜接">沿用共用擊破與程式閃光，按轉角與實際半徑繪製。</td><td data-label="驗收">單類關卡辨識一致，混合關卡三類一眼可分。突出的裝飾不暗示命中範圍。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>每種同以 m.pos 為原點，普通 m.radius=18，守衛 22。方形基本邊長 2r，三角頂 (0,−r)、底 (±r,r)，圓半徑 r。方、三角可繞原點旋轉。</dd></div><div><dt>狀態與資料</dt><dd>碰球採球心圓距 r+球半徑，形狀用於辨識類別。一般命中閃白，進發射窗另有提示。</dd></div><div><dt>圖層與交付限制</dt><dd>方、三角、圓各 1 件透明外殼。對位實體及發光出血，保留可旋轉留邊，強對比的描邊勿延伸成更大的可碰撞肢體。</dd></div><div><dt>必測情境</dt><dd>混合關卡、旋轉、守衛縮放及同幀受擊和蓄能。用碰撞輔助圖檢查方角及三角角落的近似圈差異。</dd></div></dl>
+<p class="source">對照程式　engineMonsters.ts:14–36、106–119 · engineRenderer.ts:53–94 · logicCollisionManager.ts:80–97</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="minion-windup">
+<tr><th scope="row">小怪發射提示<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">方形直射、三角瞄準、圓形散射</td><td data-label="新母稿或沿用項目">沿用輪廓和程式脈衝。可共用接觸火花母片。</td><td data-label="程式銜接">從既有發射預警讀時機。方向明確時可用靠近外殼的短標記，圓形散射用通用脈衝。</td><td data-label="驗收">轉向與移動時對得上實際射擊。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>預警附著小怪中心與形體。現行 lastShootTime&lt;500 時用亮度／去飽和濾鏡。</dd></div><div><dt>狀態與資料</dt><dd>方形直下 r=5，三角瞄準當下擋板 r=5，圓在發射時取三個隨機方向 r=4。更新速度含頻率因子。</dd></div><div><dt>圖層與交付限制</dt><dd>以程式標敵人正在預備射擊，選配短方向符號只表已確定的方向。圓形共用脈衝，避免畫尚未決定的路徑。</dd></div><div><dt>必測情境</dt><dd>把小怪旋轉與射向擋板分開測。預警可與受擊辨別，發射後對應的子彈可追蹤。</dd></div></dl>
+<p class="source">對照程式　engineRenderer.ts:53–60 · logicLevelDirector.ts:97–119</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="boss-shells">
+<tr><th scope="row">首領外殼<small class="qty" data-count="4">新增 4 件</small></th><td data-label="UX 位置與狀態">矩形、三角形、圓形、五角形，入場、戰鬥、擊破</td><td data-label="新母稿或沿用項目">四類首領各一張透明外殼。活動弱點留為獨立素材。</td><td data-label="程式銜接">依現行碰撞區對齊，旋轉或移動由程式。三角、五角以實際近似判定驗收。</td><td data-label="驗收">外殼正常命中與弱點命中有不同回饋。球在三角和五角附近反彈時，裝飾邊界與程式碰撞近似區仍可閱讀。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>原點 boss.pos。矩形 140×70、圓 r=80、三角頂 (0,−70)／底 (±70,+50)、五角頂點繞 r=75。球碰撞近似用矩形同外廓、三角 140×120、圓 r=80、五角 r=95，各另加球半徑。</dd></div><div><dt>狀態與資料</dt><dd>進場與交戰可見，普通球命中和弱點命中都扣血，現行真弱點 2.5 倍傷害。擊破立即隱藏外殼。</dd></div><div><dt>圖層與交付限制</dt><dd>四形各 1 張透明外殼，原點一致，三角畫布的上下留白按實際偏置。標記美術輪廓與碰撞近似圖作為交接。弱點與擊破效果獨立。</dd></div><div><dt>必測情境</dt><dd>四型、球打正常外殼、打弱點、三角底角與五角外緣的碰撞差異。爆裂立繪和畫面特效仍保留首領辨識。</dd></div></dl>
+<p class="source">對照程式　engineMonsters.ts:47–88 · engineRenderer.ts:223–260 · logicCollisionManager.ts:107–142</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="boss-weak-point">
+<tr><th scope="row">首領弱點<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">沿首領外緣或周邊移動，可直接辨識</td><td data-label="新母稿或沿用項目">共用弱點核心 ×1，獨立透明底。</td><td data-label="程式銜接">依 weakPoint.relPos 定位、跟隨首領。外亮輪廓、命中由程式。</td><td data-label="驗收">首領身上的其他發光裝飾不搶弱點注意力。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>中心 boss.pos+weakPoint.relPos；有效 r=28，現行中心亮核 r=14。矩形沿邊、三角繞 50、圓繞 80、五角繞 70。</dd></div><div><dt>狀態與資料</dt><dd>弱點跟首領移動。首領 burstFireCount&gt;0 會加快其脈衝，獨立於玩家爆裂。弱點命中依距離 r+球半徑。</dd></div><div><dt>圖層與交付限制</dt><dd>獨立透明核心 ×1，標定中心、r=28 判定圓、r=14 亮核與外暈區。裝飾燈置底並降低亮度，維持單一主目標。</dd></div><div><dt>必測情境</dt><dd>矩形四邊及五角輪轉實際目標位置，弱點在首領閃白或連發時仍明確。</dd></div></dl>
+<p class="source">對照程式　engineMonsters.ts:85、123–145 · engineRenderer.ts:261–275 · logicCollisionManager.ts:107–142</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="boss-guards">
+<tr><th scope="row">首領護衛<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">Lv.21 起可同時出現三名護衛</td><td data-label="新母稿或沿用項目">沿用三類小怪外殼，使用程式疊加身分標識。</td><td data-label="程式銜接">先套通用蓄能提示。護衛同時進入共用和專用射擊更新，確認時序和方向後再加入指向提示。</td><td data-label="驗收">認得出小怪與護衛，且護衛彈道可和飄移光效區分。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>三名獨立物件，各以自己的 m.pos 為錨，r=22。矩形／三角／圓首領配同形護衛，五角配三種。</dd></div><div><dt>狀態與資料</dt><dd>Lv.21 起在進場轉換生成 3 名。射擊同時有共用及護衛更新，實測後才能定義方向式預警。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用小怪外殼按半徑等比縮放。身分標識與蓄力以低對比覆層，要能看見護衛外殼與首領弱點。</dd></div><div><dt>必測情境</dt><dd>Lv.20／21 切換、Lv.30 五角三形護衛與彈幕，檢查輪廓和預警。</dd></div></dl>
+<p class="source">對照程式　logicLevelDirector.ts:82–93、97–139 · engineMonsters.ts:92–120</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="boss-hud">
+<tr><th scope="row">首領入場警示／血條<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">入場時場中警告、交戰時頂部血條</td><td data-label="新母稿或沿用項目">沿用文字框及量表，名字、生命與警告用程式。</td><td data-label="程式銜接">只按首領流程顯示，檢查中央與爆裂讀數重疊的優先順序。</td><td data-label="驗收">警告、球和敵彈仍可辨，窄屏頂部三組 HUD 能並存。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>警示文字水平中心 W/2、基線 H/2。HP 底軌左端 W/2−120，y=50，尺寸 240×10。</dd></div><div><dt>狀態與資料</dt><dd>BOSS_INCOMING 顯示警示，現行倒數 100 次遊戲更新。BOSS 才有 HP，擊破隱藏；教學省略兩者。</dd></div><div><dt>圖層與交付限制</dt><dd>獨立程式文字與量表。從左填滿 240×boss.hp/maxHp。留空狹屏下頂部碰撞、中央球與爆裂槽區，調整安全區或寬度先驗收現行掛點。</dd></div><div><dt>必測情境</dt><dd>進場、開打、低血、擊破，確認中央警示能與爆裂槽同框，HP 不被左上／右上操作遮掉。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:124–141 · logicLevelDirector.ts:82–93</p>
+</details></td></tr>
+</tbody></table><p class="source">對照來源　logicRenderManager.ts:44–141 · engineRenderer.ts:12、261–274 · logicLevelDirector.ts:81–139 · logicCollisionManager.ts:80–142</p></section>
+<section id="characters"><h2>15 位角色的效果差異</h2><p>以共用底材和 15 張既有立繪為起點，按技能的實際事件拆出需要補畫的部分。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<tbody class="spec-item" id="r-defense-power">
+<tr><th scope="row">焦耳／赫茲／多普勒<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">攻擊、防禦或受傷後保護時效不同</td><td data-label="新母稿或沿用項目">沿用受傷反應、短暫無敵與共用爆裂。</td><td data-label="程式銜接">把數值與保護時效留在程式，依實際事件播演出。</td><td data-label="驗收">不同防禦、無敵時間下，生命反應和保護結束可讀。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>沿用接球、受擊核心、生命條和保護覆層的原錨點。</dd></div><div><dt>狀態與資料</dt><dd>三者爆裂均 3000 ms。焦耳多基礎攻擊、赫茲多基礎防禦。多普勒在 500 ms 的基礎受傷無敵上加 200，三星加 300，後續相位偏移會再變。</dd></div><div><dt>圖層與交付限制</dt><dd>共用事件效果與立繪。傷害按實扣更新，普通受傷無敵計時獨立於爆裂。</dd></div><div><dt>必測情境</dt><dd>用同一波敵彈比較不同防禦和保護時長，爆裂仍按其獨立計時結束。</dd></div></dl>
+<p class="source">對照程式　registryCharacters.ts:21–74 · constants.ts:9 · logicActionExecutor.ts:171–178</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="r-charge-recharge">
+<tr><th scope="row">歐姆／伏特<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">蓄力較快或球槽回補較快</td><td data-label="新母稿或沿用項目">沿用預備球與可填充球槽。</td><td data-label="程式銜接">依實際時間變化，快速或即發也可更新。</td><td data-label="驗收">避免用固定秒格或寫死的 3 秒動畫。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>歐姆掛擋板上方的預備球，伏特掛擋板下方的球槽。</dd></div><div><dt>狀態與資料</dt><dd>歐姆起始蓄力 800 ms、三星 700 ms，強化下限 0。伏特回補 2500 ms、三星 2300 ms，強化下限 500。兩者的爆裂 3000 ms。</dd></div><div><dt>圖層與交付限制</dt><dd>使用共用預覽、單格底軌和按時間填充的渲染。槽、長按預覽和爆裂各讀自己的計時來源。</dd></div><div><dt>必測情境</dt><dd>標準角色、伏特、回補下限各做一輪，歐姆零蓄力保持操作回饋。</dd></div></dl>
+<p class="source">對照程式　registryCharacters.ts:43–62 · registryPowerups.ts:10–11 · GameContainer.tsx:271–283</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="sr-paddle">
+<tr><th scope="row">馬克士威／海森堡 SR<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">接球面伸長、受傷核心縮小、爆裂防護時效</td><td data-label="新母稿或沿用項目">沿用外軌、核心及保護的共用母稿。</td><td data-label="程式銜接">增加外層、縮小內層與防護時長各自讀實值。</td><td data-label="驗收">長板貼牆、窄核心、保護層及爆裂結束回縮清楚。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>共享 cx、cy 和高 16。外軌、核心各讀實際大小。生命與槽按外軌寬重新配置。</dd></div><div><dt>狀態與資料</dt><dd>馬克士威初始外寬 80+20+10×星等，爆裂再 +100、3 秒後回原值。海森堡 SR 初始核心 80−10−5×星等，爆裂 5 秒。</dd></div><div><dt>圖層與交付限制</dt><dd>重用外軌、核心、護層與程式讀數。各狀態的畫布中心、基準高度固定。狹窄時核心可用簡線補。</dd></div><div><dt>必測情境</dt><dd>馬克士威三星與四次追加擴張得 250→350→250。海森堡 SR 三星與四次追加核心縮小得 15。兩者分開驗證。</dd></div></dl>
+<p class="source">對照程式　registryCharacters.ts:75–96 · App.tsx:111–146 · logicActionExecutor.ts:132–153、195</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="sr-ball-stats">
+<tr><th scope="row">波耳 SR／薛丁格 SR<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">爆裂改發球尺寸，或提升攻防</td><td data-label="新母稿或沿用項目">沿用可縮放球芯、攻擊與防護回饋。</td><td data-label="程式銜接">波耳顯示新發球的半徑，既有球依本身半徑。薛丁格量表依現行回能實值。</td><td data-label="驗收">大小球併存，攻防效果不讓角色基礎操作變得難辨。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>沿用各球當時的實體半徑、擋板中心與中央量表。</dd></div><div><dt>狀態與資料</dt><dd>兩者爆裂 3 秒。波耳 SR 增加發球參數 +15，舊球保持原半徑；薛丁格 SR 啟用攻擊 +6、防禦 +1.5，結束還原。</dd></div><div><dt>圖層與交付限制</dt><dd>球母片以各顆球初生半徑等比縮放。薛丁格套共用護層、傷害與量表；計算充能留給程式，速度差異見待確認。</dd></div><div><dt>必測情境</dt><dd>波耳在同畫面同時有爆裂前的球、爆裂新發球，爆裂結束後大小仍各自保留。</dd></div></dl>
+<p class="source">對照程式　registryCharacters.ts:97–117 · logicActionExecutor.ts:195–198 · GameContainer.tsx:279</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="newton-temporary-ball">
+<tr><th scope="row">牛頓 SSR 臨時球<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">爆裂生成兩顆額外球，普通槽位仍各自顯示</td><td data-label="新母稿或沿用項目">臨時球辨識覆層 ×1，輪廓能和正式球區分。</td><td data-label="程式銜接">重用球芯與消散。臨時球可跨爆裂結束存活，掉落時只清除本身。</td><td data-label="驗收">同場兩顆臨時球與四個普通槽仍能對應，掉球事件不誤判。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>兩顆從 (cx,cy−20) 送出，半徑等於當下 ballSize。標識對齊各自球心。</dd></div><div><dt>狀態與資料</dt><dd>3 秒爆裂啟用時一次生成 2 顆。常規槽初始 2、三星 3，預先記 1 級並行運算，可再獲 1 槽成 3／4。臨時球跟自己實體的存續，可能跨爆裂。</dd></div><div><dt>圖層與交付限制</dt><dd>透明區別覆層 ×1，雙環、缺口等形狀附著於同一實體圓。尺寸跟球，發射與落底不改槽位數或回補。</dd></div><div><dt>必測情境</dt><dd>2 普通＋2 臨時、1 冷卻和 1 可發使用四槽。臨時球落底及爆裂終止時按物件存續獨立處理。</dd></div></dl>
+<p class="source">對照程式　registryCharacters.ts:157–166 · logicCharacterAbilities.ts:157–171 · App.tsx:111–133 · logicCollisionManager.ts:163–175</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="schrodinger-entanglement">
+<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">依球碰板配對與坍縮事件掛識別。結束保留合法球數並清除配對標記。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對。平時分身算非臨時球，碰撞決定坍縮，三星可爆炸。5 秒爆裂新增分身是臨時球、坍縮暫停，結束依容量保留並洗掉標識。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
+<p class="source">對照程式　logicCharacterAbilities.ts:82–142 · logicCollisionManager.ts:147–228 · registryCharacters.ts:120–129</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="bohr-burst-blast">
+<tr><th scope="row">波耳 SSR 連鎖爆炸<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">爆裂啟動即爆炸，後續接球排定延遲爆炸</td><td data-label="新母稿或沿用項目">沿用衝擊波紋理。</td><td data-label="程式銜接">碰板後約 1 秒爆炸。預警隨球移動，球離場時使用最後位置。傷害範圍隨連擊，結束清除排程。</td><td data-label="驗收">同時兩顆預警仍看得出各自時間，預警和爆炸範圍清楚。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>啟用沿每顆在場球位置爆發。後續預警附該球，球不在時留最後座標。半徑 R=40+5×當次連擊，預警圈可依剩餘時間縮小。</dd></div><div><dt>狀態與資料</dt><dd>5 秒爆裂。期間每次接球排 1000 ms 延遲。結束或首領擊破復原時清除待爆排程。</dd></div><div><dt>圖層與交付限制</dt><dd>共用衝擊波。程式畫虛線倒數、實際爆炸和已取消狀態，進度依各球的排程。分明預警圈與可碰撞球芯。</dd></div><div><dt>必測情境</dt><dd>測場上兩顆同時起爆、兩球不同到期、球落底後在最後位置爆炸、結束前取消。</dd></div></dl>
+<p class="source">對照程式　logicCollisionManager.ts:65–71 · GameContainer.tsx:255–265 · logicActionExecutor.ts:52、145–154、198–202</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="heisenberg-warp">
+<tr><th scope="row">海森堡 SSR 重生／跳躍<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">落球後若機率判定成功，球在場中央重生。爆裂中跳至最近敵人附近。</td><td data-label="新母稿或沿用項目">共用重生或位移的短躍遷脈衝 ×1。</td><td data-label="程式銜接">依事件畫起點、終點與方向。同一顆球保留連擊及槽位。</td><td data-label="驗收">球的出射方向和中央爆裂提示同時可讀，殘影沒有第二顆實球的感覺。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>落底影錨在 (原 x,H−20)，重生錨在 (W/2,H/2)，速度朝正上 ±30°。爆裂跳躍目的地距當下最近敵人 20，接著朝敵人前進。</dd></div><div><dt>狀態與資料</dt><dd>落底成功重生保留原球、連擊、半徑及槽位。機率按星等 20%／35%／50%／80%。5 秒爆裂每約 500 ms 更新跳躍，無目標時略過。</dd></div><div><dt>圖層與交付限制</dt><dd>重生／跳躍環母片 ×1，標中心與透明外暈。同一母片可分別用在起點、終點，尾跡接該球已走過的方向。</dd></div><div><dt>必測情境</dt><dd>重生成功／失敗、中央與就緒 V 同框、首領警告及多球瞬移。畫面可追蹤唯一在場的原球。</dd></div></dl>
+<p class="source">對照程式　logicCharacterAbilities.ts:9–79 · registryCharacters.ts:143–153 · logicCollisionManager.ts:163–175</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="hawking-gravity">
+<tr><th scope="row">霍金 SSR 引力<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">爆裂時球朝各自最近的敵人改變方向</td><td data-label="新母稿或沿用項目">引力場與流線用程式繪製，沿用球尾跡。</td><td data-label="程式銜接">方向依每顆球實際的最近目標更新。平時引力的實際規格待確認。</td><td data-label="驗收">多球對不同敵人轉向時仍可判斷路徑，場線不冒充碰撞線。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>引力方向以各球當下最近目標與球位置計算。程式仍畫擋板中心光圈，不能用圈當作爆裂吸引目標。</dd></div><div><dt>狀態與資料</dt><dd>3 秒爆裂中引力參數 range=800、strength=0.8。自訂更新只在爆裂為各球施力，平時引力與既有光圈規格待確認。</dd></div><div><dt>圖層與交付限制</dt><dd>依程式資料畫短流線，球芯、實際尾跡解耦，避免靜態範圍或畫面中央箭頭暗示錯誤吸引。</dd></div><div><dt>必測情境</dt><dd>無敵人、有多個不同最近目標、爆裂起訖，檢查流線不形成假牆或假球。</dd></div></dl>
+<p class="source">對照程式　logicCharacterAbilities.ts:174–191 · logicCollisionManager.ts:48–53 · logicRenderManager.ts:81–90 · registryCharacters.ts:168–178</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="einstein-reflection">
+<tr><th scope="row">愛因斯坦 SSR 反射彈<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">接球回血，爆裂時敵彈轉成我方追蹤彈</td><td data-label="新母稿或沿用項目">反射後的我方彈體識別外層 ×1，保留實際球芯尺寸。</td><td data-label="程式銜接">沿用修復環，陣營切換、方向、牆邊反彈依程式。</td><td data-label="驗收">有球、敵彈與反射彈同場時，三者可利用形狀和短尾辨認。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>保持原敵彈的中心和實體 r，轉向後沿自身速度畫方向標誌。擋板回饋獨立掛玩家中心。</dd></div><div><dt>狀態與資料</dt><dd>5 秒爆裂。碰整個外板時把同一彈轉友方，向上速度量級乘 1.5，之後會追蹤；側壁 x&lt;5 或 &gt;W−5 反彈，向上出界或累計達 3 次即移除。</dd></div><div><dt>圖層與交付限制</dt><dd>透明友方識別覆層 ×1，缺口或方向可辨，亮核沿用實際半徑。轉換不重複生成玩家球；回血共用環。</dd></div><div><dt>必測情境</dt><dd>子彈轉向瞬間、追蹤、三次反彈及三種球彈同場。擊首領和球的弱點判定各用實際程式事件。</dd></div></dl>
+<p class="source">對照程式　logicCollisionManager.ts:62–76、258–307 · registryCharacters.ts:181–191</p>
+</details></td></tr>
+</tbody></table><p class="source">對照來源　registryCharacters.ts · logicActionExecutor.ts:171 起 · logicCharacterAbilities.ts · registryPowerups.ts:18</p></section>
+<section id="flow"><h2>教學、強化與結算</h2><p>沿用正式流程的現有互動元件與視覺框架。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<tbody class="spec-item" id="battle-tutorial">
+<tr><th scope="row">教學與對話<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">逐段揭露球場，示範拖曳、蓄力發球和下滑爆裂</td><td data-label="新母稿或沿用項目">沿用正式元件和既有對話底。</td><td data-label="程式銜接">手勢、焦點及文案用程式，核對發球教學的描述與實際觸發。</td><td data-label="驗收">手指、字幕和引導遮罩都留出球與擋板讀數。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>Canvas 後方與覆層分開。說明、對話和有全屏手勢遮罩的下滑提示各用自己的置中或原生錨點，SKIP 右上。</dd></div><div><dt>狀態與資料</dt><dd>網格／擋板／爆裂由旗標逐步顯示。對話會凍結遊戲。只在要求點擊或下滑的步驟才開全屏接收層；發球步驟等實際 FIRST_SHOT。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用文字、對話及程式手勢指示，避免把教學手勢和戰鬥時的裝飾做成常駐按鈕。</dd></div><div><dt>必測情境</dt><dd>試暫停、點擊步驟、長按蓄滿、下滑演出和跳過。提示跟隨步驟解除。</dd></div></dl>
+<p class="source">對照程式　TutorialSequence.tsx:147–187、315–349、368–441 · GameContainer.tsx:274–282</p>
+</details></td></tr>
+</tbody>
+<tbody class="spec-item" id="exit-confirm">
+<tr id="mission-interrupt"><th scope="row">中斷任務確認<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">點右上離開暫停，同一戰場定格於全幅暗罩後方。前景置中顯示「中斷任務？」及中止、繼續兩鍵。<a href="../concepts/observatory-mission-interrupt/mission-interrupt-v1.png">中斷確認層概念圖</a></td><td data-label="新母稿或沿用項目">沿用戰場、霧面深靛藍確認框與按鈕。中止用低飽和紅色提示，透明暗罩由程式繪製。</td><td data-label="程式銜接">App 以確認層狀態暫停 GameContainer 與星光。暫停期間停止輸入、位置、冷卻、特效及首領擊破後的延遲演出。繼續時沿用原場景與剩餘時間。<a href="../concepts/observatory-mission-interrupt/mission-interrupt-ux.txt">UX 指引</a></td><td data-label="驗收">暫停等候後物件與讀數保持原位，長按不殘留。繼續恢復同一局，中止回主選單。短屏驗兩鍵與背景攔截。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>戰鬥上的置中覆層，面板最大 320 CSS px，外留 24 CSS px 內縮。上方中止並退出，下方繼續戰鬥。</dd></div><div><dt>狀態與資料</dt><dd>按離開開啟確認。現行正常遊玩以 paused 暫停同一場戰鬥與星光，等待時間不計入戰鬥計時。繼續原戰局；中止回主選單。</dd></div><div><dt>圖層與交付限制</dt><dd>沿用面板與兩個原生按鈕，直接套在既有覆層。操作與背景層區分，保留原本兩條路徑。</dd></div><div><dt>必測情境</dt><dd>短屏兩個按鈕均可達，確認點擊、觸控是否誤觸場地下事件。</dd></div></dl>
+<p class="source">對照程式　App.tsx:450–473 · GameContainer.tsx:124、248</p>
+</details></td></tr>
+</tbody>
+
+
+<tbody class="spec-item" id="reduced-motion">
+<tr><th scope="row">效果降級<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">系統低動態或場上效果高度重疊</td><td data-label="新母稿或沿用項目">沿用各核心圖與粒子，無需另外畫整頁。</td><td data-label="程式銜接">降低脈衝、震動及拖尾，保留實球、敵彈輪廓、弱點和讀數。</td><td data-label="驗收">低動態為待接入項目。若接入，兩種模式都需辨認受擊、就緒和回補完成。</td></tr>
+<tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
+<dl><div><dt>尺寸與錨點</dt><dd>保留每個實體、讀數和提示的原始錨。降低裝飾震動、快速脈衝、粒子與尾跡。</dd></div><div><dt>狀態與資料</dt><dd>這是提案模式。現行有畫面位移、數值切換及特效衰減，正式對戰沒有這個切換入口。</dd></div><div><dt>圖層與交付限制</dt><dd>使用同一套素材與狀態觸發，改用靜態輪廓、填量及低動態消退來區分狀態。</dd></div><div><dt>必測情境</dt><dd>關閉強動效後仍可辨頭尾、受傷、保護、射擊預警及回補完成。</dd></div></dl>
+<p class="source">對照程式　logicRenderManager.ts:29–42、145–190 · GameContainer.tsx:248–266</p>
+</details></td></tr>
+</tbody></table><p class="source">對照來源　TutorialSequence.tsx:368 起 · App.tsx:450–499 · UIComponents.tsx:125 起 · useInputManager.ts</p></section>
+<section id="issues"><h2>製作前需確認的規格</h2><ul class="criteria"><li><h3>薛丁格 SSR</h3><p>角色描述寫發球，現行在球接觸擋板時產生糾纏。共用識別件可先定型，觸發時機以正式規格確認。</p></li><li><h3>霍金 SSR</h3><p>初始引力的文案和光圈暗示與現行更新不同。先規劃已存在的爆裂吸引，再確認平時需不需要演出。</p></li><li><h3>超量提升</h3><p>文字描述與每次接球回能公式目前方向不一致。量表連線可先以遊戲值為準，固定節奏等規格確認。</p></li><li><h3>長板貼牆時的完整讀數</h3><p>現行先按外軌寬繪製生命與球槽，再由畫布裁切。若要在貼牆時看到完整生命與每格，需另定 HUD 的版面方案。</p></li><li><h3>首領護衛</h3><p>共用射擊和護衛專用射擊皆可能影響顯示。先規劃共用預警，實測後決定是否提供方向提示。</p></li></ul></section>
+<section id="checks"><h2>交接與驗收</h2><ul class="criteria"><li><h3>碰撞與觸控</h3><p>對照 80／80、80／30 和 350／30 的遊戲座標測例，其中 350／30 是壓力組合。左右牆與上牆沿實際座標，球心碰撞保留半徑。外翼接球、普通敵彈穿過外翼、核心扣血、短暫無敵、爆裂擋彈各測一次。底部保留落球。拖曳、按住蓄滿自動發球及向下滑動維持現行判定。</p></li><li><h3>球槽與時間</h3><p>一槽和四槽都試可發、占用、回補。走完普通球掉落回補、臨時球掉落、海森堡成功重生三條路徑。核對伏特、回補升級與 0 蓄力條件。</p></li><li><h3>疊層與密度</h3><p>同時測五角首領、護衛、弱點、低血、爆裂立繪與多球。先讀到球、敵彈、弱點、受擊核心，再讀特效。檢查色盲或灰階下的外形。</p></li><li><h3>手機版</h3><p>360 px 與 500 px 直式各測一次，另測短螢幕和有瀏海的安全區。驗證貼牆時血條與球槽、上方三組資訊和手勢操作區。既有按鈕以 44×44 CSS px 為設計目標。</p></li><li><h3>素材交接</h3><p>透明 PNG 母稿逐件交付，標記錨點、可拉伸區、出血與光暈範圍。先以 2× 手機參考比例打包，再依實際畫布定輸出尺寸。牆、擋板中段可平鋪，端件保留比例。時間、讀數、碰撞輪廓和狀態切換由程式產生。</p></li></ul></section>
+<footer>規劃以正式遊戲的碰撞、角色事件和操作位置為基準。主選單概念留在產出盤點。</footer>
+<section id="summon"><h2>召喚頁素材表</h2>
+<p>以正式主選單「進行召喚」為入口，延續觀測站世界觀。以 <a href="../concepts/observatory-summon-text-only/summon-event-idle-v1.png">特異點觀測待機概念稿</a> 作為使用者指定的召喚頁素材生成依據。背景、框材質與特效拆件沿用此稿的畫風；操作、狀態與讀數以正式 UX 為準，<a href="../concepts/observatory-summon-text-only/imagegen-prompt.txt">提示詞與來源</a> 留作回查。稿中餘額為 100，單次可用、十連停用。標準池與觀測後的畫面按現行 UX 規劃，後續需另驗收。新母稿件數為估算。</p>
+<p>整份表共用戰鬥已列的球芯、衝擊波、粒子與正式立繪，召喚新增件數只計背景、框材質與波形亮紋。文字、價格、機率、進度、稀有度及計時由程式繪製。沿用上方母稿、掛點和交付規格。</p>
+<table aria-label="召喚素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">觀測站背景<small class="qty" data-count="2">新增 2 件</small></th><td data-label="UX 位置與狀態">直式 390×844 為構圖基準，建議母稿 780×1688；居中裁切並保留頂、底文字淨空。場景與人物獨立。</td><td data-label="新母稿或沿用項目">活動池穹頂深景、標準池全域觀測終端，各一張乾淨底圖</td><td data-label="程式銜接">GachaSystem.tsx 待機依卡池換底圖</td><td data-label="驗收">360px／500px 及短螢幕，無假按鈕、標題可換行</td></tr>
+<tr><th scope="row">活動輪播與揭曉立繪<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">依圖設定臉部焦點與保護範圍，等比裁切；名字及 EVENT UP 貼近當前角色、另行排版。</td><td data-label="新母稿或沿用項目">沿用已登錄 15 版立繪；活動池輪播薛丁格、波耳、海森堡 SSR。</td><td data-label="程式銜接">registryCharacters.ts 的 fullArt；活動待機每 4 秒換角，揭曉沿用無圖備援</td><td data-label="驗收">驗三位量子升級長名、轉場交疊；與戰鬥爆裂共用原圖，各自裁切</td></tr>
+<tr><th scope="row">餘額與關閉<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">左上唯讀餘額、右上關閉，觸控區設計目標 44×44 CSS px，避開安全區。</td><td data-label="新母稿或沿用項目">鑽石與關閉沿用現有元件，與戰鬥離開共用控制外觀。</td><td data-label="程式銜接">UIComponents.tsx 的 DiamondBadge、CloseButton、showTopUI</td><td data-label="驗收">待機才顯示，關閉回主選單，餘額不呈現按鈕外觀</td></tr>
+<tr><th scope="row">卡池與操作框<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">四角固定，直段可伸展，標示切線與光暈出血；既有戰鬥控制若採同系列，以同一件共用。</td><td data-label="新母稿或沿用項目">透明九宮格框 ×1，兩池分頁、單次／十連及結果確認共用；各狀態以程式著色。</td><td data-label="程式銜接">UIComponents.tsx 的分頁及結果確認；GachaSystem.tsx 兩個觀測按鈕</td><td data-label="驗收">窄版檢查選中、停用、按下、鍵盤焦點；價格和名稱完整</td></tr>
+<tr><th scope="row">標題、價格與警語<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">主標、角色名及活動資訊各自留白；底部單次在上，十連在下。</td><td data-label="新母稿或沿用項目">文字由介面排版，概念稿作位置參考。</td><td data-label="程式銜接">GachaSystem.tsx 依池、餘額與可用性顯示。</td><td data-label="驗收">測 99／100／999／1000 鑽；確認能源不足警語僅於低於 100 時顯示</td></tr>
+<tr><th scope="row">觀測球與蓄力<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">球錨定底部中央，提示位於球上方；球芯等比變化，外輝獨立，中央球路留空。</td><td data-label="新母稿或沿用項目">共用戰鬥「正式球與大球」球芯母片，原型先沿用程式幾何。</td><td data-label="程式銜接">GachaSystem.tsx 長按 1 秒自動發射，提前放開或移出重置。</td><td data-label="驗收">任意觀測區可長按，提示無按鈕外觀；付費與頂部控制已收起</td></tr>
+<tr><th scope="row">橫向波形與命中<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">波形位於上方，材質取樣可沿橫向平鋪；衝擊光以程式命中點為原點。</td><td data-label="新母稿或沿用項目">透明波形亮紋 ×1 作程式波形覆層；共用戰鬥「衝擊波」與粒子母片。</td><td data-label="程式銜接">Canvas 按現行路徑與命中時機繪製，按本批最高稀有度分級，約 1.2 秒後揭曉。</td><td data-label="驗收">驗 R／SR／SSR，特效方向與實際球路一致</td></tr>
+<tr><th scope="row">逐張揭曉與跳過<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">人像居中，底部固定進度及跳過；文字另行排版，進度唯讀。</td><td data-label="新母稿或沿用項目">沿用正式立繪、程式稀有度標籤與低遮擋漸層。</td><td data-label="程式銜接">GachaSystem.tsx 維持點畫面逐張推進、末張進總覽、跳過直達整批。</td><td data-label="驗收">測 1/1、1/10、10/10、短暫轉場及跳過</td></tr>
+<tr><th scope="row">結果卡與清單<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">單次一欄；十連兩欄；只捲中段，固定確認按鈕。</td><td data-label="新母稿或沿用項目">卡片使用已登錄立繪等比裁切滿版，沿用共用框，姓名疊在底部漸層，右上顯示稀有度。角色圖示保留缺圖備援。<a href="../concepts/observatory-summon-states/05-ten-results-portraits-v2.png">十連滿版立繪概念</a> · <a href="../concepts/observatory-summon-states/06-single-result-portrait-v1.png">單次滿版立繪概念</a></td><td data-label="程式銜接">SummonOverlay 依抽出順序渲染。單次採一張寬卡及獨立裁切焦點，十連復用同框兩欄。兩種結果只讓中段捲動，確認返回原池。</td><td data-label="驗收">單次驗證整張立繪、長名及缺圖備援；十連驗證重複角色和短屏末列。兩種結果卡均為唯讀，確認鍵固定可達。</td></tr>
+</tbody></table></section>
+<section id="summon-steps"><h2>召喚頁修改計畫</h2>
+<ol class="steps">
+<li><h3>定稿待機版型</h3><p>先以 390×844 對齊頂部資訊、兩個分頁、中段主標和角色名、底部兩個付費按鈕。處理窄版主標裁切及短螢幕說明遮住角色名。以活動池 100 鑽和標準池 1,000 鑽的樣張驗證，另以同一餘額切池核對可用性，再拆背景與框母稿。</p></li>
+<li><h3>接入待機與輪播</h3><p>UIComponents.tsx 處理固定資訊與池切換，GachaSystem.tsx 處理場景、輪播和觀測按鈕。App.tsx 與 constants.ts 為費用及抽取規則的依據。活動頁現行 1.5% 文案待確認計算單位的表述，通常抽位為每位 UP SSR 1.5%，三位合計 4.5%。</p></li>
+<li><h3>套用觀測至揭曉</h3><p>先確認長按待命、蓄力、發射、命中和逐張揭曉的顯示互斥，然後接入共用球芯、衝擊波與稀有度回饋。保留既有扣款時機、抽取資料、手勢、跳過與轉場判定。</p></li>
+<li><h3>接入單次與十連結果卡</h3><p>從已有 fullArt 直接裁切並保留缺圖備援。用薛丁格 SSR 單次定稿寬卡焦點與名字區，再套到兩欄十連。從單抽和十連各走一次正常揭曉及跳過，確認都進同一總覽、確認回原池。</p></li><li><h3>驗收單次與十連</h3><p>走完正常入口至確認返回，確認卡池保留及餘額正確；測提前放手、連點轉場、首張跳過、末張點進總覽、十連捲動。以 360／390／500 px、短螢幕及手機安全區測文字、焦點與可點範圍，再回測戰鬥共用特效與爆裂立繪裁切。</p></li>
+</ol></section>
+<section id="menu"><h2>主選單素材表</h2>
+<p>主選單背景直接延續 <a href="../concepts/observatory-starfield-sequence/01-story-disconnect.png">劇情尾聲星空</a>。新版<a href="../concepts/observatory-starfield-sequence/02-menu-idle-v3.png">待機</a>與<a href="../concepts/observatory-starfield-sequence/03-menu-warp-v3.png">出擊躍遷</a>共用全幅星光。舊待機稿保留供 UI 外觀回查。正式操作仍以 App.tsx 及 UIComponents.tsx 為準。<a href="../concepts/observatory-starfield-sequence/starfield-ux.txt">星場銜接 UX</a></p>
+<p>新增母稿計中文遊戲字標及三層共用深空底景。動畫星光由程式獨立繪製。控制框沿用召喚頁規格，正式立繪供選單、召喚、對戰共用。餘額、角色名、能力、稀有度、星等與提示由程式繪製。</p>
+<table aria-label="主選單素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">共用深空底景<small class="qty" data-count="3">新增 3 件</small></th><td data-label="UX 位置與狀態">劇情尾聲、選單與出擊的共用全幅底景。依遠、中、近順序疊加。</td><td data-label="新母稿或沿用項目">遠層不透明深空漸層 ×1、中層透明星雲 ×1、近層透明薄霧 ×1。以 780×1688 為母稿基準，全層同中心對位，外圍依位移量預留出血。底景各層無獨立亮星、放射線、星點拖尾或 UI。</td><td data-label="程式銜接">遠層近乎固定，中層慢速位移，近層位移較大；待機與躍遷可分別調整速度與透明度，轉場保留同一位置。Canvas 星光在三層底景之上、UI 之下。</td><td data-label="驗收">逐層單獨預覽及至少兩層疊合；窄版、短屏與位移極值無露底或接縫，文字可讀。</td></tr>
+<tr><th scope="row">動態星光與躍遷尾跡<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">獨立透明 Canvas，劇情尾聲與待機低速，出擊向外加速拉長。</td><td data-label="新母稿或沿用項目">星點、亮度、短尾及放射線由程式生成。暈光若需加強也留在此層。</td><td data-label="程式銜接">沿用 SpaceBackground 的星粒資料與畫布中心，IDLE 至 WARP 共用同一層。白閃獨立於星光與底景。</td><td data-label="驗收">關閉星光時只剩連續底景。單獨測星光時可驗位置、亮度、尾長與加速，切幕無跳點。</td></tr>
+<tr><th scope="row">遊戲字標<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">上半部置中，唯讀。</td><td data-label="新母稿或沿用項目">透明中文遊戲字標 ×1，保留外輪廓及光暈出血；英文副標用程式排版。</td><td data-label="程式銜接">等比縮放，保留可讀的 h1 語意與文字備援。</td><td data-label="驗收">「降維戰爭」完整可讀，不遮餘額、回顧劇情或選角區。</td></tr>
+<tr><th scope="row">餘額與劇情回顧<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">左上鑽石餘額、右上回顧劇情。</td><td data-label="新母稿或沿用項目">共用召喚頁鑽石與控制框，唯讀餘額和按鈕有不同回饋。</td><td data-label="程式銜接">沿用 DiamondBadge 和既有回顧確認流程，依彈層狀態管理顯示。</td><td data-label="驗收">多位數餘額、短螢幕安全區、取消及確認重看均可辨識。</td></tr>
+<tr><th scope="row">選角卡列<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">中段橫向滑動，選中項吸附中央，起點左側留空。</td><td data-label="新母稿或沿用項目">卡框內以正式 15 版立繪頭肩裁切為主，沿用共用框。為每張圖記錄臉部焦點，圖示供載圖備援。選中、次要及星等由程式疊加。</td><td data-label="程式銜接">App.tsx 維持觸控橫滑、滑鼠拖曳及中央選角判定；CharacterCard 保留已解鎖清單與突破星等。</td><td data-label="驗收">焦耳在中央、鄰卡露出，測第一張、最後一張及拖過多張。卡寬若調整，實際吸附點與選角判定需同步。</td></tr>
+<tr><th scope="row">角色讀數與 SSR 背景<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">選角列下方固定顯示稀有度、角色名及能力，選到符合條件的 SSR 時顯示背景立繪。</td><td data-label="新母稿或沿用項目">共用 15 張正式登錄立繪，主選單另定臉部焦點與獨立遮罩，對戰與召喚各自裁切。</td><td data-label="程式銜接">App.tsx 依目前選角即時更新，角色資訊保留文字排版；SSR 立繪等比裁切。</td><td data-label="驗收">量子升級長名、三種稀有度及 SSR 切回 R／SR，文字和臉互不遮擋。</td></tr>
+<tr><th scope="row">出擊與躍遷<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">全寬主按鈕。出擊後同位置顯示停用的「超光速躍遷中...」。</td><td data-label="新母稿或沿用項目">沿用共用九宮格框，主行動色與光效用程式，沿用既有躍遷演出。</td><td data-label="程式銜接">App.tsx 的 startGame 與 WARP 狀態控制按鈕及進場。</td><td data-label="驗收">主按鈕優先辨識且有按下、焦點及停用回饋，出擊後正確帶入當前角色。</td></tr>
+<tr><th scope="row">角色檔案與召喚入口<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">底部並排，左角色檔案、右進行召喚；可突破時提示貼附角色檔案。</td><td data-label="新母稿或沿用項目">共用控制框與既有程式提示點。</td><td data-label="程式銜接">App.tsx 的 hasAnyBreakthrough 及現有開關，連接 RosterOverlay 與 SummonOverlay。</td><td data-label="驗收">測提示有／無、開啟後關閉，以及返回時資訊顯示。</td></tr>
+<tr><th scope="row">重看初始劇情確認層<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">從主選單開啟置中確認層，最大寬 320 CSS px。上「確認重看」，下「取消」，背景星空與選角退暗。<a href="../concepts/observatory-story-review/story-review-confirm-v3.png">深靛藍 v3 美術依據</a></td><td data-label="新母稿或沿用項目">共用按鈕與面板，程式繪製全幅暗罩。以深靛藍霧面及低對比細框為基準，兩鍵靠明度區分，文字維持冷白。</td><td data-label="程式銜接">沿用 showReviewConfirm 與 triggerReviewStory，確認層疊層高於背景控制，並攔截其點擊和鍵盤焦點。<a href="../concepts/observatory-story-review/story-review-ux.txt">UX 與色票</a></td><td data-label="驗收">短屏面板置中、兩鍵可達，背景可辨且無法操作。取消回原選角；確認進劇情。</td></tr>
+</tbody></table>
+</section>
+<section id="menu-steps"><h2>主選單修改計畫</h2>
+<ol class="steps">
+<li><h3>先對齊待機版型</h3><p>用 390×844 版型重建頂部資訊、標題、選角、資訊區和下方操作。以完成教學的 100 鑽、焦耳置中為首個驗收畫面。確認橫向滑動、文字區留白與操作安全區後，再拆分遠、中、近三層底景，接入劇情尾聲的獨立星光與共用字標。</p></li>
+<li><h3>接入素材與選角狀態</h3><p>主選單用 App.tsx 串接共用全幅星場、固定讀數和各入口，CharacterCard 維持既有卡列行為。逐一核對初始五位的立繪裁切、已有 SSR 的存檔和可突破提示。調整 SSR 裁切時回測正式立繪共用情境。</p></li>
+<li><h3>驗收相連流程</h3><p>走出擊與躍遷、角色檔案開關、召喚開關、劇情取消與確認。於 360／390／500 CSS px 及短螢幕檢查手勢、標題、量子升級姓名、安全區與停用提示。核對焦耳待機、SSR 同框、劇情確認層及躍遷中四個顯示狀態。</p></li>
+<li><h3>接入劇情回顧確認層</h3><p>以 v3 色票套用程式遮罩與共用面板，維持居中與上下兩鍵。先處理主選單頂部控制高於覆層的層級問題，再驗背景觸控攔截、鍵盤焦點與取消後焦點返回。分別測取消保留選角，以及確認重新進入初始劇情；以 360／390／500 CSS px 及短屏驗收。</p></li>
+</ol></section>
+<section id="roster"><h2>角色檔案列表素材表</h2>
+<p><a href="../concepts/observatory-roster-text-only/roster-portraits-v2.png">角色檔案庫立繪版 v2</a>是使用者指定的後續素材生成依據。參考檔案室景深、頁首、肖像方卡與加密外觀。卡面直接裁切正式立繪。<a href="../concepts/observatory-roster-text-only/imagegen-prompt-v2.txt">提示詞與驗收紀錄</a> · <a href="../concepts/observatory-roster-text-only/portrait-reference.jpg">正式立繪參考表</a></p>
+<p>以主選單的角色檔案為入口。依 App.tsx 的入口、UIComponents.tsx 的 RosterOverlay 和 registryCharacters.ts 的登錄資料維持既有流程。新增件數只計背景。角色立繪、框材質、關閉和狀態疊層共用或由程式提供。</p>
+<table aria-label="角色檔案列表素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">檔案庫底圖<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">全幅背景，頁首與清單上層保留文字淨空。</td><td data-label="新母稿或沿用項目">乾淨檔案室深景 ×1，保留穹頂、書架與觀測站結構。390×844 構圖，780×1688 為母稿起點；底圖與卡片、字樣分離。</td><td data-label="程式銜接">在 RosterOverlay 固定置底，按視窗等比裁切。</td><td data-label="驗收">窄版與短屏均能辨識卡框及文字，場景保持固定。</td></tr>
+<tr><th scope="row">固定頁首與關閉<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">左上代理人檔案庫與唯讀副標，右上關閉。</td><td data-label="新母稿或沿用項目">共用主選單／召喚的關閉元件與框材質。標題用程式排版。</td><td data-label="程式銜接">沿用 CloseButton 與清單／詳情分層。</td><td data-label="驗收">避開安全區，關閉清單回主選單；詳情關閉回列表。</td></tr>
+<tr><th scope="row">三欄方卡框<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">清單三欄、15 張。卡片隨清單捲動。</td><td data-label="新母稿或沿用項目">共用召喚九宮格框。固定角件、直段延展，保留輪廓及焦點／按下狀態。</td><td data-label="程式銜接">沿用登錄順序與 button，清單獨立垂直捲動。</td><td data-label="驗收">手機驗首尾列、三欄間距與可點範圍，頁首位置穩定。</td></tr>
+<tr><th scope="row">卡面正式立繪<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">每個角色版本使用自己的卡面。已解鎖顯示彩色肖像及短名。</td><td data-label="新母稿或沿用項目">沿用 15 張已採用立繪。頭肩方形裁切，按圖記錄焦點與底部名字淨空。</td><td data-label="程式銜接">從 registryCharacters.ts 的 fullArt 讀取；沿用短名及圖示備援。</td><td data-label="驗收">核對 15 版順序與人像，SR／SSR 各用對應圖；姓名可讀，臉部完整。</td></tr>
+<tr><th scope="row">加密遮罩<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">未持有卡仍可點開，卡面顯示 Encrypted 與 DATA_LOST。</td><td data-label="新母稿或沿用項目">同一立繪用灰階與低亮度遮罩，文字放在遮罩前。保留可點的框線。</td><td data-label="程式銜接">依持有量切換，點擊沿用限閱詳情。</td><td data-label="驗收">五張解鎖、十張加密，控制可辨的臉部細節，開啟加密卡不露出完整檔案。</td></tr>
+<tr><th scope="row">突破星級與提示<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">卡片右上，跟隨卡片捲動；兩組提示可同時出現。</td><td data-label="新母稿或沿用項目">沿用程式星級點和可突破提示，分開對位。</td><td data-label="程式銜接">沿用 stars 與 canBT；已持有、持有數大於星級加一且低於三星才顯示提示。</td><td data-label="驗收">測零星、一至三星、可突破與已有星級同時出現，不遮卡名或肖像。</td></tr>
+</tbody></table></section>
+<section id="roster-steps"><h2>角色檔案列表修改計畫</h2><ol class="steps">
+<li><h3>鎖定版型與拆件</h3><p>先用 390×844 對照 v2 的頁首、三欄方卡及五張彩色／十張加密的初始狀態。製作乾淨背景，確認卡面焦點、底部讀數和遮罩強度。</p></li>
+<li><h3>接入正式立繪及既有狀態</h3><p>依登錄順序接入 15 張圖，保留圖示備援。用同一張圖做彩色與加密狀態，補上獨立星級及可突破提示。固定頁首，只讓卡列捲動。</p></li>
+<li><h3>驗收列表與詳情往返</h3><p>在 360／390／500 CSS px 及短螢幕測首末列、手勢、載圖備援與已解鎖／加密卡點擊。確認加密卡開限閱詳情、關閉詳情回列表、關閉列表回主選單。角色詳情依下方身分中心、數據檔案、全像立繪及限閱規格驗收。</p></li>
+</ol></section>
+<section id="roster-identity"><h2>角色詳情 · 身分中心素材表</h2>
+<p>以<a href="../concepts/observatory-roster-detail/schrodinger-ssr-identity-v1.png">薛丁格 SSR 身分中心概念</a>為美術參考，延續檔案庫的冷藍框線、正式立繪與低對比遮罩。此稿定格在進場停穩的身分中心；<a href="../concepts/observatory-roster-detail/holo-restricted-ux.txt">補充 UX</a>記錄全像立繪與限閱，<a href="../concepts/observatory-roster-detail/schrodinger-ssr-restricted-v1.png">限閱概念</a>供加密狀態驗收。<a href="../concepts/observatory-roster-detail/imagegen-prompt.txt">生成與驗收紀錄</a></p>
+<table aria-label="身分中心素材"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">立繪與背景遮罩<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">滿版低對比背景；解鎖角色使用正式立繪，加密使用角色圖示。</td><td data-label="新母稿或沿用項目">沿用已登錄 15 版立繪及角色圖示。按圖設定臉部焦點，等比裁切；遮罩由程式繪製。</td><td data-label="程式銜接">RosterOverlay 依持有狀態切換。兩屏共享詳情背景，遮罩可按區段配置。</td><td data-label="驗收">薛丁格的臉、白貓與雙環仍可辨；長名、短述與限閱文案可讀。</td></tr>
+<tr><th scope="row">固定關閉<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">詳情右上，兩屏共用，捲動時固定。</td><td data-label="新母稿或沿用項目">沿用 CloseButton 與檔案庫控制外觀。</td><td data-label="程式銜接">維持詳情關閉回列表，列表關閉回主選單。</td><td data-label="驗收">短屏與安全區下可點，無卡片或提示遮擋。</td></tr>
+<tr><th scope="row">身分資訊組<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">角色圖示、稀有度、全名、能力短述或權限不足。</td><td data-label="新母稿或沿用項目">沿用角色圖示與共用框，文字、稀有度和遮罩獨立。</td><td data-label="程式銜接">依角色和持有資料排版。圖稿採下半部資訊堆疊，圖示與稀有度同列為版型參考。</td><td data-label="驗收">測 R／SR／SSR、長名換行與加密；不顯示數據或突破區。</td></tr>
+<tr><th scope="row">段落捲動提示<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">上方 HOLO VIEW 僅已解鎖 SSR 顯示；下方 DATA ARCHIVE 為往下一段提示。</td><td data-label="新母稿或沿用項目">以文字與小型方向記號呈現，維持唯讀外觀。</td><td data-label="程式銜接">保留垂直捲動及吸附。詳情先停在身分中心。已解鎖 SSR 往上捲直接展示等比正式立繪；立繪區只留共用關閉鍵，省略 HOLO VIEW、ID CENTER 與其他提示。</td><td data-label="驗收">測開啟停穩、上捲立繪、下捲數據，R／SR 與加密版本無上方全像提示。</td></tr>
+</tbody></table></section>
+<section id="roster-data"><h2>角色詳情 · 數據檔案素材表</h2>
+<p>突破狀態補稿共用同一資料版型。<a href="../concepts/observatory-roster-detail/schrodinger-data-insufficient-v1.png">持有不足</a> · <a href="../concepts/observatory-roster-detail/schrodinger-data-breaking-v1.png">突破中</a> · <a href="../concepts/observatory-roster-detail/schrodinger-data-max-stars-v1.png">滿三星</a>。同步點、係數與控制由程式同時更新，滿星顯示為唯讀。未明存星級的舊存檔需核對零星潛能文案。<a href="../concepts/remaining-states-ux.txt">五種補充狀態 UX 與驗收</a> · <a href="../concepts/remaining-states-imagegen.txt">生成與視覺差異</a></p>
+<p>以<a href="../concepts/observatory-roster-detail/schrodinger-ssr-data-archive-v1.png">薛丁格 SSR 數據檔案概念</a>為美術參考。用一星、三張持有、零戰績、可突破的狀態對位。兩屏均沿用正式立繪、已規劃的共用框與程式疊層，新增母稿計零件。<a href="../concepts/observatory-roster-detail/imagegen-prompt-data-archive.txt">生成與驗收紀錄</a></p>
+<table aria-label="數據檔案素材"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">段標與紀錄<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">段標 DATA_ARCHIVE_PROTOCOL，下方左最高關卡、右最高分。</td><td data-label="新母稿或沿用項目">共用框及文字排版，避開固定關閉鍵；圖稿頂部新增的雙箭頭依正式 UX 省略。</td><td data-label="程式銜接">跟隨資料段捲動，讀 records。</td><td data-label="驗收">零戰績、長分數皆可讀，資訊框保留唯讀外觀。</td></tr>
+<tr><th scope="row">同步點與係數<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">三個唯讀同步點，攻擊與防禦數值並排。</td><td data-label="新母稿或沿用項目">程式繪製亮／暗點與係數區，按公式與即時星級更新。</td><td data-label="程式銜接">沿用 RosterOverlay 的突破資料與係數顯示。</td><td data-label="驗收">測 0 至 3 星。一星基準為一點亮、攻擊 +40%、防禦 +20%。</td></tr>
+<tr><th scope="row">潛能說明<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">係數下方的滿寬文字區。</td><td data-label="新母稿或沿用項目">共用框，直段延展，文案可換行。</td><td data-label="程式銜接">依角色、持有與星級顯示潛能、加密或滿星說明。</td><td data-label="驗收">測長文案與短屏，內容可讀且不壓到突破區。</td></tr>
+<tr><th scope="row">突破操作與檔案末端<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">潛能下方全寬；末端為唯讀 END_OF_ARCHIVE，兩者隨內容捲動。</td><td data-label="新母稿或沿用項目">共用召喚九宮格框，四角固定，直段伸展。程式區分可用、突破中、持有不足及滿星。</td><td data-label="程式銜接">UIComponents.tsx 控制顯示與停用，App.tsx 的 performBreakthrough 決定升星。</td><td data-label="驗收">測持有 1 張／0 星、3 張／1 星、4 張由 1 升 2 星的動畫、4 張／3 星及加密。突破中鎖定按鈕，滿星只顯示唯讀狀態；星級與係數同步更新，短屏能捲到底。</td></tr>
+</tbody></table></section>
+<section id="roster-detail-steps"><h2>角色詳情兩屏修改計畫</h2><ol class="steps">
+<li><h3>先接好詳情骨架</h3><p>從列表入詳情，固定右上關閉。沿用 UIComponents.tsx 的 RosterOverlay 及現有吸附，先驗詳情開啟即停於身分中心，再核對已解鎖 SSR 往上捲即看到正式立繪、往下捲回身分中心，及其他稀有度與加密卡無立繪段。</p></li>
+<li><h3>完成身分中心</h3><p>用正式薛丁格立繪定位主角、白貓和雙環，先確保資訊組可讀，再調整背景強度。把角色圖示、全名及短述接回實際資料，確認上下段提示是否依情境正確出現。</p></li>
+<li><h3>完成數據檔案</h3><p>套用共用框並依序接入戰績、同步、係數、潛能、突破與末端。先以一星測例定版，再沿用同一底框與位置驗收持有不足、突破中與滿星。統一由同一份星級值帶入點數、係數、潛能和控制。補測未明存星級的存檔，確認零星潛能文字；驗證突破中不可連按，三星狀態不可操作。</p></li>
+<li><h3>從正式入口巡一輪</h3><p>於 360／390／500 CSS px 及短屏測主選單進列表、詳情吸附與返回。測長姓名、加密、長分數和潛能文案，確認底部可達，且共用框的調整不影響主選單與召喚。</p></li>
+</ol></section>
+<section id="story"><h2>開場劇情素材與修改計畫</h2>
+<p><a href="../assets/story/素材索引.txt">開場劇情素材庫</a> · <a href="../concepts/observatory-story-text-only/world-overlap-v1.png">開場概念稿</a> · <a href="../concepts/observatory-story-text-only/story-ux.txt">UX 文字指引</a>。操作教學沿用戰鬥素材。</p>
+<table aria-label="開場劇情素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">開場敘事底圖<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">全幅，中央旁白區留白。</td><td data-label="新母稿或沿用項目">乾淨直式底圖 ×1，等比裁切。<a href="../assets/story/world-overlap-background.png">背景原圖</a></td><td data-label="程式銜接">LORE 階段隨劇情淡入與退場，文字由程式疊加。</td><td data-label="驗收">360／390／500 px 及短屏檢查對比、斷行與 SKIP 安全區。</td></tr>
+<tr><th scope="row">旁白與跳過<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">旁白居中；右上 SKIP 固定。</td><td data-label="新母稿或沿用項目">文字疊層與既有跳過按鈕，無需字圖。</td><td data-label="程式銜接">沿用點按、打字及結束流程。</td><td data-label="驗收">長文完整，旁白與點擊區不衝突。</td></tr>
+<tr><th scope="row">共用劇情對話框<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">底部，左上說話者、框內正文、右下 TAP。</td><td data-label="新母稿或沿用項目">共用終端框語言，CSS 表現系統與角色兩態。<a href="../assets/story/story-layers.css">樣式母稿</a></td><td data-label="程式銜接">AVGDialog 管理文字，維持角色揭露順序。</td><td data-label="驗收">系統、??? 與牛頓皆可讀；長段不遮關鍵提示。</td></tr>
+<tr><th scope="row">緊急召喚接通<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">躍遷 → 星空與系統告警 → 格線 → 連線回覆與投影。<a href="../concepts/observatory-starfield-sequence/story-emergency-summon-v1.png">緊急召喚定格</a></td><td data-label="新母稿或沿用項目">沿用共用全幅深空與獨立動態星光、AVGDialog、戰鬥格線和投影。系統說話者、正文及 TAP 各自排版，右上使用既有 SKIP。</td><td data-label="程式銜接">配合 SET_BG_WARP、STAGE_1_STARS、STAGE_2_GRID、STAGE_3_PADDLE。</td><td data-label="驗收">緊急指令定格只顯示低亮度向下星點和系統對話，格線、擋板和牛頓姓名依原劇本稍後揭露。短屏測長句及 SKIP。</td></tr>
+<tr><th scope="row">投影失真與退場<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">告別段擋板失真，投影隨遊戲層退場。</td><td data-label="新母稿或沿用項目">沿用戰鬥場與擋板。低動態可減少失真，只保留淡出。</td><td data-label="程式銜接">沿用 GLITCH_PADDLE、HIDE_GAME_LAYER 與 SET_BG_IDLE。</td><td data-label="驗收">對白清楚，退場接回星空及通訊結束。</td></tr>
+</tbody></table>
+<ol class="steps"><li><h3>接入開場底圖</h3><p>先完成 LORE 旁白、SKIP 和手機留白，再核對點按與自動轉場。</p></li><li><h3>套用對話樣式</h3><p>接入 AVGDialog，保留原有說話者、打字節奏及整屏點按。以緊急召喚稿對位底部系統框及 SKIP。從躍遷到低速垂直星空，再逐步加上格線、??? 回覆、擋板與牛頓自報姓名；驗證逐字顯示、點按推進及短屏長句。</p></li><li><h3>回測告別與相連流程</h3><p>從首次遊玩及回顧劇情各走一遍。核對緊急召喚、教學交界、牛頓失真、通訊結束及跳過後返回主選單。</p></li></ol></section>
+<section id="quantum-upgrade"><span id="upgrade-selection"></span><h2>量子強化素材表</h2>
+<p><a href="../concepts/observatory-quantum-upgrade/quantum-upgrade-v1.png">量子強化首稿</a>作為本頁素材的美術參考，以<a href="../concepts/observatory-quantum-upgrade/quantum-upgrade-ux.txt">正式 UX 指引</a>核對卡片排列、讀數及選取。攻擊強化、反射擴張與並行運算是定格情境的示例。<a href="../concepts/observatory-quantum-upgrade/imagegen-prompt.txt">實際生成提示詞</a></p>
+<table aria-label="量子強化素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">強化終端背景<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">獨立全幅頁面，背景位於標題和三卡後方。</td><td data-label="新母稿或沿用項目">乾淨終端底圖 ×1，直式 390×844 構圖，建議 780×1688 母稿。保留中央低對比閱讀區，標題及卡片各自獨立。</td><td data-label="程式銜接">App.tsx 的 SELECTING_POWERUP 套用，等比裁切。</td><td data-label="驗收">360／390／500 px 與短屏下檢查裁切、長文案對比與安全間距。</td></tr>
+<tr><th scope="row">標題與卡片欄<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">上方「量子強化」，下方三張全寬單欄卡，內容可垂直捲動。</td><td data-label="新母稿或沿用項目">共用召喚規劃的九宮格框，四角固定、直段延展。標題與卡片分離。</td><td data-label="程式銜接">App.tsx 排版，UpgradeCard 整卡可點。每卡由內容決定高度。</td><td data-label="驗收">短屏可捲到末張，點擊、鍵盤焦點及按下回饋清楚，三卡皆可選。</td></tr>
+<tr><th scope="row">稀有度與卡面讀數<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">卡左上名稱、右上稀有度、有限次才有 LEVEL、下方有效果短述。</td><td data-label="新母稿或沿用項目">同一框以程式著色。對照現行 COMMON 灰、UNCOMMON 藍、RARE 紫、ULTRA 金。</td><td data-label="程式銜接">UpgradeCard 從登錄資料讀文字和上限，LEVEL 讀已選次數。</td><td data-label="驗收">測四階及長文案。首稿的 RARE 藍、ULTRA 紫為概念差異，以一致四階驗收。</td></tr>
+<tr><th scope="row">強化選取與返回戰鬥<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">點擊任一候選立即套用，關卡＋1 並返回戰鬥。</td><td data-label="新母稿或沿用項目">沿用共用按下回饋與正式轉場。強化數字、次數與選項由程式管理。</td><td data-label="程式銜接">沿用 App.tsx 的候選篩選、selectPowerUp 與關卡切換。</td><td data-label="驗收">驗證選一張只套用一次，效果及關卡正確；達上限項目在下一輪候選池排除。</td></tr>
+</tbody></table></section>
+<section id="quantum-upgrade-steps"><h2>量子強化修改計畫</h2><ol class="steps">
+<li><h3>先確認三卡版型</h3><p>用首稿示例驗證 390×844 下的標題與三張完整可點卡。先測最長名稱與說明、有／無 LEVEL 及短屏捲動，再製作不帶文字與卡框的終端底圖。</p></li>
+<li><h3>接回共用卡框與正式資料</h3><p>套用共用框和四階狀態，依 registryPowerups.ts 顯示資料。驗證零級、已有等級、無上限及到達上限。保留現行選一張即套用的方式。</p></li>
+<li><h3>從首領擊破驗收到下一關</h3><p>走正式出擊入口、擊破首領，演出約 2 秒後進強化頁。至多三張候選，達上限項目先排除。點卡回戰鬥。核對選項、次數、效果與關卡變化，並驗證短屏最後一張可選，以及共用框在召喚頁的顯示。</p></li>
+</ol></section>
+<section id="mission-failure"><span id="battle-results"></span><h2>任務失敗與結算素材表</h2>
+<p><a href="../concepts/observatory-mission-failure/mission-failure-battle-v2.png">戰場覆層版概念</a>為美術依據。沿用戰鬥與共用介面素材，新增圖像母稿計零件。畫面層級由後至前為戰場與特效、半透明暗罩、結算介面。<a href="../concepts/observatory-mission-failure/mission-failure-ux-v2.txt">UX 文字指引</a> · <a href="../concepts/observatory-mission-failure/imagegen-prompt-v2.txt">概念生成紀錄</a></p>
+<table aria-label="任務失敗與結算素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead><tbody>
+<tr><th scope="row">原戰場與敵方活動<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">結算背後保留死亡瞬間的戰場及敵方位置；既有敵方仍可移動。</td><td data-label="新母稿或沿用項目">沿用戰鬥場景、格線、敵方外殼及投射物。敵彈預設僅供背景演出。</td><td data-label="程式銜接">保留同一場 GameContainer 或同一場景資料的背景呈現。以結算演出狀態區分視覺更新及戰局更新。</td><td data-label="驗收">敵方連續移動，場景及座標無跳切；分數、獎勵和關卡不再改變。</td></tr>
+<tr><th scope="row">擋板爆裂與退場<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">生命歸零時，在擋板實際位置爆裂一次。擋板、玩家球、生命與球槽退場。</td><td data-label="新母稿或沿用項目">沿用戰鬥粒子、衝擊波及受傷回饋母片。爆裂獨立於實體擋板及碰撞。</td><td data-label="程式銜接">記錄死亡時的擋板座標，在結算演出狀態生成一次。停止玩家輸入、碰撞傷害及再次結算。</td><td data-label="驗收">貼牆、寬窄擋板均由實際中心爆裂。碎片消退後沒有可操作擋板或玩家球。</td></tr>
+<tr><th scope="row">半透明暗罩與結算讀數<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">暗罩全幅固定；上層中央由上至下顯示任務失敗、最終得分、鑽石獎勵。</td><td data-label="新母稿或沿用項目">沿用共用結果框、鑽石符號與程式暗罩。數字和文案即時排版。</td><td data-label="程式銜接">以前景覆層承接戰局終止時的快照。發放與保存戰績只做一次，背景變化不寫回快照。</td><td data-label="驗收">短屏、長分數與零獎勵資訊清楚，場景仍可透視，讀數不呈現按鈕外觀。</td></tr>
+<tr><th scope="row">重新部署與返回<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">前景底部上下排列兩個按鈕，場景層不收觸控。</td><td data-label="新母稿或沿用項目">共用主次按鈕框、焦點與按下狀態；重新部署沿用躍遷演出方向。</td><td data-label="程式銜接">保留原有 startGame 與 backToMenu 入口。重新部署期間規劃停用重複操作，離開結算時清理原場動畫。</td><td data-label="驗收">重新部署用同一角色從第一關開始；回主選單接回待機星場；無舊敵群或額外發獎。</td></tr>
+</tbody></table></section>
+<section id="mission-failure-steps"><h2>任務失敗與結算修改計畫</h2><ol class="steps">
+<li><h3>固定結算與關閉戰鬥輸入</h3><p>從 App.tsx 的 handleGameOver 切入。生命歸零時鎖定角色、關卡、分數及獎勵，防止同幀多次命中重複觸發。保留正式獎勵算法及個人戰績更新。</p></li>
+<li><h3>延續同一戰場的演出</h3><p>調整 GAMEOVER 目前卸載戰場的行為。接入一次性的擋板爆裂和退場，再保留敵方移動。在 GameContainer 及遊戲更新流程驗證視覺更新與戰局更新的邊界，停用玩家控制、傷害、計分與關卡進度。</p></li>
+<li><h3>疊上結算前景</h3><p>依戰場覆層概念調整暗罩與資訊層。既有計算每 20 分獲得 1 鑽，先核對示例 12,480 分與 624 鑽，再測零分、19／20 分、長分數及短屏。由前景獨立接收輸入，兩個按鈕保持可達。</p></li>
+<li><h3>驗收兩條離開路徑</h3><p>從正式出擊進戰鬥，實測生命歸零、爆裂、敵方繼續活動和只入帳一次。再分別測重新部署及返回，確認舊戰場停止更新，切換時快速連點不會啟動多次流程。以 360／390／500 CSS px 及短屏回測。</p></li>
+</ol></section>
+<section id="mission-interrupt-steps"><h2>中斷任務修改計畫</h2><ol class="steps">
+<li><h3>暫停原戰場</h3><p>按「離開」時保留目前場景。以暫停期間扣除的戰鬥時鐘管理生成、射擊、爆炸及首領擊破後的延遲事件，清除正在按住的輸入。</p></li>
+<li><h3>套用確認層美術</h3><p>使用既有面板與按鈕，照概念稿把戰場壓暗並保留前景兩鍵。驗證短屏及鍵盤焦點。</p></li>
+<li><h3>驗收繼續與中止</h3><p>在發球等待、敵彈密集及首領剛擊破時打開確認層，等待後繼續，核對位置、剩餘時間與下一關觸發；中止時確認回主選單且本局不觸發失敗結算。</p></li>
+</ol></section>
+</main>
+</body>
+</html>

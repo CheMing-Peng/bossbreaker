@@ -1,0 +1,361 @@
+
+import { useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from 'react';
+import { Boss, BossShape, Player, Entity, LevelPhase, Vector2D } from './types';
+import { LEVEL_FREQUENCY_SCALING } from './constants';
+import { Character } from './registryCharacters';
+import { useEntityManager } from './useEntityManager';
+import { useInputManager } from './useInputManager';
+import { useGameLoop } from './useGameLoop';
+
+// 導入分拆後的邏輯模組
+import * as ActionExecutor from './logicActionExecutor';
+import * as CollisionManager from './logicCollisionManager';
+import * as LevelDirector from './logicLevelDirector';
+import * as RenderManager from './logicRenderManager';
+
+interface GameProps {
+  level: number;
+  initialPlayer: Player;
+  character: Character;
+  onGameOver: () => void;
+  onWin: (p: Player) => void;
+  updateScore: (s: number) => void;
+  score: number; 
+  isTutorial?: boolean;
+  freezeTime?: boolean;
+  paused?: boolean;
+  onTutorialAction?: (action: string) => void;
+  showGrid?: boolean;
+  showPaddle?: boolean;
+  showBurstUI?: boolean;
+}
+
+export type GMAttribute = 'attack' | 'defense' | 'gravityRange' | 'gravityStrength' | 'paddleWidth' | 'maxBalls';
+
+export interface GMGameControls {
+  getPlayer: () => Player;
+  gmAdjustAttribute: (field: GMAttribute, amount: number) => void;
+  gmFillBurst: () => void;
+  gmHeal: () => void;
+  gmWin: (requireBoss: boolean) => void;
+}
+
+const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, character, onGameOver, onWin, updateScore, score, isTutorial, freezeTime, paused, onTutorialAction, showGrid, showPaddle, showBurstUI }, ref) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pauseStartedAt = useRef<number | null>(null);
+  const pausedDuration = useRef(0);
+  const battleTimeRef = useRef(0);
+  const scheduledActions = useRef<{ time: number; run: () => void }[]>([]);
+  
+  // 使用 Ref 鎖定外部 Callbacks 避免閉包過時
+  const callbacks = useRef({ onGameOver, onWin, updateScore, onTutorialAction });
+  useEffect(() => { 
+    callbacks.current = { onGameOver, onWin, updateScore, onTutorialAction }; 
+  }, [onGameOver, onWin, updateScore, onTutorialAction]);
+
+  const renderFlagsRef = useRef({ grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI });
+  useEffect(() => { 
+    renderFlagsRef.current = { grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI }; 
+  }, [showGrid, showPaddle, showBurstUI]);
+
+  const {
+    ballsRef, bossRef, minionsRef, bulletsRef, effectsRef,
+    phaseRef, phaseTimerRef, isBossDefeatedRef,
+    spawnedMinionsCountRef, lastMinionSpawnTimeRef, totalMinionsQuotaRef,
+    pendingExplosionsRef, reset: resetEntityManager
+  } = useEntityManager();
+
+  const playerRef = useRef<Player>({ ...initialPlayer });
+  const screenShake = useRef(0);
+  const originalAttrsRef = useRef<any>(null);
+  const burstTimerRef = useRef<number>(0);
+  const burstDurationRef = useRef<number>(0);
+  const illustrationImg = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (character.fullArt) {
+      const img = new Image();
+      img.src = character.fullArt;
+      img.onload = () => { illustrationImg.current = img; };
+    }
+  }, [character]);
+
+  // --- 穩定方法容器 (Methods Ref) ---
+  const methods = useRef<any>({});
+
+  methods.current.createAnnihilationEffect = (x: number, y: number) => 
+    ActionExecutor.createAnnihilationEffect(effectsRef.current, x, y);
+
+  methods.current.createDeathEffect = (x: number, y: number, color: string) => 
+    ActionExecutor.createDeathEffect(effectsRef.current, x, y, color);
+
+  methods.current.createBulletShatter = (x: number, y: number, color: string) => 
+    ActionExecutor.createBulletShatter(effectsRef.current, x, y, color);
+
+  methods.current.performQuantumExplosion = (pos: Vector2D, combo: number, dmgMultiplier: number) => 
+    ActionExecutor.performQuantumExplosion(pos, combo, dmgMultiplier, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, {
+      updateScore: (s) => callbacks.current.updateScore(s),
+      onBossDefeat: () => methods.current.handleBossDefeat()
+    });
+
+  methods.current.handleBossDefeat = () => 
+    ActionExecutor.handleBossDefeat(bossRef, isBossDefeatedRef, effectsRef, screenShake, {
+      createDeath: (x, y, c) => methods.current.createDeathEffect(x, y, c),
+      restoreAttrs: () => methods.current.restoreAttributes(),
+      onWin: (p) => { if (canvasRef.current) callbacks.current.onWin(p); },
+      playerRef: playerRef,
+      schedule: (run, delay) => scheduledActions.current.push({ time: battleTimeRef.current + delay, run })
+    });
+
+  methods.current.restoreAttributes = () => 
+    ActionExecutor.restoreAttributes(playerRef, ballsRef, originalAttrsRef, burstTimerRef, burstDurationRef, pendingExplosionsRef, character, {
+      createAnnihilation: (x, y) => methods.current.createAnnihilationEffect(x, y),
+      performExplosion: (pos, combo, mult) => methods.current.performQuantumExplosion(pos, combo, mult)
+    });
+
+  methods.current.triggerBurst = () => 
+    ActionExecutor.triggerBurst(playerRef, ballsRef, effectsRef, originalAttrsRef, burstTimerRef, burstDurationRef, screenShake, character, {
+      performExplosion: (pos, combo, mult) => methods.current.performQuantumExplosion(pos, combo, mult)
+    });
+
+  methods.current.spawnSingleMinion = () => 
+    LevelDirector.spawnSingleMinion(level, canvasRef.current?.width || 500, spawnedMinionsCountRef, minionsRef, lastMinionSpawnTimeRef, battleTimeRef.current);
+
+  methods.current.initLevel = (lv: number) => 
+    LevelDirector.initLevel(lv, canvasRef.current?.width || 500, canvasRef.current?.height || 800, playerRef, bossRef, minionsRef, bulletsRef, ballsRef, phaseRef, spawnedMinionsCountRef, lastMinionSpawnTimeRef, totalMinionsQuotaRef, pendingExplosionsRef, {
+      resetEntityManager: () => resetEntityManager(),
+      restoreAttrs: () => methods.current.restoreAttributes()
+    });
+
+  const { isPressing } = useInputManager(canvasRef, playerRef, !freezeTime && !paused, () => methods.current.triggerBurst());
+
+  useImperativeHandle(ref, () => ({
+    getPlayer: () => playerRef.current,
+    gmAdjustAttribute: (field: GMAttribute, amount: number) => {
+      const attrs = playerRef.current.attrs;
+      const minimum = field === 'maxBalls' || field === 'paddleWidth' ? 1 : 0;
+      attrs[field] = Math.max(minimum, attrs[field] + amount);
+    },
+    gmFillBurst: () => { playerRef.current.burstEnergy = 100; },
+    gmHeal: () => { playerRef.current.hp = playerRef.current.maxHp; },
+    gmWin: (requireBoss: boolean) => {
+      if (isBossDefeatedRef.current) return;
+      if (requireBoss) {
+        if (phaseRef.current !== LevelPhase.BOSS || !bossRef.current) return;
+        bossRef.current.hp = 0;
+        methods.current.handleBossDefeat();
+        return;
+      }
+      isBossDefeatedRef.current = true;
+      methods.current.restoreAttributes();
+      callbacks.current.onWin(playerRef.current);
+    },
+    getBallCount: () => ballsRef.current.length,
+    tutorialSpawnMinion: () => {
+       const canvas = canvasRef.current; if (!canvas) return;
+       minionsRef.current = [{
+         pos: { x: canvas.width / 2, y: 150 }, vel: { x: 0, y: 0 },
+         hp: 1, maxHp: 1, radius: 25, type: 'minion', monsterType: 'SQUARE', targetPos: { x: canvas.width / 2, y: 150 },
+         aiState: 0, phaseOffset: 0, lastShootTime: 999999, hitFlashTimer: 0
+       }];
+    },
+    tutorialSpawnBoss: () => {
+       const canvas = canvasRef.current; if (!canvas) return;
+       bossRef.current = {
+         pos: { x: canvas.width / 2, y: -200 }, 
+         vel: { x: 0, y: 3.5 }, 
+         width: 140, height: 70, radius: 80, hp: 99999, maxHp: 99999, shape: BossShape.RECTANGLE,
+         lastShootTime: performance.now(), type: 'boss', phaseOffset: 0, hitFlashTimer: 0,
+         weakPoint: { relPos: { x: 0, y: 0 }, radius: 28 }, burstFireCount: 0, lastBurstFireTime: 0
+       };
+       phaseRef.current = LevelPhase.BOSS;
+    },
+    tutorialClear: () => {
+       minionsRef.current = [];
+       bulletsRef.current = [];
+       ballsRef.current = [];
+       bossRef.current = null;
+    },
+    tutorialForceBurst: () => {
+       playerRef.current.burstEnergy = 100;
+       methods.current.triggerBurst();
+    },
+    tutorialBossRetreat: () => {
+       if (bossRef.current) {
+          bossRef.current.vel.y = -6;
+          bossRef.current.vel.x = 0;
+          bossRef.current.hp = 0; 
+          screenShake.current = 50;
+          for (let i = 0; i < 6; i++) {
+             setTimeout(() => {
+                if (bossRef.current) {
+                   effectsRef.current.push({ 
+                      pos: { ...bossRef.current.pos }, 
+                      vel: { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 }, 
+                      life: 1.2, color: '#fbbf24', size: 100 + i*40, isRing: true 
+                   });
+                   screenShake.current = 15;
+                }
+             }, i * 150);
+          }
+       }
+    },
+    tutorialGlitchPaddle: () => {
+      // 為教學收尾增加閃爍視覺
+      playerRef.current.invincibilityTimer = 3000;
+      screenShake.current = 10;
+    }
+  }));
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const resize = () => { 
+      canvas.width = canvas.offsetWidth || window.innerWidth || 500; 
+      canvas.height = canvas.offsetHeight || window.innerHeight || 800; 
+      if (isTutorial) {
+         playerRef.current.pos.x = canvas.width / 2;
+         playerRef.current.pos.y = canvas.height - 120;
+      } else {
+         methods.current.initLevel(level); 
+      }
+    };
+    window.addEventListener('resize', resize); 
+    resize();
+    return () => window.removeEventListener('resize', resize);
+  }, [level, isTutorial]);
+
+  const gameTick = useCallback((frameTime: number) => {
+    if (paused) {
+      pauseStartedAt.current ??= frameTime;
+      return;
+    }
+    if (pauseStartedAt.current !== null) {
+      pausedDuration.current += frameTime - pauseStartedAt.current;
+      pauseStartedAt.current = null;
+    }
+    const time = frameTime - pausedDuration.current;
+    battleTimeRef.current = time;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const p = playerRef.current;
+    const deltaTime = 16.6;
+    const now = time;
+    const freqMultiplier = (1 + (level - 1) * LEVEL_FREQUENCY_SCALING);
+    const isBurstActive = burstTimerRef.current > 0;
+
+    const getNearestMonsterPos = (pos: Vector2D): Vector2D | null => {
+      let nearest: Vector2D | null = null;
+      let minDist = Infinity;
+      if (bossRef.current && (phaseRef.current === LevelPhase.BOSS || phaseRef.current === LevelPhase.BOSS_INCOMING) && !isBossDefeatedRef.current) {
+        const d = Math.hypot(pos.x - bossRef.current.pos.x, bossRef.current.pos.y - pos.y);
+        if (d < minDist) { minDist = d; nearest = bossRef.current.pos; }
+      }
+      minionsRef.current.forEach(m => {
+        const d = Math.hypot(pos.x - m.pos.x, pos.y - m.pos.y);
+        if (d < minDist) { minDist = d; nearest = m.pos; }
+      });
+      return nearest;
+    };
+
+    if (!freezeTime) {
+        const readyActions = scheduledActions.current.filter(action => action.time <= time);
+        scheduledActions.current = scheduledActions.current.filter(action => action.time > time);
+        readyActions.forEach(action => action.run());
+        if (screenShake.current > 0) screenShake.current -= 0.6;
+        if (p.healFlashTimer > 0) p.healFlashTimer -= deltaTime;
+
+        effectsRef.current.forEach((eff, idx) => {
+          eff.pos.x += eff.vel.x; eff.pos.y += eff.vel.y;
+          const decay = eff.isRing ? 0.08 : 0.03; eff.life -= decay;
+          if (eff.life <= 0) effectsRef.current.splice(idx, 1);
+        });
+
+        pendingExplosionsRef.current = pendingExplosionsRef.current.filter(exp => {
+          if (ballsRef.current.includes(exp.ball)) exp.lastPos = { ...exp.ball.pos };
+          if (now >= exp.time) { methods.current.performQuantumExplosion(exp.lastPos, exp.combo, 2.0); return false; }
+          return true;
+        });
+
+        if (burstTimerRef.current > 0) {
+            burstTimerRef.current -= deltaTime;
+            if (burstTimerRef.current <= 0) methods.current.restoreAttributes();
+        }
+
+        minionsRef.current.forEach(m => { if (m && m.hitFlashTimer && m.hitFlashTimer > 0) m.hitFlashTimer -= deltaTime; });
+        if (bossRef.current && bossRef.current.hitFlashTimer && bossRef.current.hitFlashTimer > 0) bossRef.current.hitFlashTimer -= deltaTime;
+        p.ballCooldowns = p.ballCooldowns.map(cd => cd - deltaTime).filter(cd => cd > 0);
+        if (p.invincibilityTimer > 0) p.invincibilityTimer -= deltaTime;
+
+        const activeNormalBalls = ballsRef.current.filter(b => b && !b.isTemporary).length;
+        const availableToLaunch = p.attrs.maxBalls - activeNormalBalls - p.ballCooldowns.length;
+        if (isPressing.current && availableToLaunch > 0 && !isBossDefeatedRef.current) {
+          p.chargeLevel += deltaTime;
+          if (p.chargeLevel >= p.attrs.chargeTime) {
+            ballsRef.current.push({ pos: { x: p.pos.x, y: p.pos.y - 15 }, vel: { x: (Math.random() - 0.5) * 5, y: -p.attrs.ballSpeed }, radius: p.attrs.ballSize, bounceCount: 0, gravityCooldown: 400 });
+            p.chargeLevel = 0;
+            if (isTutorial && callbacks.current.onTutorialAction) callbacks.current.onTutorialAction('FIRST_SHOT');
+          }
+        } else { p.chargeLevel = Math.max(0, p.chargeLevel - deltaTime * 4); }
+
+        if (character.abilities?.onUpdate) character.abilities.onUpdate(p, ballsRef.current, isBurstActive, (pos) => getNearestMonsterPos(pos));
+
+        // 物理與 AI 更新
+        CollisionManager.checkBallCollisions(ballsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, pendingExplosionsRef, screenShake, character, isBurstActive, canvas.width, canvas.height, deltaTime, now, isTutorial || false, {
+          createAnnihilation: (x, y) => methods.current.createAnnihilationEffect(x, y),
+          performExplosion: (pos, combo, mult) => methods.current.performQuantumExplosion(pos, combo, mult),
+          updateScore: (s) => callbacks.current.updateScore(s),
+          onBossDefeat: () => methods.current.handleBossDefeat(),
+          createDeath: (x, y, c) => methods.current.createDeathEffect(x, y, c),
+          onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
+        });
+
+        LevelDirector.updateLevelFlow(level, time, deltaTime, canvas.width, playerRef, minionsRef, bulletsRef, bossRef, phaseRef, phaseTimerRef, isBossDefeatedRef, spawnedMinionsCountRef, totalMinionsQuotaRef, lastMinionSpawnTimeRef, screenShake, freqMultiplier, isTutorial || false, {
+          spawnMinion: () => methods.current.spawnSingleMinion(),
+          onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
+        });
+
+        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, isBurstActive, canvas.width, canvas.height, isTutorial || false, {
+          createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
+          onGameOver: () => callbacks.current.onGameOver(),
+          onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a),
+          getNearest: getNearestMonsterPos
+        });
+    }
+
+    // --- 調用渲染調度器 ---
+    RenderManager.renderGame(
+      ctx, canvas, time, now,
+      playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
+      phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
+      screenShake, illustrationImg, renderFlagsRef.current, isTutorial || false
+    );
+
+  }, [level, isTutorial, character, freezeTime, paused]);
+
+  useGameLoop(gameTick, true);
+
+  return (
+    <div className="relative w-full h-full flex flex-col">
+      {!isTutorial && (
+        <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-slate-950/80 to-transparent flex items-center px-6 justify-between z-10 pointer-events-none">
+           <div className="flex flex-col">
+              <span className="font-black text-2xl italic tracking-tighter text-blue-500 leading-none">LV.{level}</span>
+              <span className="text-[10px] text-slate-500 font-mono mt-1">LOOP {Math.floor((level-1)/10) + 1}</span>
+           </div>
+        </div>
+      )}
+      <canvas ref={canvasRef} className="flex-1 block w-full h-full" />
+      {!isTutorial && (
+        <div className="absolute bottom-6 left-0 right-0 flex justify-center pointer-events-none opacity-30 z-0">
+          <span className="text-4xl font-black italic tracking-tighter text-slate-700 uppercase">SCORE: {score.toLocaleString()}</span>
+        </div>
+      )}
+    </div>
+  );
+});
+
+export default GameContainer;

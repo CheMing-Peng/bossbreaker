@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b1b">
+  <meta name="description" content="降維戰爭的星海介面提案，試玩選角、戰鬥、觀測召喚與代理人檔案。">
+  <title>降維戰爭｜星海介面提案</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./battle.css">
+  <link rel="stylesheet" href="./summon.css">
+  <link rel="stylesheet" href="./roster.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="proposal-layout">
+    <aside class="proposal-side">
+      <header class="proposal-brand">
+        <span class="proposal-emblem" aria-hidden="true"></span>
+        <div>
+          <span class="proposal-series">降維戰爭</span>
+          <h1>星海介面提案</h1>
+        </div>
+      </header>
+      <nav class="proposal-navigation" aria-label="切換提案畫面">
+        <a href="#menu" data-view="menu" aria-current="page">主選單</a>
+        <a href="#battle" data-view="battle">戰鬥</a>
+        <a href="#summon" data-view="summon">召喚</a>
+        <a href="#roster" data-view="roster">角色檔案</a>
+      </nav>
+      <details class="proposal-notes" open>
+        <summary>這一頁的設計重點</summary>
+        <p id="design-note">選角可直接點按，底部突出「出擊」。正式立繪與道具圖示共用相同的角色卡。</p>
+      </details>
+    </aside>
+    <main class="preview" aria-label="降維戰爭互動原型">
+      <section id="menu" class="preview-screen" aria-labelledby="menu-heading">
+        <div class="menu-hero">
+          <div class="menu-balance" aria-label="試玩鑽石 100"><span aria-hidden="true">◇</span> <span>試玩鑽石</span> <strong>100</strong></div>
+          <img class="menu-portrait" src="./assets/joule.webp" alt="" width="700" height="960">
+          <div class="menu-brand">
+            <p lang="en">DIMENSIONAL WAR</p>
+            <h2 id="menu-heading" tabindex="-1">降維戰爭</h2>
+          </div>
+        </div>
+        <div class="menu-console">
+          <div class="menu-summary" aria-live="polite">
+            <div class="menu-summary-title">
+              <span class="rarity" id="menu-rarity">R</span>
+              <h3 id="menu-name">焦耳</h3>
+              <span class="menu-role" id="menu-role">能量試車員</span>
+            </div>
+            <p id="menu-effect">開局攻擊強化</p>
+          </div>
+          <div class="menu-agent-list" role="group" aria-label="選擇出擊代理人" id="menu-agents">
+            <button type="button" class="menu-agent" data-agent="joule" aria-pressed="true" aria-label="焦耳，R">
+              <img src="./assets/joule.webp" alt="" width="52" height="42"><span>焦耳</span>
+            </button>
+            <button type="button" class="menu-agent" data-agent="schrodinger" aria-pressed="false" aria-label="薛丁格，SR">
+              <img src="./assets/schrodinger.webp" alt="" width="52" height="42"><span>薛丁格</span>
+            </button>
+            <button type="button" class="menu-agent" data-agent="bohr" aria-pressed="false" aria-label="波耳，SSR">
+              <img src="./assets/bohr-ssr.webp" alt="" width="52" height="42"><span>波耳</span>
+            </button>
+            <button type="button" class="menu-agent" data-agent="newton" aria-pressed="false" aria-label="牛頓，SSR">
+              <img src="./assets/newton.webp" alt="" width="52" height="42"><span>牛頓</span>
+            </button>
+          </div>
+          <div class="menu-actions">
+            <a href="#battle" class="button button--primary menu-sortie">出擊</a>
+            <a href="#roster" class="button">角色檔案</a>
+            <a href="#summon" class="button">進行召喚</a>
+          </div>
+        </div>
+      </section>
+      <section id="battle" class="preview-screen" aria-label="戰鬥" hidden></section>
+      <section id="summon" class="preview-screen" aria-label="召喚" hidden></section>
+      <section id="roster" class="preview-screen" aria-label="角色檔案" hidden></section>
+      <noscript><p class="proposal-script-note">請開啟瀏覽器的 JavaScript 以操作互動原型。</p></noscript>
+    </main>
+    <footer class="proposal-footer">互動原型 · 使用示範資料</footer>
+  </div>
+</body>
+</html>
