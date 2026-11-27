@@ -65,6 +65,8 @@
   --button-art: url('./img/menu-button-blue.png');
   --button-ends: 26px;
   --button-art-overhang: 55%;
+  --button-fallback: #122c49;
+  --button-fallback-edge: #527fad;
   position: relative;
   isolation: isolate;
 }
@@ -140,10 +142,10 @@
 }
 
 .menu-portrait-frame {
-  --frame-cut: 14px;
+  --frame-cut: 17px;
   --frame-surface: #111e31;
-  width: clamp(92px, 27vw, 116px);
-  height: clamp(91px, 12dvh, 125px);
+  width: min(calc(var(--menu-card-width) - 8px), 122px);
+  height: clamp(96px, 14dvh, 132px);
   display: grid;
   place-items: center;
   filter: drop-shadow(0 0 4px #5782c77a);
@@ -158,11 +160,15 @@
   filter: drop-shadow(0 0 7px #f4504eaf);
 }
 
-.menu-portrait-frame .menu-character-portrait {
+.menu-portrait-crop {
+  position: absolute;
   inset: 3px;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
   clip-path: var(--frame-shape);
+}
+
+.menu-portrait-crop .menu-character-portrait {
+  transform: scale(1.15);
+  transform-origin: 50% 22%;
 }
 
 .menu-portrait-stars,
@@ -219,6 +225,8 @@
   --button-art: url('./img/menu-button-red.png');
   --button-ends: 44px;
   --button-art-overhang: 56%;
+  --button-fallback: #4e2026;
+  --button-fallback-edge: #e67871;
   min-height: clamp(49px, 7dvh, 64px);
   color: #fff4f0;
   font-size: clamp(1.3rem, 5.6vw, 1.8rem);
@@ -235,6 +243,8 @@
 .menu-control.menu-deploy:disabled {
   --button-art: url('./img/menu-button-silver.png');
   --button-art-overhang: 43%;
+  --button-fallback: #202c3a;
+  --button-fallback-edge: #8394a8;
   font-size: 1rem;
   filter: none;
 }
@@ -245,10 +255,22 @@
   z-index: -1;
   inset: calc(-1 * var(--button-art-overhang)) -4px;
   border-style: solid;
+  border-color: transparent;
   border-width: 0 var(--button-ends);
   border-image-source: var(--button-art);
   border-image-slice: 0 22% fill;
   border-image-repeat: stretch;
+  pointer-events: none;
+}
+
+.menu-raster-control::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 5px 7px;
+  border: 1px solid var(--button-fallback-edge);
+  border-radius: 0.35rem;
+  background: var(--button-fallback);
   pointer-events: none;
 }
 
@@ -310,6 +332,8 @@
   --frame-light: #708aa7;
   --frame-surface: linear-gradient(150deg, #121e2e, #0b1523 70%);
   padding: clamp(1rem, 5vw, 1.75rem);
+  margin-block: auto;
+  flex-shrink: 0;
 }
 
 @media (min-height: 720px) {

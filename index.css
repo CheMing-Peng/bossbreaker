@@ -11,8 +11,8 @@
 .main-menu {
   min-height: 0;
   isolation: isolate;
-  --menu-card-width: 140px;
-  --menu-portrait-focus: 50% 20%;
+  --menu-card-width: clamp(104px, 30vw, 132px);
+  --menu-portrait-focus: 50% 17%;
 }
 
 .menu-scroll {
@@ -58,6 +58,7 @@
   box-sizing: border-box;
   padding: 0.75rem calc((100% - var(--menu-card-width)) / 2);
   overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom !important;
 }
 
 .menu-carousel:focus-visible,
@@ -92,11 +93,16 @@
 }
 
 .menu-dialog-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  touch-action: pan-y pinch-zoom !important;
   padding: max(1rem, var(--sat, 0px)) max(1rem, var(--sar, 0px))
     max(1rem, var(--sab, 0px)) max(1rem, var(--sal, 0px));
 }
 
 .space-background {
+  --space-focus-y: 44.8%;
   overflow: hidden;
   background: #020617;
 }
@@ -105,6 +111,7 @@
   position: absolute;
   inset: -8%;
   opacity: 0;
+  transform-origin: 50% var(--space-focus-y);
   transition: opacity 600ms ease, transform 1.7s cubic-bezier(0.35, 0, 0.85, 0.55);
 }
 
@@ -125,8 +132,8 @@
 
 .space-plate--near {
   background:
-    radial-gradient(circle at 50% 50%, #e8f6ff 0, #80c0ff 1px, #4178cc72 3px, transparent 15px),
-    radial-gradient(ellipse at 50% 50%, rgb(101 171 255 / 19%), transparent 27%),
+    radial-gradient(circle at 50% var(--space-focus-y), #e8f6ff 0, #80c0ff 1px, #4178cc72 3px, transparent 15px),
+    radial-gradient(ellipse at 50% var(--space-focus-y), rgb(101 171 255 / 19%), transparent 27%),
     radial-gradient(ellipse at 0% 75%, rgb(50 63 144 / 22%), transparent 38%);
 }
 
@@ -140,6 +147,9 @@
 
 .space-background[data-mode='WARP'] .space-plate--near {
   transform: scale(1.85);
+  background:
+    radial-gradient(circle at 50% var(--space-focus-y), #e8f7ff 0, #80c7ff 2px, #468eff9c 5px, transparent 18px),
+    radial-gradient(ellipse at 50% var(--space-focus-y), rgb(45 115 231 / 30%), transparent 32%);
 }
 
 .warp-flash {
@@ -182,6 +192,12 @@
 
   .space-background[data-mode='WARP'] .space-plate {
     transform: none;
+  }
+
+  .space-background[data-mode='WARP'] .space-plate--near {
+    background:
+      radial-gradient(circle at 50% var(--space-focus-y), #d8eaff 0, #80c0ff 1px, transparent 9px),
+      radial-gradient(ellipse at 50% var(--space-focus-y), rgb(70 131 228 / 16%), transparent 28%);
   }
 
   .warp-flash {

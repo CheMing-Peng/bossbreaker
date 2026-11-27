@@ -83,7 +83,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
       const w = canvas.width;
       const h = canvas.height;
       const centerX = w / 2;
-      const centerY = h / 2;
+      // Matches the CSS focus after the plates' 8% overscan on each side.
+      const centerY = h * 0.44;
 
       // Pure black for NONE mode
       if (modeRef.current === BackgroundMode.NONE) {
@@ -95,6 +96,10 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
 
       // Subtle clear/trail logic
       const movingWarp = modeRef.current === BackgroundMode.WARP && !motion.matches;
+      const warpProgress = movingWarp && warpStartTimeRef.current !== null
+        ? Math.max(0, Math.min((now - warpStartTimeRef.current) / 1200, 1))
+        : 0;
+      const radialSpeed = motion.matches ? 0 : 0.35 + Math.pow(warpProgress, 3) * 125;
       if (movingWarp) {
         ctx.save();
         ctx.globalCompositeOperation = 'destination-out';
@@ -107,17 +112,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
 
       starsRef.current.forEach((star, index) => {
         if (modeRef.current === BackgroundMode.IDLE || modeRef.current === BackgroundMode.WARP) {
-          // RADIAL MOVEMENT (Menu & Warp Transition)
-          let speed = motion.matches ? 0 : 0.35;
-
-          if (movingWarp && warpStartTimeRef.current !== null) {
-            const elapsed = now - warpStartTimeRef.current;
-            const t = Math.max(0, Math.min(elapsed / 1200, 1));
-            // Smooth cubic acceleration
-            speed = 0.35 + Math.pow(t, 3) * 125;
-          }
-
-          star.z -= speed;
+          star.z -= radialSpeed;
 
           if (star.z <= 0) {
             star.z = w;
@@ -133,10 +128,23 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
           ctx.save();
           ctx.beginPath();
           if (movingWarp && star.px !== 0) {
-            ctx.strokeStyle = star.color;
-            ctx.lineWidth = star.size * (1 + (speed / 150) * 2.5);
+            const dx = sx - star.px;
+            const dy = sy - star.py;
+            const step = Math.hypot(dx, dy);
+            const stretch = step > 0
+              ? Math.min(2.3 + warpProgress, Math.hypot(sx - centerX, sy - centerY) / step)
+              : 1;
+            const tailX = sx - dx * stretch;
+            const tailY = sy - dy * stretch;
+            const trail = ctx.createLinearGradient(tailX, tailY, sx, sy);
+            trail.addColorStop(0, 'rgba(28, 91, 192, 0)');
+            trail.addColorStop(0.62, 'rgba(52, 132, 255, 0.68)');
+            trail.addColorStop(1, star.size > 1.45 ? '#d8f4ff' : '#73beff');
+            ctx.strokeStyle = trail;
+            ctx.globalAlpha = 0.62 + warpProgress * 0.34;
+            ctx.lineWidth = star.size * (1 + warpProgress * 1.7);
             ctx.lineCap = 'round';
-            ctx.moveTo(star.px, star.py);
+            ctx.moveTo(tailX, tailY);
             ctx.lineTo(sx, sy);
             ctx.stroke();
           } else {

@@ -82,6 +82,7 @@ const useDraggableScroll = (direction: 'x' | 'y' = 'x') => {
 
 export const CloseButton: React.FC<{ onClick: () => void, className?: string }> = ({ onClick, className = "" }) => (
   <button 
+    aria-label="關閉"
     onClick={onClick} 
     className={`absolute top-6 right-6 z-[210] w-12 h-12 flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 text-white scifi-clip scifi-border shadow-2xl backdrop-blur-md transition-all active:scale-90 ${className}`}
   >
@@ -101,19 +102,21 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
     className="menu-character-card flex-shrink-0 flex flex-col items-center justify-center snap-center transition-all duration-300 transform pointer-events-none"
     style={{
        opacity: isActive ? 1 : 0.78,
-       scale: isActive ? '1.08' : '0.9',
+       scale: isActive ? '1.06' : '0.9',
     }}
   >
     <div className="menu-portrait-frame menu-frame" data-active={isActive} data-rarity={char.rarity}>
       <span className="text-5xl" aria-hidden="true">{char.emoji}</span>
       {char.fullArt && (
-        <img
-          src={char.fullArt}
-          alt=""
-          draggable={false}
-          className="menu-character-portrait"
-          onError={event => { event.currentTarget.hidden = true; }}
-        />
+        <div className="menu-portrait-crop">
+          <img
+            src={char.fullArt}
+            alt=""
+            draggable={false}
+            className="menu-character-portrait"
+            onError={event => { event.currentTarget.hidden = true; }}
+          />
+        </div>
       )}
       {breakthrough > 0 && (
         <div className="menu-portrait-stars">

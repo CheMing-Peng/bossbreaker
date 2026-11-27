@@ -14,10 +14,19 @@ const isGMMode = import.meta.env.DEV && new URLSearchParams(window.location.sear
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
 const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;
+type MenuOverlay = 'review' | 'roster' | 'summon';
+
+const menuOverlayTitles: Record<MenuOverlay, string> = {
+  review: '重看初始劇情？',
+  roster: '代理人檔案庫',
+  summon: '進行召喚',
+};
 
 const App: React.FC = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasCompletedTutorial, setHasCompletedTutorial] = useState<boolean | null>(null);
+  const [isReplayingStory, setIsReplayingStory] = useState(false);
+  const showTutorial = hasCompletedTutorial === false || isReplayingStory;
   const [status, setStatus] = useState<GameStatus>(GameStatus.MENU);
   const [bgMode, setBgMode] = useState<BackgroundMode>(BackgroundMode.IDLE);
   const [warpAlpha, setWarpAlpha] = useState(0);
@@ -27,9 +36,7 @@ const App: React.FC = () => {
   const [powerUpOptions, setPowerUpOptions] = useState<PowerUp[]>([]);
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
   const [showConfirmMenu, setShowConfirmMenu] = useState(false);
-  const [showSummon, setShowSummon] = useState(false);
-  const [showRoster, setShowRoster] = useState(false);
-  const [showReviewConfirm, setShowReviewConfirm] = useState(false);
+  const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
   const [wordmarkAvailable, setWordmarkAvailable] = useState(true);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
@@ -49,7 +56,8 @@ const App: React.FC = () => {
 
   const gameRef = useRef<GMGameControls | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const reviewButtonRef = useRef<HTMLButtonElement>(null);
+  const menuOverlayRef = useRef<HTMLDivElement>(null);
+  const menuOverlayTrigger = useRef<HTMLButtonElement>(null);
   const warpTimers = useRef<number[]>([]);
   const isDraggingMenu = useRef(false);
   const startXMenu = useRef(0);
@@ -62,15 +70,21 @@ const App: React.FC = () => {
     const cardWidth = carousel?.firstElementChild?.clientWidth;
     if (carousel && cardWidth) carousel.scrollLeft = selectedCharIdx * cardWidth;
     // Align after the menu mounts. While it is open, the user controls the scroll position.
-  }, [hasCompletedTutorial, status]);
+  }, [hasCompletedTutorial, showTutorial, status]);
+
+  useLayoutEffect(() => {
+    if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
+  }, [menuOverlay]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return;
       const target = e.target as HTMLElement;
       if (target.closest('.allow-scroll') || target.closest('.allow-scroll-y')) return;
       e.preventDefault();
     };
     const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1) return;
       const target = e.target as HTMLElement;
       if (target.closest('.allow-scroll') || target.closest('.allow-scroll-y')) return;
       e.preventDefault();
@@ -314,6 +328,7 @@ const App: React.FC = () => {
   const onTutorialComplete = useCallback(() => {
     setBgMode(BackgroundMode.IDLE);
     setHasCompletedTutorial(true);
+    setIsReplayingStory(false);
     setHasPlayedEnterAnim(false);
     setTimeout(() => {
       setHasPlayedEnterAnim(true);
@@ -321,14 +336,37 @@ const App: React.FC = () => {
   }, []);
 
   const triggerReviewStory = useCallback(() => {
-    setShowReviewConfirm(false);
-    setHasCompletedTutorial(false);
+    setMenuOverlay(null);
+    setIsReplayingStory(true);
     setHasPlayedEnterAnim(false);
   }, []);
 
-  const closeReviewConfirm = () => {
-    setShowReviewConfirm(false);
-    requestAnimationFrame(() => reviewButtonRef.current?.focus());
+  const openMenuOverlay = (overlay: MenuOverlay, trigger: HTMLButtonElement) => {
+    menuOverlayTrigger.current = trigger;
+    setMenuOverlay(overlay);
+  };
+
+  const closeMenuOverlay = () => {
+    setMenuOverlay(null);
+    requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
+  };
+
+  const onMenuOverlayKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && menuOverlay === 'review') closeMenuOverlay();
+    if (event.key !== 'Tab') return;
+    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), [href], [tabindex="0"]')]
+      .filter(element => element.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first || !last) {
+      event.preventDefault();
+    } else if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
   if (!isLoaded || hasCompletedTutorial === null) return <div className="fixed inset-0 bg-slate-950"></div>;
@@ -345,7 +383,7 @@ const App: React.FC = () => {
         />
 
         {/* 教學層 (絕對定位覆蓋) */}
-        {!hasCompletedTutorial && (
+        {showTutorial && (
           <div className="absolute inset-0 z-[100]">
             <TutorialSequence 
               bgMode={bgMode}
@@ -356,18 +394,17 @@ const App: React.FC = () => {
         )}
 
         {/* 遊戲/主選單層 */}
-        {hasCompletedTutorial && status === GameStatus.MENU && (
+        {!showTutorial && status === GameStatus.MENU && (
           <div className={`main-menu relative z-10 flex-1 text-center ${!hasPlayedEnterAnim ? 'animate-menu-enter' : ''}`}>
             <link rel="preload" as="image" href={menuWarpFrame} />
             
-            <div className="menu-scroll allow-scroll-y" inert={showReviewConfirm}>
+            <div className="menu-scroll allow-scroll-y" inert={menuOverlay !== null}>
               <div className="menu-content">
-                {!showSummon && !showRoster && (
+                {menuOverlay !== 'summon' && menuOverlay !== 'roster' && (
                   <div className="menu-utility">
                     <div className="menu-diamonds menu-frame" aria-label={`鑽石餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--diamond" aria-hidden="true" />{diamonds.toLocaleString()}</div>
                     <button
-                      ref={reviewButtonRef}
-                      onClick={() => setShowReviewConfirm(true)}
+                      onClick={event => openMenuOverlay('review', event.currentTarget)}
                       disabled={bgMode === BackgroundMode.WARP}
                       className="menu-target menu-raster-control menu-control menu-review"
                     >
@@ -436,12 +473,12 @@ const App: React.FC = () => {
                   </button>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-raster-control menu-control menu-secondary">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={event => openMenuOverlay('roster', event.currentTarget)} className="menu-target menu-raster-control menu-control menu-secondary">
                       <span className="menu-icon menu-icon--archive" aria-hidden="true" />
                       角色檔案
                       {hasAnyBreakthrough && <span className="menu-breakthrough" />}
                     </button>
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-raster-control menu-control menu-secondary">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={event => openMenuOverlay('summon', event.currentTarget)} className="menu-target menu-raster-control menu-control menu-secondary">
                       <span className="menu-icon menu-icon--summon" aria-hidden="true" />
                       進行召喚
                     </button>
@@ -450,21 +487,23 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {showSummon && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={() => setShowSummon(false)} />}
-            {showRoster && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={() => setShowRoster(false)} />}
-            
-            {showReviewConfirm && (
-              <div className="menu-dialog-overlay absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center" onKeyDown={event => {
-                if (event.key === 'Escape') closeReviewConfirm();
-              }}>
-                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="menu-frame story-review-panel w-full max-w-[320px] text-center space-y-5">
-                  <h3 id="story-review-title" className="text-xl font-bold text-white uppercase tracking-wider">重看初始劇情？</h3>
-                  <p className="text-slate-400 text-sm">將重新體驗代理人計畫的啟動過程。</p>
-                  <div className="flex flex-col gap-3">
-                    <button onClick={triggerReviewStory} className="menu-target w-full py-3 bg-[#203b59] hover:bg-[#2d4b6c] text-white font-bold rounded-lg">確認重看</button>
-                    <button autoFocus onClick={closeReviewConfirm} className="menu-target w-full py-3 bg-[#142437] hover:bg-[#1d3148] text-slate-200 font-bold rounded-lg">取消</button>
+            {menuOverlay && (
+              <div ref={menuOverlayRef} role="dialog" aria-modal="true" aria-label={menuOverlayTitles[menuOverlay]} tabIndex={-1}
+                className="absolute inset-0 z-[110]" onKeyDown={onMenuOverlayKeyDown}>
+                {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay} />}
+                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} />}
+                {menuOverlay === 'review' && (
+                  <div className="menu-dialog-overlay absolute inset-0 bg-slate-950/80 backdrop-blur-md allow-scroll-y">
+                    <div className="menu-frame story-review-panel w-full max-w-[320px] text-center space-y-5">
+                      <h3 className="text-xl font-bold text-white uppercase tracking-wider">{menuOverlayTitles.review}</h3>
+                      <p className="text-slate-400 text-sm">將重新體驗代理人計畫的啟動過程。</p>
+                      <div className="flex flex-col gap-3">
+                        <button onClick={triggerReviewStory} className="menu-target w-full py-3 bg-[#203b59] hover:bg-[#2d4b6c] text-white font-bold rounded-lg">確認重看</button>
+                        <button autoFocus onClick={closeMenuOverlay} className="menu-target w-full py-3 bg-[#142437] hover:bg-[#1d3148] text-slate-200 font-bold rounded-lg">取消</button>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -523,17 +562,19 @@ const App: React.FC = () => {
             </div>
           </div>
         )}
-        {isGMMode && hasCompletedTutorial && (
-          <GMPanel
-            gameRef={gameRef}
-            isSessionActive={status === GameStatus.PLAYING && !showConfirmMenu}
-            level={level}
-            onAddDiamonds={amount => setDiamonds(prev => prev + amount)}
-            onMasterUnlock={() => {
-              setCollection(prev => ({ ...prev, ...Object.fromEntries(CHARACTERS.map(char => [char.id, Math.max(1, prev[char.id] || 0)])) }));
-              if (currentChar) setSelectedCharIdx(CHARACTERS.indexOf(currentChar));
-            }}
-          />
+        {isGMMode && hasCompletedTutorial && !showTutorial && (
+          <div inert={menuOverlay !== null}>
+            <GMPanel
+              gameRef={gameRef}
+              isSessionActive={status === GameStatus.PLAYING && !showConfirmMenu}
+              level={level}
+              onAddDiamonds={amount => setDiamonds(prev => prev + amount)}
+              onMasterUnlock={() => {
+                setCollection(prev => ({ ...prev, ...Object.fromEntries(CHARACTERS.map(char => [char.id, Math.max(1, prev[char.id] || 0)])) }));
+                if (currentChar) setSelectedCharIdx(CHARACTERS.indexOf(currentChar));
+              }}
+            />
+          </div>
         )}
       </div>
     </div>
