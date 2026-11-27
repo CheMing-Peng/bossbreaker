@@ -58,7 +58,7 @@ export const checkBallCollisions = (
       hit,
       ...others.filter(ball => !ball.isTemporary)
         .concat(others.filter(ball => ball.isTemporary))
-        .slice(0, p.attrs.maxBalls),
+        .slice(0, Math.max(0, p.attrs.maxBalls - 1)),
     ]);
     const removed: Entity[] = [];
     for (let index = balls.length - 1; index >= 0; index--) {
