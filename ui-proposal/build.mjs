@@ -34,6 +34,7 @@ const reviewFiles = [
   'assets/battle/observatory-background-prompt.md',
   'assets/battle/battle-projection-comparison.webp',
   'assets/battle/battle-projection-concept.webp',
+  'assets/battle/space-combat-comparison.webp',
   'concepts/observatory-battle-revised/paddle-and-walls.png',
   'concepts/observatory-battle-revised/ball-slot-recharge.png',
   'concepts/observatory-battle-revised/center-respawn.png',

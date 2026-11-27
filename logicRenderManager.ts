@@ -154,60 +154,20 @@ export const renderGame = (
   if (!isTutorial || flags.paddle) {
     Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
 
-    // 蓄力發球預覽
     if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {
-      const ratio = p.chargeLevel / p.attrs.chargeTime;
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + ratio * 0.5})`;
-      ctx.beginPath();
-      ctx.arc(p.pos.x, p.pos.y - 45, p.attrs.ballSize + (ratio * 8), 0, Math.PI * 2);
-      ctx.fill();
+      Renderer.drawLaunchPreview(ctx, p);
     }
 
-    // 玩家血條與球槽
     Renderer.drawPlayerHealth(ctx, p);
-
-    const slotWidth = (p.attrs.paddleWidth - (p.attrs.maxBalls - 1) * 4) / p.attrs.maxBalls;
-    for (let i = 0; i < p.attrs.maxBalls; i++) {
-      const x = p.pos.x - p.attrs.paddleWidth / 2 + i * (slotWidth + 4);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(x, p.pos.y + 35, slotWidth, 4);
-      const activeNormalBalls = ballsRef.current.filter(b => b && !b.isTemporary).length;
-      if (i < p.attrs.maxBalls - activeNormalBalls - p.ballCooldowns.length) {
-        // --- 亮色顯示：隨時可以射擊的狀態 ---
-        ctx.save();
-        ctx.fillStyle = '#00f2ff'; // 量子青色
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#00f2ff';
-        ctx.fillRect(x, p.pos.y + 35, slotWidth, 4);
-        ctx.restore();
-      } else if (i < p.attrs.maxBalls - activeNormalBalls) {
-        // --- 冷卻中狀態 ---
-        const cdIdx = i - (p.attrs.maxBalls - activeNormalBalls - p.ballCooldowns.length);
-        if (p.ballCooldowns[cdIdx] !== undefined) {
-          ctx.fillStyle = '#06b6d4';
-          ctx.fillRect(x, p.pos.y + 35, slotWidth * (1 - p.ballCooldowns[cdIdx] / p.attrs.rechargeTime), 4);
-        }
-      }
-    }
+    const activeNormalBalls = ballsRef.current.filter(ball => ball && !ball.isTemporary).length;
+    Renderer.drawPlayerBallSlots(ctx, p, activeNormalBalls);
 
     // 球體繪製
-    ballsRef.current.forEach(ball => ball && Renderer.drawBall(ctx, ball, time));
+    ballsRef.current.forEach(ball => ball && Renderer.drawBall(ctx, ball, time, reduceMotion));
   }
 
   // 彈幕繪製
-  bulletsRef.current.forEach(bul => {
-    if (!bul) return;
-    ctx.save();
-    ctx.fillStyle = bul.isPlayerBullet ? '#fbbf24' : '#f43f5e';
-    if (bul.isPlayerBullet) {
-      ctx.shadowBlur = 15;
-      ctx.shadowColor = '#fbbf24';
-    }
-    ctx.beginPath();
-    ctx.arc(bul.pos.x, bul.pos.y, bul.radius!, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  });
+  bulletsRef.current.forEach(bullet => bullet && Renderer.drawProjectile(ctx, bullet, reduceMotion));
 
   ctx.restore();
 };

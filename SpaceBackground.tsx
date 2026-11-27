@@ -18,8 +18,77 @@ interface SpaceBackgroundProps {
   paused?: boolean;
 }
 
+interface BattleStar {
+  x: number;
+  y: number;
+  speed: number;
+  radius: number;
+  opacity: number;
+  tail: number;
+  color: string;
+}
+
 const STARFIELD_COUNT = 160;
-const BATTLE_STAR_COUNT = 25;
+const BATTLE_STAR_LAYERS = [
+  { count: 42, speed: 15, radius: 0.45, opacity: 0.38, tail: 0, color: '#8daee2' },
+  { count: 23, speed: 39, radius: 0.62, opacity: 0.49, tail: 3.5, color: '#9ed4ff' },
+  { count: 12, speed: 87, radius: 0.79, opacity: 0.62, tail: 7.5, color: '#d1ebff' },
+];
+
+const createBattleStars = (width: number, height: number): BattleStar[] =>
+  BATTLE_STAR_LAYERS.flatMap(layer => Array.from({ length: layer.count }, () => {
+    const scale = 0.8 + Math.random() * 0.4;
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      speed: layer.speed * scale,
+      radius: layer.radius * scale,
+      opacity: layer.opacity * scale,
+      tail: layer.tail * scale,
+      color: layer.color,
+    };
+  }));
+
+const drawBattleStars = (
+  ctx: CanvasRenderingContext2D,
+  stars: BattleStar[],
+  width: number,
+  height: number,
+  elapsed: number,
+  reducedMotion: boolean,
+) => {
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  for (const star of stars) {
+    if (!reducedMotion) {
+      star.y += star.speed * elapsed;
+      if (star.y > height + star.tail + star.radius) {
+        star.y = -star.radius;
+        star.x = Math.random() * width;
+      }
+
+      if (star.tail > 0) {
+        ctx.globalAlpha = star.opacity * 0.4;
+        ctx.strokeStyle = star.color;
+        ctx.lineWidth = star.radius;
+        ctx.beginPath();
+        ctx.moveTo(star.x, star.y - star.tail);
+        ctx.lineTo(star.x, star.y);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = star.opacity;
+    ctx.fillStyle = star.color;
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+};
 
 const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,11 +131,14 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let battleStars: BattleStar[] = [];
+    let previousFrame: number | undefined;
 
     const resize = () => {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
       initStars(canvas.width, canvas.height);
+      battleStars = createBattleStars(canvas.width, canvas.height);
     };
 
     window.addEventListener('resize', resize);
@@ -75,6 +147,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
     const update = (now: number) => {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
+      const elapsed = Math.min(now - (previousFrame ?? now), 50) / 1000;
+      previousFrame = now;
       if (pausedRef.current) {
         requestRef.current = requestAnimationFrame(update);
         return;
@@ -90,6 +164,12 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
       if (modeRef.current === BackgroundMode.NONE) {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, w, h);
+        requestRef.current = requestAnimationFrame(update);
+        return;
+      }
+
+      if (modeRef.current === BackgroundMode.BATTLE) {
+        drawBattleStars(ctx, battleStars, w, h, elapsed, motion.matches);
         requestRef.current = requestAnimationFrame(update);
         return;
       }
@@ -110,7 +190,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
         ctx.clearRect(0, 0, w, h);
       }
 
-      starsRef.current.forEach((star, index) => {
+      starsRef.current.forEach(star => {
         if (modeRef.current === BackgroundMode.IDLE || modeRef.current === BackgroundMode.WARP) {
           star.z -= radialSpeed;
 
@@ -157,25 +237,6 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
 
           star.px = sx;
           star.py = sy;
-        } else if (index < BATTLE_STAR_COUNT) {
-          // VERTICAL MOVEMENT (Battle Mode)
-          // Use very faint alpha to avoid distracting the player from bullets/balls
-          ctx.save();
-          ctx.globalAlpha = 0.12; 
-          
-          const speed = star.size * 1.0; // Slower descent
-          star.y += speed;
-
-          if (star.y > h) {
-            star.y = -20;
-            star.x = Math.random() * w;
-          }
-
-          ctx.fillStyle = star.color;
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
         }
       });
 

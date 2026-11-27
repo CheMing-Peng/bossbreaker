@@ -107,16 +107,6 @@
   background: #020617;
 }
 
-.battle-arena {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.83;
-  background:
-    linear-gradient(180deg, rgb(2 6 23 / 20%), transparent 14%, rgb(2 6 23 / 24%) 36%, rgb(2 6 23 / 46%)),
-    url('./img/battle-observatory.webp') center top / cover no-repeat;
-}
-
 .battle-level,
 .battle-score {
   position: absolute;
@@ -187,6 +177,22 @@
     radial-gradient(circle at 50% var(--space-focus-y), #e8f6ff 0, #80c0ff 1px, #4178cc72 3px, transparent 15px),
     radial-gradient(ellipse at 50% var(--space-focus-y), rgb(101 171 255 / 19%), transparent 27%),
     radial-gradient(ellipse at 0% 75%, rgb(50 63 144 / 22%), transparent 38%);
+}
+
+.space-background[data-mode='BATTLE'] .space-plate--far {
+  opacity: 1;
+  background: radial-gradient(ellipse at 47% 45%, #0b1a34, #051226 56%, #020611 88%);
+}
+
+.space-background[data-mode='BATTLE'] .space-plate--middle {
+  opacity: 0.64;
+}
+
+.space-background[data-mode='BATTLE'] .space-plate--near {
+  opacity: 0.76;
+  background:
+    radial-gradient(ellipse at 0% 80%, rgb(65 82 176 / 26%), transparent 47%),
+    radial-gradient(ellipse at 99% 24%, rgb(71 130 221 / 19%), transparent 46%);
 }
 
 .space-background[data-mode='WARP'] .space-plate--far {

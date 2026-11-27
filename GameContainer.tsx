@@ -340,7 +340,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
   return (
     <div className="relative w-full h-full flex flex-col">
-      {(!isTutorial || showGrid) && <div className="battle-arena" aria-hidden="true" />}
       {!isTutorial && (
         <div className="battle-level mono">
           <strong>LV.{level}</strong>

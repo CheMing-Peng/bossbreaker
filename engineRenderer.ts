@@ -201,31 +201,135 @@ export const drawPlayerPaddle = (
   drawPaddleCore(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
 };
 
+const statusTrackPath = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) => {
+  const right = x + width;
+  const bottom = y + height;
+  const radius = Math.min(width, height) / 2;
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(right, y, right, bottom, radius);
+  ctx.arcTo(right, bottom, x, bottom, radius);
+  ctx.arcTo(x, bottom, x, y, radius);
+  ctx.arcTo(x, y, right, y, radius);
+  ctx.closePath();
+};
+
 export const drawPlayerHealth = (ctx: CanvasRenderingContext2D, player: Player) => {
   const width = player.attrs.paddleWidth;
   const x = player.pos.x - width / 2;
   const y = player.pos.y + 25;
-  const ratio = Math.max(0, Math.min(1, player.hp / player.maxHp));
-  ctx.fillStyle = '#142338';
-  ctx.fillRect(x, y, width, healthHeight);
-  ctx.fillStyle = '#34d399';
-  ctx.fillRect(x, y, width * ratio, healthHeight);
+  const ratio = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
+  const lowHealth = ratio <= 0.25;
 
-  if (!artReady(healthFrame) || healthFrame.naturalWidth <= 2 * healthEndSourceWidth) {
-    ctx.strokeStyle = 'rgba(165, 214, 255, 0.55)';
-    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, healthHeight - 1);
-    return;
+  ctx.save();
+  statusTrackPath(ctx, x, y, width, healthHeight);
+  ctx.fillStyle = '#0a182b';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const fill = ctx.createLinearGradient(0, y + 1, 0, y + healthHeight - 1);
+  fill.addColorStop(0, lowHealth ? '#ffac99' : '#a3ffe0');
+  fill.addColorStop(1, lowHealth ? '#f45169' : '#21cf9e');
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y + 1, width * ratio, healthHeight - 2);
+  ctx.restore();
+
+  if (width >= 6 && artReady(healthFrame) && healthFrame.naturalWidth > 2 * healthEndSourceWidth) {
+    const sourceHeight = healthFrame.naturalHeight;
+    const sourceMiddleWidth = healthFrame.naturalWidth - 2 * healthEndSourceWidth;
+    const sourceRight = healthFrame.naturalWidth - healthEndSourceWidth;
+    const endWidth = healthEndSourceWidth * healthHeight / sourceHeight;
+    ctx.drawImage(healthFrame, 0, 0, healthEndSourceWidth, sourceHeight, x, y, endWidth, healthHeight);
+    ctx.drawImage(healthFrame, healthEndSourceWidth, 0, sourceMiddleWidth, sourceHeight,
+      x + endWidth, y, width - 2 * endWidth, healthHeight);
+    ctx.drawImage(healthFrame, sourceRight, 0, healthEndSourceWidth, sourceHeight,
+      x + width - endWidth, y, endWidth, healthHeight);
+  } else {
+    const inset = Math.min(0.5, width * 0.25);
+    statusTrackPath(ctx, x + inset, y + 0.5, width - inset * 2, healthHeight - 1);
+    ctx.strokeStyle = 'rgba(149, 211, 207, 0.62)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
-  const sourceHeight = healthFrame.naturalHeight;
-  const sourceMiddleWidth = healthFrame.naturalWidth - 2 * healthEndSourceWidth;
-  const sourceRight = healthFrame.naturalWidth - healthEndSourceWidth;
-  const endWidth = healthEndSourceWidth * healthHeight / sourceHeight;
-  ctx.drawImage(healthFrame, 0, 0, healthEndSourceWidth, sourceHeight, x, y, endWidth, healthHeight);
-  ctx.drawImage(healthFrame, healthEndSourceWidth, 0, sourceMiddleWidth, sourceHeight,
-    x + endWidth, y, width - 2 * endWidth, healthHeight);
-  ctx.drawImage(healthFrame, sourceRight, 0, healthEndSourceWidth, sourceHeight,
-    x + width - endWidth, y, endWidth, healthHeight);
+  const iconX = x - 7;
+  const iconY = y + healthHeight / 2;
+  ctx.beginPath();
+  ctx.moveTo(iconX, iconY + 3);
+  ctx.bezierCurveTo(iconX - 6, iconY - 1, iconX - 2.7, iconY - 5.1, iconX, iconY - 2);
+  ctx.bezierCurveTo(iconX + 2.7, iconY - 5.1, iconX + 6, iconY - 1, iconX, iconY + 3);
+  ctx.fillStyle = lowHealth ? '#ff9a95' : '#b6f9e6';
+  ctx.fill();
+  ctx.restore();
+};
+
+export const drawPlayerBallSlots = (ctx: CanvasRenderingContext2D, player: Player, activeNormalBalls: number) => {
+  const count = player.attrs.maxBalls;
+  if (count <= 0) return;
+  const width = player.attrs.paddleWidth;
+  const left = player.pos.x - width / 2;
+  const y = player.pos.y + 35;
+  const gap = Math.min(4, width / (2 * count));
+  const slotWidth = (width - gap * (count - 1)) / count;
+  const available = Math.max(0, count - activeNormalBalls - player.ballCooldowns.length);
+  const rechargeTime = Math.max(1, player.attrs.rechargeTime);
+
+  ctx.save();
+  const readyFill = ctx.createLinearGradient(0, y, 0, y + 4);
+  readyFill.addColorStop(0, '#b3f8ff');
+  readyFill.addColorStop(1, '#15b9eb');
+
+  for (let index = 0; index < count; index++) {
+    const x = left + index * (slotWidth + gap);
+    const inset = Math.min(0.5, slotWidth * 0.25);
+    const isReady = index < available;
+    const cooldown = player.ballCooldowns[index - available];
+    const isRecharging = !isReady && cooldown !== undefined;
+    const progress = isReady ? 1 : isRecharging ? Math.max(0, Math.min(1, 1 - cooldown / rechargeTime)) : 0;
+
+    statusTrackPath(ctx, x + inset, y + 0.5, slotWidth - inset * 2, 3);
+    ctx.fillStyle = '#071525';
+    ctx.fill();
+    if (progress > 0) {
+      ctx.save();
+      ctx.clip();
+      const fillWidth = slotWidth * progress;
+      ctx.fillStyle = isReady ? readyFill : '#518fd1';
+      ctx.fillRect(x, y, fillWidth, 4);
+      if (isRecharging) {
+        const tipWidth = Math.min(fillWidth, 1);
+        ctx.fillStyle = '#d2efff';
+        ctx.fillRect(x + fillWidth - tipWidth, y + 1, tipWidth, 2);
+      }
+      ctx.restore();
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = isReady ? '#8deaff' : isRecharging ? '#82b4e3' : '#547795';
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.arc(left - 7, y + 2, 2.2, 0, Math.PI * 2);
+  ctx.strokeStyle = '#8eb8d9';
+  ctx.stroke();
+  ctx.restore();
+};
+
+export const drawLaunchPreview = (ctx: CanvasRenderingContext2D, player: Player) => {
+  const progress = Math.max(0, Math.min(1, player.chargeLevel / Math.max(1, player.attrs.chargeTime)));
+  const { x, y } = player.pos;
+  const radius = player.attrs.ballSize + progress * 8;
+  ctx.save();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(122, 203, 255, 0.45)';
+  ctx.beginPath();
+  ctx.arc(x, y - 45, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#c7f5ff';
+  ctx.beginPath();
+  ctx.arc(x, y - 45, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+  ctx.stroke();
+  ctx.restore();
 };
 
 export const drawBurstIllustration = (ctx: CanvasRenderingContext2D, width: number, height: number, img: HTMLImageElement, progress: number) => {
@@ -509,30 +613,153 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
   ctx.restore();
 };
 
-export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number) => {
-  ctx.save();
+type FlightSample = { x: number; y: number; angle: number; length: number; reflected: boolean };
+
+const flightSamples = new WeakMap<Entity, FlightSample>();
+
+const drawFlightTrail = (ctx: CanvasRenderingContext2D, entity: Entity, radius: number, color: string, limit: number) => {
+  const { x, y } = entity.pos;
+  const reflected = Boolean(entity.isPlayerBullet);
+  const sample = flightSamples.get(entity);
+  if (!sample) {
+    flightSamples.set(entity, { x, y, angle: 0, length: 0, reflected });
+    return;
+  }
+
+  const dx = x - sample.x;
+  const dy = y - sample.y;
+  const distance = Math.hypot(dx, dy);
+  const speed = Math.hypot(entity.vel.x, entity.vel.y);
+  if (reflected !== sample.reflected || speed === 0) {
+    sample.length = 0;
+  } else if (distance > 0) {
+    const angle = Math.atan2(dy, dx);
+    const followsVelocity = dx * entity.vel.x + dy * entity.vel.y >= distance * speed * 0.94;
+    const sameDirection = Math.cos(angle - sample.angle) >= 0.985;
+    sample.length = followsVelocity && distance <= speed * 1.5
+      ? Math.min(limit, distance + (sameDirection ? sample.length : 0))
+      : 0;
+    sample.angle = angle;
+  }
+  sample.x = x;
+  sample.y = y;
+  sample.reflected = reflected;
+  if (sample.length <= radius) return;
+
+  const dirX = Math.cos(sample.angle);
+  const dirY = Math.sin(sample.angle);
+  const endX = x - dirX * sample.length;
+  const endY = y - dirY * sample.length;
+  const width = radius * 0.39;
+  const fade = ctx.createLinearGradient(endX, endY, x, y);
+  fade.addColorStop(0, `rgb(${color} / 0)`);
+  fade.addColorStop(1, `rgb(${color} / 0.7)`);
+  ctx.fillStyle = fade;
+  ctx.beginPath();
+  ctx.moveTo(endX, endY);
+  ctx.lineTo(x - dirY * width, y + dirX * width);
+  ctx.lineTo(x + dirY * width, y - dirX * width);
+  ctx.closePath();
+  ctx.fill();
+};
+
+export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean) => {
+  const radius = ball.radius ?? 0;
+  if (!Number.isFinite(radius) || radius <= 0) return;
+
+  const { x, y } = ball.pos;
   const combo = ball.bounceCount || 0;
-  
-  // 量子糾纏球體渲染 (透明度變換 + 高頻閃爍)
-  if (ball.isEntangled) {
-    const flicker = Math.sin(time * 0.05) > 0;
-    ctx.globalAlpha = flicker ? 0.3 : 0.6;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = '#a855f7';
+  const energy = ball.isEntangled ? '175 105 255' : '36 182 255';
+  const rim = ball.isEntangled ? '#ead5ff' : '#c8f7ff';
+  ctx.save();
+  if (!reduceMotion) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
+
+  ctx.shadowColor = `rgb(${energy} / 0.72)`;
+  ctx.shadowBlur = Math.min(radius * 1.25, 14);
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = Math.min(radius * 0.17, 1.1);
+
+  if (ball.isTemporary) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius - ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `rgb(${energy} / 0.95)`;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.58, 0, Math.PI * 2);
+    ctx.stroke();
   } else {
-    const glowOpacity = combo === 0 ? 0.05 : Math.min(0.2 + combo * 0.22, 1.0); 
-    ctx.shadowBlur = combo === 0 ? 0 : 5 + combo * 20; 
-    ctx.shadowColor = combo >= 5 ? `rgba(255,255,255,${glowOpacity})` : combo >= 3 ? `rgba(96,165,250,${glowOpacity})` : `rgba(59,130,246,${glowOpacity})`;
+    const glass = ctx.createRadialGradient(x - radius * 0.34, y - radius * 0.38, radius * 0.06, x, y, radius);
+    glass.addColorStop(0, '#f7ffff');
+    glass.addColorStop(0.27, rim);
+    glass.addColorStop(0.68, `rgb(${energy})`);
+    glass.addColorStop(1, ball.isEntangled ? '#6733bb' : '#124f9f');
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(x, y, radius - ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   if (combo >= 3 && !ball.isEntangled) {
-    const pulse = Math.sin(time * 0.01) * 0.5 + 0.5;
-    ctx.strokeStyle = combo >= 5 ? `rgba(251, 191, 36, ${0.4 * pulse})` : `rgba(96, 165, 250, ${0.3 * pulse})`; 
-    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ball.pos.x, ball.pos.y, ball.radius! + 8 + Math.sin(time * 0.008) * 4, 0, Math.PI * 2); ctx.stroke(); 
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.1 + combo * 0.08, 0.4)})`; ctx.beginPath(); ctx.arc(ball.pos.x, ball.pos.y, ball.radius! + 4, 0, Math.PI * 2); ctx.fill(); 
+    const accent = combo >= 5 ? '255 220 130' : '133 212 255';
+    const intensity = reduceMotion ? 0.55 : 0.55 + Math.sin(time * 0.008) * 0.12;
+    const outerRadius = radius + Math.min(radius * 0.36, 3);
+    ctx.strokeStyle = `rgb(${accent} / ${intensity})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, outerRadius, Math.PI * 0.1, Math.PI * 0.62);
+    ctx.moveTo(x + Math.cos(Math.PI * 1.1) * outerRadius, y + Math.sin(Math.PI * 1.1) * outerRadius);
+    ctx.arc(x, y, outerRadius, Math.PI * 1.1, Math.PI * 1.62);
+    ctx.stroke();
   }
+  ctx.restore();
+};
 
-  ctx.fillStyle = ball.isTemporary ? '#3b82f6' : (ball.isEntangled ? '#d8b4fe' : (combo === 0 ? 'rgba(180,180,255,0.7)' : '#ffffff'));
-  ctx.beginPath(); ctx.arc(ball.pos.x, ball.pos.y, ball.radius!, 0, Math.PI*2); ctx.fill();
+export const drawProjectile = (ctx: CanvasRenderingContext2D, bullet: Entity, reduceMotion: boolean) => {
+  const radius = bullet.radius ?? 0;
+  if (!Number.isFinite(radius) || radius <= 0) return;
+
+  const reflected = Boolean(bullet.isPlayerBullet);
+  const energy = reflected ? '255 173 43' : '255 57 107';
+  const rimWidth = Math.min(radius * 0.17, 1);
+  const tip = radius - rimWidth / 2;
+  ctx.save();
+  if (!reduceMotion) drawFlightTrail(ctx, bullet, radius, energy, Math.min(radius * 3, 18));
+
+  ctx.translate(bullet.pos.x, bullet.pos.y);
+  ctx.rotate(Math.atan2(bullet.vel.y, bullet.vel.x));
+  ctx.shadowColor = `rgb(${energy} / 0.7)`;
+  ctx.shadowBlur = Math.min(radius * 1.2, 8);
+  ctx.strokeStyle = reflected ? '#fff0a1' : '#ffc2cf';
+  ctx.fillStyle = reflected ? '#b75a10' : '#e62b60';
+  ctx.lineWidth = rimWidth;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tip, 0);
+  if (reflected) {
+    ctx.lineTo(-tip * 0.62, tip * 0.72);
+    ctx.lineTo(-tip * 0.23, 0);
+    ctx.lineTo(-tip * 0.62, -tip * 0.72);
+  } else {
+    ctx.lineTo(-tip * 0.16, tip * 0.7);
+    ctx.lineTo(-tip, 0);
+    ctx.lineTo(-tip * 0.16, -tip * 0.7);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.stroke();
+
+  ctx.fillStyle = reflected ? '#fff2b7' : '#fff0f4';
+  ctx.beginPath();
+  ctx.moveTo(tip * 0.76, 0);
+  ctx.lineTo(-tip * 0.03, -tip * 0.38);
+  ctx.lineTo(tip * 0.04, 0);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 };
