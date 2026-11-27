@@ -144,11 +144,12 @@ export const restoreAttributes = (
   }
 ) => {
   if (originalAttrsRef.current) {
+    const originalAttrs = originalAttrsRef.current;
+    originalAttrsRef.current = null;
     if (character.abilities?.onBurstEnd) {
       character.abilities.onBurstEnd(playerRef.current, ballsRef.current, tools.createAnnihilation, tools.performExplosion);
     }
-    playerRef.current.attrs = { ...originalAttrsRef.current };
-    originalAttrsRef.current = null;
+    playerRef.current.attrs = { ...originalAttrs };
   }
   burstTimerRef.current = 0;
   burstDurationRef.current = 0;

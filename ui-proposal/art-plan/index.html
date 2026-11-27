@@ -449,9 +449,9 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="schrodinger-entanglement">
-<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">接球形成糾纏對。命中小怪或首領時全場坍縮，命中球優先保留，並計入球槽總上限，存留球全部恢復普通形態。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
+<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">接球形成糾纏對。平時命中小怪或首領時全場坍縮，命中球優先保留，並計入球槽總上限，存留球全部恢復普通形態。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
-<dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對，平時分身占用球槽，爆裂分身為臨時球。平時與爆裂中命中敵人都使全場坍縮。同幀多顆碰到敵人時，第一顆判定命中的球立即觸發坍縮並計入總上限。此幀結束球的碰撞處理，其餘名額優先留非臨時球，倖存球從下一幀繼續判定。三星的淘汰球會觸發爆炸。爆裂結束時仍有未收束的糾纏球或臨時球，依原有容量規則收尾。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
+<dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對，平時分身占用球槽，爆裂分身為臨時球。平時命中敵人會立即坍縮。5 秒爆裂內分身可累積並繼續命中，坍縮暫停。同幀多顆碰到敵人時，第一顆判定命中的球立即觸發坍縮並計入總上限。此幀結束球的碰撞處理，其餘名額優先留非臨時球，倖存球從下一幀繼續判定。爆裂結束依球槽上限留球，保留球全部恢復普通形態。零至二星的超額球只湮滅，三星的超額球另觸發爆炸。三星平時坍縮的淘汰球也會引爆。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
 <p class="source">對照程式　logicCharacterAbilities.ts:82–142 · logicCollisionManager.ts:147–228 · registryCharacters.ts:120–129</p>
 </details></td></tr>
 </tbody>

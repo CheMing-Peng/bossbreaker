@@ -117,7 +117,7 @@ export const CHARACTERS: Character[] = [
     } 
   },
   { 
-    id: 'schrodinger_ssr', name: '薛丁格 (量子升級)', emoji: '🌀', rarity: 'SSR', description: '接球產生糾纏對。命中敵人時全場坍縮，命中球優先保留，存留總數以球槽上限為限，全部恢復成普通球。',
+    id: 'schrodinger_ssr', name: '薛丁格 (量子升級)', emoji: '🌀', rarity: 'SSR', description: '接球產生糾纏對。平時命中敵人立即坍縮，優先保留命中球。爆裂期間暫停坍縮，結束時按球槽上限留球。存留球恢復普通型態，三星時湮滅球會引爆。',
     burstType: 'QUANTUM_OVERLOAD', startingUpgrades: {},
     fullArt: new URL('./img/schrodinger_ssr.webp', import.meta.url).href,
     abilities: SchrodingerSSRLogic,

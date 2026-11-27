@@ -46,7 +46,7 @@ export const checkBallCollisions = (
   const minions = minionsRef.current;
   const boss = bossRef.current;
   const collapseOnTargetHit = (hit: Entity) => {
-    if (character.id !== 'schrodinger_ssr') return false;
+    if (isBurstActive || character.id !== 'schrodinger_ssr') return false;
     if (balls.length <= p.attrs.maxBalls && !balls.some(ball => ball?.isEntangled || ball?.isTemporary || ball?.pairId)) {
       return false;
     }

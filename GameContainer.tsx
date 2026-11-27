@@ -245,7 +245,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
     const deltaTime = 16.6;
     const now = time;
     const freqMultiplier = (1 + (level - 1) * LEVEL_FREQUENCY_SCALING);
-    const isBurstActive = burstTimerRef.current > 0;
 
     const getNearestMonsterPos = (pos: Vector2D): Vector2D | null => {
       let nearest: Vector2D | null = null;
@@ -301,6 +300,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           }
         } else { p.chargeLevel = Math.max(0, p.chargeLevel - deltaTime * 4); }
 
+        const isBurstActive = burstTimerRef.current > 0;
         if (character.abilities?.onUpdate) character.abilities.onUpdate(p, ballsRef.current, isBurstActive, (pos) => getNearestMonsterPos(pos));
 
         // 物理與 AI 更新
@@ -318,7 +318,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
         });
 
-        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, isBurstActive, canvas.width, canvas.height, isTutorial || false, {
+        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
           createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
           onGameOver: () => callbacks.current.onGameOver(),
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a),
