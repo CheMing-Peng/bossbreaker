@@ -110,7 +110,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <a href="#roster">角色檔案素材</a><a href="#roster-steps">角色檔案修改計畫</a>
 <a href="#menu">主選單素材</a><a href="#menu-steps">主選單修改計畫</a>
 <a href="#summon">召喚素材</a><a href="#summon-steps">召喚修改計畫</a>
-<a href="#inventory">概念稿</a><a href="#steps">修改順序</a><a href="#field">場地</a><a href="#spec-rules">交付規格</a><a href="#slot-layout">球槽寬度</a><a href="#paddle">擋板與球</a><a href="#combat">爆裂與敵人</a><a href="#characters">角色</a><a href="#flow">相連流程</a><a href="#issues">待確認</a><a href="#checks">驗收</a>
+<a href="#inventory">概念稿</a><a href="#steps">全案階段</a><a href="#field">場地</a><a href="#spec-rules">交付規格</a><a href="#slot-layout">球槽寬度</a><a href="#paddle">擋板與球</a><a href="#combat">爆裂與敵人</a><a href="#characters">角色</a><a href="#flow">相連流程</a><a href="#issues">待確認</a><a href="#checks">驗收</a>
 <a href="#mission-interrupt-steps">中斷任務修改計畫</a>
 <a href="#shared-assets">共用素材</a><a href="#mobile-matrix">手機尺寸驗收</a>
 </nav>
@@ -120,7 +120,19 @@ tbody.spec-item .spec-row>td::before{display:none}
 <a class="gallery" href="../concepts/observatory-battle-revised/index.html">瀏覽四張修訂稿</a>
 <div class="inventory"><article><h3>修訂稿 · 4 張</h3><p>作為拆件與壓力測試基準。</p><ul><li><a href="../concepts/observatory-battle-revised/paddle-and-walls.png">長板、窄核心與三面牆</a><p>拆開接球面、受擊核心及窗框，核對極端尺寸、貼牆與下緣。</p></li><li><a href="../concepts/observatory-battle-revised/ball-slot-recharge.png">球槽與臨時球</a><p>實作球槽三態，壓測牛頓的四個普通槽和兩顆臨時球。</p></li><li><a href="../concepts/observatory-battle-revised/center-respawn.png">中央重生與爆裂就緒</a><p>核對海森堡落球重生和中央爆裂提示的疊層。</p></li><li><a href="../concepts/observatory-battle-revised/boss-and-burst.png">首領、爆裂與反射</a><p>核對首領血條／弱點、立繪淨空和愛因斯坦三類球彈。</p></li></ul></article><article><h3>文字 UX 稿 · 1 張</h3><p>作為戰鬥美術方向基準。</p><ul><li><a href="../concepts/observatory-battle-text-only/battle-charging.png">觀測站戰鬥基調</a><p>保留青藍儀器、半透明深景與航天器輪廓。</p></li></ul></article><article><h3>位置修訂 · 2 張</h3><p>用於追溯 HUD 與狀態的修訂。</p><ul><li><a href="../concepts/observatory-battle-v2/battle-charging.png">充能中</a><p>回看生命、球槽和中央槽的位置。</p></li><li><a href="../concepts/observatory-battle-v2/battle-burst-ready.png">爆裂就緒</a><p>回看下滑提示和量表的層級。</p></li></ul></article><article><h3>第一輪 · 4 張</h3><p>世界觀與初期構圖探索。</p><ul><li><a href="../concepts/observatory-v1/menu-observatory-hall.png">觀測站大廳</a><p>主選單世界觀方向，納入本次產出盤點。</p></li><li><a href="../concepts/observatory-v1/menu-joule-console.png">焦耳終端</a><p>主選單角色呈現探索，納入本次產出盤點。</p></li><li><a href="../concepts/observatory-v1/battle-charging.png">早期充能畫面</a><p>保留構圖演變作為比對。</p></li><li><a href="../concepts/observatory-v1/battle-burst-ready.png">早期爆裂畫面</a><p>保留訊號優先順序的演變作為比對。</p></li></ul></article></div>
 </section>
-<section id="steps"><h2>修改順序</h2><ol class="steps"><li><h3>場地與擋板</h3><p>先對齊三面反彈線，拆好擋板、核心和基本球彈。用長板、窄核心、貼牆和球槽三態定義尺寸與對位。</p></li><li><h3>共用戰鬥回饋</h3><p>完成短暫無敵、爆裂切換、敵人與首領。先驗證三面反彈和危險訊號，再調整背景與粒子。</p></li><li><h3>角色技能</h3><p>用現有 15 張立繪做裁切檢查。用四項角色專屬件驗證多球、糾纏、躍遷和友方反射。</p></li><li><h3>相連流程與手機驗收</h3><p>核對教學、強化、離開及結果畫面。以窄版、短螢幕和低動態配置完成整輪驗收。</p></li></ol></section>
+<section id="steps">
+<h2>全案分階段修改計畫</h2>
+<p>每階段完成一段可從遊戲正式入口操作的流程。先開工階段 0，後續依前一階段的驗收結果逐批排入。每階段只製作當期需要的母稿；素材拆件、掛點與各頁狀態沿用下方各表。</p>
+<ol class="steps">
+<li><h3>階段 0 · 共用基礎與主選單切片</h3><p>先追查標準建置在模組轉換後中斷的原因，建立可重複的驗證方式。整理手機安全區、低動態、對話框及卡框規格，並用正式立繪替換主選單選角的圖示，驗證立繪焦點與共用裁切。這一批先沿用現行背景與出擊演出。</p><p>驗收：320×568 和 390×844 下選角列可橫滑，操作鍵可按，原有入口可用；記錄建置結果，標準建置未通過前不標記發布版本。參考 <a href="#shared-assets">共用素材</a>、<a href="#mobile-matrix">手機矩陣</a>和<a href="#menu-steps">主選單</a>。</p><p>本批紀錄：正式立繪從 fullArt 讀取，選角方卡等比裁切使用 50%／20% 焦點，保留缺圖圖示。主選單以安全區、44 px 操作目標、短螢幕捲動與系統低動態設定作為共用基準。已在 Edge 模擬 320×568 與 390×844 驗收觸控滑動、鍵盤切換、角色檔案、召喚、取消劇情確認及出擊。Windows 的 Node.js 遞迴清除既有 dist 會中斷；驗證時可用 <code>npm.cmd run build -- --outDir .verify-versioning/新的資料夾名稱</code> 執行完整壓縮建置。</p></li>
+<li><h3>階段 1 · 開場劇情、主選單與出擊</h3><p>製作共用遠、中、近底圖與獨立星光層，先接劇情尾聲，再接全幅星空主選單及超光速出擊。同步完成劇情回顧確認層與低動態轉場，沿用現行教學戰鬥。</p><p>驗收：首次進入、劇情回顧、取消回顧及出擊都能到達原定目的地，切場與回選單沒有殘留特效或重複觸發。參考 <a href="#story">開場劇情</a>、<a href="#menu-steps">主選單</a>。</p></li>
+<li><h3>階段 2 · 戰鬥基礎與教學</h3><p>先做場地、三面牆、擋板核心、HUD 和球槽三態，再接受擊、無敵、爆裂、敵彈和首領的共用回饋。教學使用相同的戰鬥素材與手勢提示。</p><p>驗收：長板貼牆、窄核心、回補、臨時球及首領弱點皆依實際遊戲座標顯示，手機可完成教學和基礎作戰。參考 <a href="#field">場地</a>、<a href="#paddle">擋板與球</a>、<a href="#combat">戰鬥回饋</a>、<a href="#flow">教學</a>。</p></li>
+<li><h3>階段 3 · 量子強化、暫停、任務失敗與結算</h3><p>沿用階段 2 的戰場，接首領擊破後強化、暫停繼續／中止，以及生命歸零到擋板爆散、敵方延續演出與結算覆蓋。共用彈層沿用階段 0 的卡框與焦點規則。</p><p>驗收：實走擊破首領選強化、暫停後繼續或中止、失敗後離開；核對各狀態的戰鬥輸入、獎勵、前景按鍵與短螢幕捲動。參考 <a href="#quantum-upgrade-steps">量子強化</a>、<a href="#mission-interrupt-steps">暫停</a>、<a href="#mission-failure-steps">失敗與結算</a>。</p></li>
+<li><h3>階段 4 · 角色檔案與召喚</h3><p>分兩批驗收。第一批做角色列表、身分中心、數據檔案、直接顯示的全像立繪與限閱。第二批做召喚待機、揭曉、單抽與十連滿版立繪卡，沿用同一份正式立繪索引及各頁裁切規則。兩批在階段 0 驗收後即可獨立安排。</p><p>驗收：列表與詳情往返、未解鎖限閱、單抽、十連及餘額不足均能正常收尾；核對既有存檔、窄版裁切、滑動和返回。參考 <a href="#roster-steps">角色列表</a>、<a href="#roster-detail-steps">角色詳情</a>、<a href="#summon-steps">召喚</a>。</p></li>
+<li><h3>階段 5 · 角色專屬戰鬥效果與整體回歸</h3><p>用階段 2 的共用效果系統逐批接入角色差異。先驗證多球、糾纏、躍遷與友方反射，再依待確認規格逐批完成其餘專屬效果，最後跑完整手機矩陣與低動態模式。</p><p>驗收：危險訊號、球體和弱點在特效高峰仍清楚；從開場、主選單和召喚走到出擊、暫停、強化及結算，核對各頁共用素材、輸入與既有存檔。參考 <a href="#characters">角色效果</a>、<a href="#issues">待確認規格</a>、<a href="#checks">交接與驗收</a>。</p></li>
+</ol>
+<p>每批把正式素材、程式引用和規格更新放在同一個 Git 提交，記錄通過的手機尺寸與尚待處理的問題。每階段完成後可暫停；下一批未完工的畫面仍走現行流程。</p>
+</section>
 <section id="spec-rules">
 <h2>尺寸與素材交付共通規則</h2>
 <ul class="criteria">
@@ -148,7 +160,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tr><th scope="row">430×932</th><td data-label="重點">高屏、大字與長內容。</td><td data-label="驗收條件">背景各層可位移且不露底。檔案列表維持三欄，詳情段落可捲到最後一句與按鈕。長內容優先可達，再定吸附位置。</td><td data-label="補測">長角色名、長得分、長潛能、中止和重部署。</td></tr>
 <tr><th scope="row">500×700／更寬視窗</th><td data-label="重點">寬短、主畫面寬度上限。</td><td data-label="驗收條件">正式畫布置中。卡框、立繪等比及星雲出血均成立；觸控座標以實際 Canvas 元素位置與邏輯尺寸換算。</td><td data-label="補測">寬短視窗切回直式；若支援旋轉，沿用同樣安全區與輸入映射。</td></tr>
 </tbody></table>
-<ul class="criteria"><li><h3>固定層與捲動層</h3><p>選角列只橫滑；戰鬥和長按觀測不隨文件捲動。角色列表與召喚結果各自只讓清單垂直捲；詳情由單一容器捲動並吸附、關閉固定；強化及過高彈層的內容須能到達末鍵。</p></li><li><h3>整合順序</h3><p>先定共用框、立繪焦點及星場疊層，再接各頁。每更動一件共用素材，先驗其來源頁和最狹小的引用頁，再走主選單 → 劇情／角色檔案／召喚，以及出擊 → 戰鬥 → 暫停／強化／結算的正式路徑。</p></li></ul>
+<ul class="criteria"><li><h3>固定層與捲動層</h3><p>選角列只橫滑；戰鬥和長按觀測不隨文件捲動。角色列表與召喚結果各自只讓清單垂直捲；詳情由單一容器捲動並吸附、關閉固定；強化及過高彈層的內容須能到達末鍵。</p></li><li><h3>跨頁回歸</h3><p>依<a href="#steps">全案分階段修改計畫</a>接各頁。先定共用框、立繪焦點及星場疊層，再接各頁。每更動一件共用素材，先驗其來源頁和最狹小的引用頁，再走主選單 → 劇情／角色檔案／召喚，以及出擊 → 戰鬥 → 暫停／強化／結算的正式路徑。</p></li></ul>
 </section>
 <section id="field"><h2>場地與固定資訊</h2><p>左、右、上三面牆用程式連續繪製，窗框只負責外觀。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
 <tbody class="spec-item" id="arena-backdrop">

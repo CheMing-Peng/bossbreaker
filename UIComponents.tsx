@@ -98,10 +98,10 @@ export const DiamondBadge: React.FC<{ amount: number, className?: string }> = ({
 
 export const CharacterCard: React.FC<{ char: Character, isActive: boolean, breakthrough?: number }> = ({ char, isActive, breakthrough = 0 }) => (
   <div 
-    className="flex-shrink-0 w-[140px] flex flex-col items-center justify-center snap-center transition-all duration-300 transform pointer-events-none"
+    className="menu-character-card flex-shrink-0 flex flex-col items-center justify-center snap-center transition-all duration-300 transform pointer-events-none"
     style={{
-       opacity: isActive ? 1 : 0.25,
-       scale: isActive ? '1.2' : '0.8',
+       opacity: isActive ? 1 : 0.55,
+       scale: isActive ? '1.08' : '0.9',
     }}
   >
     <div className={`relative w-24 h-24 flex items-center justify-center scifi-clip scifi-border transition-all duration-500 shadow-xl overflow-hidden ${
@@ -111,8 +111,16 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
           'bg-gradient-to-tr from-blue-600/40 to-cyan-400/40'
         : 'bg-slate-800'
     }`}>
-      <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.4),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-20"></div>
-      <span className="text-5xl">{char.emoji}</span>
+      <span className="text-5xl" aria-hidden="true">{char.emoji}</span>
+      {char.fullArt && (
+        <img
+          src={char.fullArt}
+          alt=""
+          draggable={false}
+          className="menu-character-portrait"
+          onError={event => { event.currentTarget.hidden = true; }}
+        />
+      )}
       {breakthrough > 0 && (
         <div className="absolute bottom-1 right-1 bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-sm shadow-lg border border-white/20">
           ★{breakthrough}

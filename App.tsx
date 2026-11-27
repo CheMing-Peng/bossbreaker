@@ -46,6 +46,7 @@ const App: React.FC = () => {
 
   const gameRef = useRef<GMGameControls | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const reviewButtonRef = useRef<HTMLButtonElement>(null);
   const isDraggingMenu = useRef(false);
   const startXMenu = useRef(0);
   const scrollLeftStartMenu = useRef(0);
@@ -265,7 +266,9 @@ const App: React.FC = () => {
   const handleScroll = () => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const centerIdx = Math.round(container.scrollLeft / 140);
+    const cardWidth = container.firstElementChild?.clientWidth;
+    if (!cardWidth) return;
+    const centerIdx = Math.round(container.scrollLeft / cardWidth);
     if (centerIdx !== selectedCharIdx && centerIdx >= 0 && centerIdx < unlockedCharacters.length) {
       setSelectedCharIdx(centerIdx);
     }
@@ -304,6 +307,11 @@ const App: React.FC = () => {
     setHasPlayedEnterAnim(false);
   }, []);
 
+  const closeReviewConfirm = () => {
+    setShowReviewConfirm(false);
+    requestAnimationFrame(() => reviewButtonRef.current?.focus());
+  };
+
   if (!isLoaded || hasCompletedTutorial === null) return <div className="fixed inset-0 bg-slate-950"></div>;
 
   return (
@@ -329,7 +337,7 @@ const App: React.FC = () => {
 
         {/* 遊戲/主選單層 */}
         {hasCompletedTutorial && status === GameStatus.MENU && (
-          <div className={`relative z-10 flex-1 flex flex-col items-center justify-center py-6 text-center space-y-4 ${!hasPlayedEnterAnim ? 'animate-menu-enter' : ''}`}>
+          <div className={`main-menu relative z-10 flex-1 text-center ${!hasPlayedEnterAnim ? 'animate-menu-enter' : ''}`}>
             
             {currentChar?.rarity === 'SSR' && currentChar.fullArt && (
               <div className="absolute inset-0 pointer-events-none z-[-1] overflow-hidden">
@@ -344,88 +352,105 @@ const App: React.FC = () => {
               </div>
             )}
 
-            {!showSummon && !showRoster && (
-              <>
-                <DiamondBadge amount={diamonds} />
-                <button 
-                  onClick={() => setShowReviewConfirm(true)}
-                  className="absolute top-6 right-6 z-[210] flex items-center gap-2 bg-slate-900/60 border border-slate-700/60 hover:bg-slate-800 px-4 py-2 rounded-xl text-xs font-black text-slate-400 backdrop-blur-md transition-all active:scale-95"
-                >
-                  回顧劇情
-                </button>
-              </>
-            )}
-            
-            <div className="relative mb-12 px-12 w-full flex flex-col items-center group">
-                <div className="absolute inset-0 blur-[60px] bg-cyan-500/10 rounded-full scale-150 animate-pulse"></div>
-                <div className="absolute top-0 left-4 w-6 h-6 border-t border-l border-cyan-500/40"></div>
-                <div className="absolute top-0 right-4 w-6 h-6 border-t border-r border-cyan-500/40"></div>
-                <div className="absolute bottom-0 left-4 w-6 h-6 border-b border-l border-cyan-500/40"></div>
-                <div className="absolute bottom-0 right-4 w-6 h-6 border-b border-r border-cyan-500/40"></div>
-                <div className="relative overflow-visible py-4 px-6">
-                    <div className="absolute inset-0 text-7xl font-[900] tracking-tighter italic leading-none whitespace-nowrap text-cyan-900/20 blur-sm translate-y-2 select-none skew-x-[-8deg] px-6">降維戰爭</div>
-                    <h1 className="brand-title text-7xl font-[900] relative tracking-tighter italic leading-none whitespace-nowrap py-1 px-6 skew-x-[-8deg] animate-chromatic-title select-none">降維戰爭</h1>
-                </div>
-                <div className="mt-2 flex flex-col items-center gap-1">
-                    <div className="w-48 h-[1px] bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
-                    <div className="text-[10px] font-mono font-black text-cyan-500/60 tracking-[0.5em] uppercase flex items-center gap-3">
-                      <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
-                      DIMENSIONAL WAR
-                      <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
+            <div className="menu-scroll allow-scroll-y" inert={showReviewConfirm}>
+              <div className="menu-content">
+                {!showSummon && !showRoster && (
+                  <div className="menu-utility">
+                    <DiamondBadge amount={diamonds} className="menu-diamonds" />
+                    <button
+                      ref={reviewButtonRef}
+                      onClick={() => setShowReviewConfirm(true)}
+                      className="menu-target flex items-center gap-2 bg-slate-900/60 border border-slate-700/60 hover:bg-slate-800 px-4 py-2 rounded-xl text-xs font-black text-slate-400 backdrop-blur-md transition-all active:scale-95"
+                    >
+                      回顧劇情
+                    </button>
+                  </div>
+                )}
+
+                <div className="relative px-4 w-full flex flex-col items-center group">
+                    <div className="absolute inset-0 blur-[60px] bg-cyan-500/10 rounded-full scale-150 animate-pulse"></div>
+                    <div className="absolute top-0 left-4 w-6 h-6 border-t border-l border-cyan-500/40"></div>
+                    <div className="absolute top-0 right-4 w-6 h-6 border-t border-r border-cyan-500/40"></div>
+                    <div className="absolute bottom-0 left-4 w-6 h-6 border-b border-l border-cyan-500/40"></div>
+                    <div className="absolute bottom-0 right-4 w-6 h-6 border-b border-r border-cyan-500/40"></div>
+                    <div className="menu-title relative overflow-visible py-2">
+                        <div aria-hidden="true" className="absolute inset-0 font-[900] tracking-tighter italic leading-none whitespace-nowrap text-cyan-900/20 blur-sm translate-y-2 select-none skew-x-[-8deg]">降維戰爭</div>
+                        <h1 className="brand-title font-[900] relative tracking-tighter italic leading-none whitespace-nowrap py-1 skew-x-[-8deg] animate-chromatic-title select-none">降維戰爭</h1>
+                    </div>
+                    <div className="mt-2 flex flex-col items-center gap-1">
+                        <div className="w-48 h-[1px] bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+                        <div className="text-[10px] font-mono font-black text-cyan-500/60 tracking-[0.5em] uppercase flex items-center gap-3">
+                          <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
+                          DIMENSIONAL WAR
+                          <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="w-full flex flex-col items-center z-10">
-              <h3 className="text-slate-500 font-bold uppercase tracking-[0.3em] text-[10px] mb-8 flex items-center gap-2">
-                <span className="w-1 h-1 bg-cyan-500 rounded-full"></span>選擇特務<span className="w-1 h-1 bg-cyan-500 rounded-full"></span>
-              </h3>
-              <div className="relative w-full overflow-hidden group">
-                <div 
-                  ref={scrollRef} 
-                  onScroll={handleScroll}
-                  onMouseDown={onMouseDownMenu}
-                  onMouseMove={onMouseMoveMenu}
-                  onMouseUp={stopDraggingMenu}
-                  onMouseLeave={stopDraggingMenu}
-                  className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar pb-12 cursor-grab active:cursor-grabbing allow-scroll"
-                  style={{ paddingLeft: 'calc(50% - 70px)', paddingRight: 'calc(50% - 70px)', touchAction: 'pan-x' }}
-                >
-                  {unlockedCharacters.map((char, idx) => (
-                    <CharacterCard key={char.id} char={char} isActive={selectedCharIdx === idx} breakthrough={breakthroughs[char.id] || 0} />
-                  ))}
-                </div>
-              </div>
-              {currentChar && (
-                <div className="w-[85%] max-w-[340px] bg-slate-900/60 border border-slate-800/60 p-6 rounded-[2rem] h-36 flex flex-col justify-center transition-all duration-500 mt-2 backdrop-blur-md scifi-border">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-black ${
-                      currentChar.rarity === 'SSR' ? 'bg-amber-500 text-white' :
-                      currentChar.rarity === 'SR' ? 'bg-purple-500 text-white' : 'bg-slate-600 text-slate-300'
-                    }`}>{currentChar.rarity}</span>
-                    <h4 className="text-cyan-400 font-black text-2xl leading-tight uppercase tracking-wider">{currentChar.name}</h4>
+                <div className="w-full flex flex-col items-center z-10">
+                  <h3 className="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px] mb-2 flex items-center gap-2">
+                    <span className="w-1 h-1 bg-cyan-500 rounded-full"></span>選擇特務<span className="w-1 h-1 bg-cyan-500 rounded-full"></span>
+                  </h3>
+                  <div className="relative w-full overflow-hidden group">
+                    <div
+                      ref={scrollRef}
+                      onScroll={handleScroll}
+                      onMouseDown={onMouseDownMenu}
+                      onMouseMove={onMouseMoveMenu}
+                      onMouseUp={stopDraggingMenu}
+                      onMouseLeave={stopDraggingMenu}
+                      tabIndex={0}
+                      role="region"
+                      aria-label="選擇特務，使用左右方向鍵切換"
+                      onKeyDown={event => {
+                        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                        const cardWidth = event.currentTarget.firstElementChild?.clientWidth;
+                        if (!cardWidth) return;
+                        event.preventDefault();
+                        const next = selectedCharIdx + (event.key === 'ArrowRight' ? 1 : -1);
+                        if (next < 0 || next >= unlockedCharacters.length) return;
+                        event.currentTarget.scrollLeft = next * cardWidth;
+                        setSelectedCharIdx(next);
+                      }}
+                      className="menu-carousel flex overflow-x-auto snap-x snap-mandatory no-scrollbar cursor-grab active:cursor-grabbing allow-scroll"
+                    >
+                      {unlockedCharacters.map((char, idx) => (
+                        <CharacterCard key={char.id} char={char} isActive={selectedCharIdx === idx} breakthrough={breakthroughs[char.id] || 0} />
+                      ))}
+                    </div>
                   </div>
-                  <p className="text-slate-400 text-sm leading-relaxed italic">"{currentChar.description}"</p>
+                  {currentChar && (
+                    <div className="ui-panel w-[90%] max-w-[340px] flex flex-col justify-center transition-all duration-500 backdrop-blur-md scifi-border" aria-live="polite">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className={`text-[9px] px-2 py-0.5 rounded-full font-black ${
+                          currentChar.rarity === 'SSR' ? 'bg-amber-500 text-white' :
+                          currentChar.rarity === 'SR' ? 'bg-purple-500 text-white' : 'bg-slate-600 text-slate-300'
+                        }`}>{currentChar.rarity}</span>
+                        <h4 className="text-cyan-400 font-black text-lg leading-tight uppercase tracking-wider">{currentChar.name}</h4>
+                      </div>
+                      <p className="text-slate-400 text-sm leading-relaxed italic">"{currentChar.description}"</p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            
-            <div className="flex flex-col gap-4 w-full px-12 mt-4 z-10">
-              <button 
-                onClick={startGame} 
-                disabled={bgMode === BackgroundMode.WARP}
-                className="w-full py-4 bg-slate-900/60 hover:bg-slate-800/80 border border-cyan-500/40 scifi-clip font-black text-xl tracking-[0.2em] shadow-xl transition-all active:scale-95 text-cyan-400/90 uppercase disabled:opacity-50 overflow-hidden relative group"
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(0,242,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-30"></div>
-                {bgMode === BackgroundMode.WARP ? '超光速躍遷中...' : '出擊'}
-              </button>
-              
-              <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => setShowRoster(true)} className="relative py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 text-slate-400 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">
-                  角色檔案
-                  {hasAnyBreakthrough && <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-slate-950 animate-bounce"></div>}
-                </button>
-                <button onClick={() => setShowSummon(true)} className="py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-indigo-500/40 text-indigo-400/90 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">進行召喚</button>
+
+                <div className="menu-actions flex flex-col gap-2 w-full z-10">
+                  <button
+                    onClick={startGame}
+                    disabled={bgMode === BackgroundMode.WARP}
+                    className="menu-target w-full py-2 bg-slate-900/60 hover:bg-slate-800/80 border border-cyan-500/40 scifi-clip font-black text-xl tracking-[0.2em] shadow-xl transition-all active:scale-95 text-cyan-400/90 uppercase disabled:opacity-50 overflow-hidden relative group"
+                  >
+                    <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(0,242,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-30"></div>
+                    {bgMode === BackgroundMode.WARP ? '超光速躍遷中...' : '出擊'}
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <button onClick={() => setShowRoster(true)} className="menu-target relative py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 text-slate-400 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">
+                      角色檔案
+                      {hasAnyBreakthrough && <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-slate-950 animate-bounce"></div>}
+                    </button>
+                    <button onClick={() => setShowSummon(true)} className="menu-target py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-indigo-500/40 text-indigo-400/90 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">進行召喚</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -433,13 +458,15 @@ const App: React.FC = () => {
             {showRoster && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={() => setShowRoster(false)} />}
             
             {showReviewConfirm && (
-              <div className="absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-6">
-                <div className="bg-slate-900 border border-slate-700 p-8 rounded-3xl w-full max-w-[320px] text-center space-y-6 shadow-2xl scifi-border">
-                  <h3 className="text-xl font-bold text-white uppercase tracking-wider">重看初始劇情？</h3>
+              <div className="menu-dialog-overlay absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center" onKeyDown={event => {
+                if (event.key === 'Escape') closeReviewConfirm();
+              }}>
+                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="ui-panel w-full max-w-[320px] text-center space-y-6 shadow-2xl scifi-border">
+                  <h3 id="story-review-title" className="text-xl font-bold text-white uppercase tracking-wider">重看初始劇情？</h3>
                   <p className="text-slate-400 text-sm">將重新體驗代理人計畫的啟動過程。</p>
                   <div className="flex flex-col gap-3">
-                    <button onClick={triggerReviewStory} className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl scifi-clip">確認重看</button>
-                    <button onClick={() => setShowReviewConfirm(false)} className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl scifi-clip">取消</button>
+                    <button onClick={triggerReviewStory} className="menu-target w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl scifi-clip">確認重看</button>
+                    <button autoFocus onClick={closeReviewConfirm} className="menu-target w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl scifi-clip">取消</button>
                   </div>
                 </div>
               </div>

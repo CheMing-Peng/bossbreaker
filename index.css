@@ -1,0 +1,109 @@
+:root {
+  --ui-panel-surface: rgb(15 23 42 / 88%);
+  --ui-panel-border: rgb(51 65 85 / 80%);
+  --ui-panel-radius: 1rem;
+  --ui-target-size: 44px;
+}
+
+.main-menu {
+  min-height: 0;
+  isolation: isolate;
+  --menu-card-width: 140px;
+  --menu-portrait-focus: 50% 20%;
+}
+
+.menu-scroll {
+  position: relative;
+  z-index: 0;
+  height: 100%;
+  overscroll-behavior: contain;
+  touch-action: auto !important;
+}
+
+.menu-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 2.5dvh, 1.5rem);
+  padding: max(0.75rem, var(--sat, 0px)) var(--sar, 0px)
+    max(0.75rem, var(--sab, 0px)) var(--sal, 0px);
+}
+
+.menu-utility {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+}
+
+.menu-utility .menu-diamonds {
+  position: relative;
+  inset: auto;
+  overflow-wrap: anywhere;
+}
+
+.menu-target {
+  min-width: var(--ui-target-size);
+  min-height: var(--ui-target-size);
+}
+
+.menu-title {
+  font-size: clamp(2.35rem, 14vw, 4.5rem);
+}
+
+.menu-carousel {
+  box-sizing: border-box;
+  padding: 0.5rem calc((100% - var(--menu-card-width)) / 2);
+  overscroll-behavior-x: contain;
+}
+
+.menu-carousel:focus-visible,
+.main-menu .menu-target:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: -3px;
+}
+
+.menu-character-card {
+  width: var(--menu-card-width);
+}
+
+.menu-character-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--menu-portrait-focus);
+}
+
+.ui-panel {
+  padding: 0.75rem 1rem;
+  background: var(--ui-panel-surface);
+  border: 1px solid var(--ui-panel-border);
+  border-radius: var(--ui-panel-radius);
+}
+
+.menu-actions {
+  box-sizing: border-box;
+  padding-inline: clamp(1rem, 9vw, 3rem);
+}
+
+.menu-dialog-overlay {
+  padding: max(1rem, var(--sat, 0px)) max(1rem, var(--sar, 0px))
+    max(1rem, var(--sab, 0px)) max(1rem, var(--sal, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-scroll *,
+  .main-menu.animate-menu-enter,
+  .main-menu .animate-ken-burns {
+    animation: none !important;
+    transition: none !important;
+  }
+}
