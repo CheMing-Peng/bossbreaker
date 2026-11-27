@@ -61,8 +61,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.menu-review {
-  --frame-surface: linear-gradient(150deg, #1a344f, #091221 70%);
+.menu-raster-control {
+  --button-art: url('./img/menu-button-blue.png');
+  --button-ends: 26px;
+  --button-art-overhang: 55%;
+  position: relative;
+  isolation: isolate;
 }
 
 .menu-brand {
@@ -212,10 +216,9 @@
 .menu-readout[data-rarity='SSR'] .menu-rarity { color: #ffdfa3; }
 
 .menu-control.menu-deploy {
-  --frame-cut: 20px;
-  --frame-light: #ff968d;
-  --frame-edge: #c54546;
-  --frame-surface: linear-gradient(156deg, #a04445 0, #561e28 26%, #7e292c 65%, #b8584f);
+  --button-art: url('./img/menu-button-red.png');
+  --button-ends: 44px;
+  --button-art-overhang: 56%;
   min-height: clamp(49px, 7dvh, 64px);
   color: #fff4f0;
   font-size: clamp(1.3rem, 5.6vw, 1.8rem);
@@ -230,18 +233,23 @@
 }
 
 .menu-control.menu-deploy:disabled {
+  --button-art: url('./img/menu-button-silver.png');
+  --button-art-overhang: 43%;
   font-size: 1rem;
-  filter: saturate(0.65);
+  filter: none;
 }
 
-.menu-deploy-trace {
+.menu-raster-control::before {
+  content: '';
   position: absolute;
   z-index: -1;
-  inset: 3px;
-  clip-path: var(--frame-shape);
-  background:
-    linear-gradient(124deg, #ffb7a651 0 9%, transparent 9% 72%, #ffa59b37 72% 80%, transparent 80%),
-    repeating-linear-gradient(0deg, transparent 0 4px, #ffb5b311 4px 5px);
+  inset: calc(-1 * var(--button-art-overhang)) -4px;
+  border-style: solid;
+  border-width: 0 var(--button-ends);
+  border-image-source: var(--button-art);
+  border-image-slice: 0 22% fill;
+  border-image-repeat: stretch;
+  pointer-events: none;
 }
 
 .menu-icon {

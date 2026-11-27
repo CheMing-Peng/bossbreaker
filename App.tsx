@@ -13,6 +13,7 @@ import { CharacterCard, UpgradeCard, SummonOverlay, RosterOverlay } from './UICo
 const isGMMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
+const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;
 
 const App: React.FC = () => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -357,6 +358,7 @@ const App: React.FC = () => {
         {/* 遊戲/主選單層 */}
         {hasCompletedTutorial && status === GameStatus.MENU && (
           <div className={`main-menu relative z-10 flex-1 text-center ${!hasPlayedEnterAnim ? 'animate-menu-enter' : ''}`}>
+            <link rel="preload" as="image" href={menuWarpFrame} />
             
             <div className="menu-scroll allow-scroll-y" inert={showReviewConfirm}>
               <div className="menu-content">
@@ -367,7 +369,7 @@ const App: React.FC = () => {
                       ref={reviewButtonRef}
                       onClick={() => setShowReviewConfirm(true)}
                       disabled={bgMode === BackgroundMode.WARP}
-                      className="menu-target menu-frame menu-control menu-review"
+                      className="menu-target menu-raster-control menu-control menu-review"
                     >
                       <span className="menu-icon menu-icon--film" aria-hidden="true" />
                       回顧劇情
@@ -428,19 +430,18 @@ const App: React.FC = () => {
                   <button
                     onClick={startGame}
                     disabled={bgMode === BackgroundMode.WARP}
-                    className="menu-target menu-frame menu-control menu-deploy"
+                    className="menu-target menu-raster-control menu-control menu-deploy"
                   >
-                    <span className="menu-deploy-trace" aria-hidden="true" />
                     {bgMode === BackgroundMode.WARP ? '超光速躍遷中...' : '出擊'}
                   </button>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-frame menu-control menu-secondary">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-raster-control menu-control menu-secondary">
                       <span className="menu-icon menu-icon--archive" aria-hidden="true" />
                       角色檔案
                       {hasAnyBreakthrough && <span className="menu-breakthrough" />}
                     </button>
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-frame menu-control menu-secondary">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-raster-control menu-control menu-secondary">
                       <span className="menu-icon menu-icon--summon" aria-hidden="true" />
                       進行召喚
                     </button>
