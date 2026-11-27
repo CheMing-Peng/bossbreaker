@@ -8,7 +8,7 @@
 - 雙擊 `啟動遊戲測試.bat` 會啟動 Vite 並開啟預設瀏覽器。也可在專案根目錄執行 `npm.cmd run dev`，再開啟 `http://127.0.0.1:5173/`。
 - 固定使用 `127.0.0.1:5173`。連接埠被占用時 Vite 會停止啟動。瀏覽器存檔依來源網址區隔，測試時請使用同一個網址。
 - Vite 會在儲存程式碼後更新瀏覽器。部分改動會重新載入頁面，進行中的戰局可能重置。
-- 開發伺服器的 `http://127.0.0.1:5173/?gm=1` 會在完成或跳過教學後顯示 GM 面板。GM 模式使用獨立的測試存檔，正式建置不開放此入口。
+- 開發伺服器的 `http://127.0.0.1:5173/?gm=1` 和[手機測試站 GM 入口](https://dimensional-war-mobile-261126.toastytarragon32.chatgpt.site/?gm=1)會在完成或跳過教學後顯示 GM 面板。GM 模式使用獨立的測試存檔。手機站使用 `npm.cmd run build:mobile-test`，正式發行使用 `npm.cmd run build`。
 - 在伺服器視窗按 `Ctrl+C` 可停止。如看到 Windows 批次工作結束提示，輸入 `Y` 並按 Enter。也可直接關閉該視窗。
 - 使用 `npm.cmd run build` 驗證正式建置。Windows 清理既有輸出的待解問題與暫用指令見 [版控與發布指引](VERSIONING.md)。`index.html` 透過 CDN 載入 Tailwind CSS 和 Google Fonts。
 

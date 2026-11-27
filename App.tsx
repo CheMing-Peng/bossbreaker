@@ -10,7 +10,10 @@ import { ALL_POWERUPS } from './registryPowerups';
 import { INITIAL_ATTRS, DIAMOND_PER_SCORE, SUMMON_COST_SINGLE, SUMMON_COST_TEN, MAX_BREAKTHROUGH_CARDS, DUPLICATE_REFUND_DIAMONDS } from './constants';
 import { CharacterCard, UpgradeCard, SummonOverlay, RosterOverlay } from './UIComponents';
 
-const isGMMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('gm') === '1';
+const isMobileTestSite = import.meta.env.MODE === 'mobile-test'
+  && window.location.hostname === 'dimensional-war-mobile-261126.toastytarragon32.chatgpt.site';
+const isGMMode = (import.meta.env.DEV || isMobileTestSite)
+  && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
 const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;

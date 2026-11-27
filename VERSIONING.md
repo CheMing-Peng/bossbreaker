@@ -19,7 +19,9 @@ node_modules、dist、本機快取與環境設定不入庫。此儲存庫目前�
 
 每批遊戲修改通過本機驗收後，發布至[同一個手機測試網址](https://dimensional-war-mobile-261126.toastytarragon32.chatgpt.site)。維持現有站點的存取設定和網址，以延續瀏覽器存檔。
 
-1. 提交本機遊戲版本，將 Vite 壓縮建置輸出至 D 槽專案內的全新目錄，確認 `index.html` 及其引用的素材齊全。
+完成或跳過教學後，用[手機測試站 GM 入口](https://dimensional-war-mobile-261126.toastytarragon32.chatgpt.site/?gm=1)開啟右下角的 `DEBUG PANEL`。GM 模式的鑽石、角色及教學進度存入獨立的測試存檔。
+
+1. 提交本機遊戲版本，執行 `npm.cmd run build:mobile-test -- --outDir .verify-versioning/當次的新目錄`，確認 `index.html` 及其引用的素材齊全。這個建置只在既有手機測試域名接受 `?gm=1`。正式發行用 `npm.cmd run build`。
 2. 使用 Sites 技能，以網址核對站點 `dimensional-war-mobile-261126` 的專案 ID 和存取設定，開啟它既有的來源庫。該來源庫收錄靜態 `dist` 成品及 `.openai/hosting.json`，本機 Git 保留遊戲原始碼。此站和 `ui-proposal` 審閱站各自發布。
 3. 在 Sites 來源庫以本批成品替換整個 `dist`，原有站點設定照舊。用 Sites 來源流程提交、同步、封裝並發布。建置輸出和封裝工作目錄使用專案 D 槽的 `.verify-versioning/`。
 4. 核對發布版本和原網址，並在交付回報記下本機提交與 Sites 版本號。發布仍進行時回報目前狀態。

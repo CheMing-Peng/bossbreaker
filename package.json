@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:mobile-test": "vite build --mode mobile-test",
     "preview": "vite preview"
   },
   "dependencies": {
