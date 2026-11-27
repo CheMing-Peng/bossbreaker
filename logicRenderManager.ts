@@ -1,7 +1,9 @@
 
 import { MutableRefObject } from 'react';
-import { Player, Entity, Boss, LevelPhase, Effect, Vector2D } from './types';
+import { Player, Entity, Boss, LevelPhase, Effect } from './types';
 import * as Renderer from './engineRenderer';
+
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export const renderGame = (
   ctx: CanvasRenderingContext2D,
@@ -27,19 +29,21 @@ export const renderGame = (
   const p = playerRef.current;
   const isBurstActive = burstTimerRef.current > 0;
   const pulseFactor = 0.5 + Math.sin(time * 0.003) * 0.5;
-
-  ctx.save();
-  // 畫面震動
-  if (screenShake.current > 0) {
-    ctx.translate((Math.random() - 0.5) * screenShake.current, (Math.random() - 0.5) * screenShake.current);
-  }
+  const showField = !isTutorial || flags.grid;
+  const reduceMotion = motionPreference.matches;
+  const shake = reduceMotion ? 0 : screenShake.current;
+  const shakeX = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+  const shakeY = shake > 0 ? (Math.random() - 0.5) * shake : 0;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // 背景網格
-  if (!isTutorial || flags.grid) {
+  if (showField) {
     Renderer.drawGrid(ctx, canvas.width, canvas.height, p.invincibilityTimer > 1000);
   }
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
 
   // 量子爆炸預警圈
   pendingExplosionsRef.current.forEach(exp => {
@@ -77,6 +81,14 @@ export const renderGame = (
       Renderer.drawBurstV(ctx, canvas.width / 2, canvas.height / 2, time, pulseFactor);
     }
   }
+
+  // 反彈線保持在畫布邊界，放在爆裂底層之上及戰鬥物件之下。
+  ctx.restore();
+  if (showField) {
+    Renderer.drawReboundWalls(ctx, canvas.width, canvas.height);
+  }
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
 
   // 引力場視覺效果
   if ((!isTutorial || flags.paddle) && p.attrs.gravityRange > 0) {
@@ -143,52 +155,7 @@ export const renderGame = (
 
   // 玩家擋板與狀態
   if (!isTutorial || flags.paddle) {
-    const isDamageInvinc = p.invincibilityTimer > 0 && !isBurstActive;
-    const isBurstBlinking = isBurstActive && burstTimerRef.current < 1000 && Math.floor(time / 100) % 2 === 0;
-    const isDamageBlinking = isDamageInvinc && Math.floor(time / 80) % 2 === 0;
-
-    ctx.save();
-    if (isBurstActive) {
-      if (isBurstBlinking) ctx.globalAlpha = 0.4;
-      ctx.shadowBlur = 45;
-      ctx.shadowColor = '#fbbf24';
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 4;
-      const grad = ctx.createLinearGradient(p.pos.x - p.attrs.paddleWidth / 2, 0, p.pos.x + p.attrs.paddleWidth / 2, 0);
-      grad.addColorStop(0, '#f59e0b');
-      grad.addColorStop(0.5, '#fbbf24');
-      grad.addColorStop(1, '#f59e0b');
-      ctx.fillStyle = grad;
-    } else {
-      if (isDamageBlinking) ctx.globalAlpha = 0.2;
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = '#3b82f6';
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.4)';
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 1.5;
-    }
-    ctx.beginPath();
-    ctx.roundRect(p.pos.x - p.attrs.paddleWidth / 2, p.pos.y - 8, p.attrs.paddleWidth, 16, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // 擋板核心 (Hitbox)
-    ctx.save();
-    if (isBurstActive) {
-      if (isBurstBlinking) ctx.globalAlpha = 0.4;
-      ctx.fillStyle = '#fbbf24';
-    } else {
-      if (isDamageBlinking) ctx.globalAlpha = 0.2;
-      ctx.fillStyle = '#06b6d4';
-    }
-    ctx.beginPath();
-    ctx.roundRect(p.pos.x - p.attrs.hitboxWidth / 2, p.pos.y - 8, p.attrs.hitboxWidth, 16, 3);
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.restore();
+    Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
 
     // 蓄力發球預覽
     if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {
@@ -200,10 +167,7 @@ export const renderGame = (
     }
 
     // 玩家血條與球槽
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(p.pos.x - p.attrs.paddleWidth / 2, p.pos.y + 25, p.attrs.paddleWidth, 5);
-    ctx.fillStyle = '#10b981';
-    ctx.fillRect(p.pos.x - p.attrs.paddleWidth / 2, p.pos.y + 25, p.attrs.paddleWidth * (p.hp / p.maxHp), 5);
+    Renderer.drawPlayerHealth(ctx, p);
 
     const slotWidth = (p.attrs.paddleWidth - (p.attrs.maxBalls - 1) * 4) / p.attrs.maxBalls;
     for (let i = 0; i < p.attrs.maxBalls; i++) {

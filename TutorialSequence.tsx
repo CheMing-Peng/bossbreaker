@@ -151,7 +151,7 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'DIALOG', speaker: '???', text: '確認連線完成。', waitFor: 'TAP' },
   { view: 'NONE', actions: ['STAGE_3_PADDLE'], waitFor: 'DELAY', delay: 1000 },
   { view: 'DIALOG', speaker: '牛頓', text: '指揮官，能聽見嗎？我是牛頓。\n看來投影很成功。', waitFor: 'TAP' },
-  { view: 'DIALOG', speaker: '牛頓', text: '這副二維軀體有點僵硬，請試著左右拖曳來控制我，並<c:text-amber-500>【按住螢幕】</c>為引力球蓄能，鬆開即可發射。', waitFor: 'TAP' },
+  { view: 'DIALOG', speaker: '牛頓', text: '這副二維軀體有點僵硬，請左右拖曳來控制我。\n<c:text-amber-500>【按住螢幕】</c>為引力球蓄能，蓄滿就會自動發射。', waitFor: 'TAP' },
   { view: 'NONE', waitFor: 'FIRST_SHOT', delay: 1000 }, 
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
   { view: 'DIALOG', speaker: '牛頓', text: '很好，看來攻擊模組正常運作。', waitFor: 'TAP' },

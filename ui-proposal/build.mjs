@@ -23,6 +23,11 @@ for (const file of readdirSync(sourceAssets)) {
 const reviewFiles = [
   'art-plan/index.html',
   'DESIGN-SYSTEM.md',
+  'assets/battle/paddle-rail-master.png',
+  'assets/battle/paddle-core-master.png',
+  'assets/battle/health-frame-master.png',
+  'assets/battle/imagegen-prompts.md',
+  'assets/battle/long-paddle-comparison.webp',
   'concepts/observatory-battle-revised/paddle-and-walls.png',
   'concepts/observatory-battle-revised/ball-slot-recharge.png',
   'concepts/observatory-battle-revised/center-respawn.png',

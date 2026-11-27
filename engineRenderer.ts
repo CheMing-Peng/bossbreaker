@@ -1,12 +1,164 @@
 
-import { Boss, BossShape, Player, Entity, Effect, LevelPhase } from './types';
+import { Boss, BossShape, Player, Entity, Effect } from './types';
+
+const paddleHeight = 16;
+const paddleEndWidth = 12;
+const coreEndWidth = 8;
+const healthHeight = 5;
+const healthEndSourceWidth = 12;
+
+const loadArt = (url: URL) => {
+  const image = new Image();
+  image.src = url.href;
+  return image;
+};
+
+const paddleEdge = loadArt(new URL('./img/battle-paddle-edge.png', import.meta.url));
+const paddleEnd = loadArt(new URL('./img/battle-paddle-end.png', import.meta.url));
+const coreEdge = loadArt(new URL('./img/battle-core-edge.png', import.meta.url));
+const coreEnd = loadArt(new URL('./img/battle-core-end.png', import.meta.url));
+const healthFrame = loadArt(new URL('./img/battle-hp-frame.png', import.meta.url));
 
 export const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, isInvinc: boolean) => {
   const gridSize = 50;
-  ctx.strokeStyle = isInvinc ? '#312e81' : '#1e293b'; 
+  ctx.save();
+  ctx.strokeStyle = isInvinc ? 'rgba(86, 75, 168, 0.3)' : 'rgba(75, 125, 183, 0.17)';
   ctx.lineWidth = 1;
-  for (let x = 0; x < width; x += gridSize) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
-  for (let y = 0; y < height; y += gridSize) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  ctx.beginPath();
+  for (let x = gridSize; x < width; x += gridSize) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+  }
+  for (let y = gridSize; y < height; y += gridSize) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+};
+
+export const drawReboundWalls = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, height);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(width, 0);
+  ctx.lineTo(width, height);
+  ctx.strokeStyle = 'rgba(58, 139, 217, 0.16)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+  ctx.strokeStyle = '#80b7ee';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+};
+
+const artReady = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+
+const drawPaddleStrip = (
+  ctx: CanvasRenderingContext2D,
+  edge: HTMLImageElement,
+  end: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  endWidth: number
+) => {
+  const middleWidth = width - 2 * endWidth;
+  if (middleWidth <= 0 || !artReady(edge) || !artReady(end)) return false;
+
+  ctx.drawImage(edge, x + endWidth, y, middleWidth, paddleHeight);
+  ctx.drawImage(end, x, y, endWidth, paddleHeight);
+  ctx.save();
+  ctx.translate(x + width, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(end, 0, 0, endWidth, paddleHeight);
+  ctx.restore();
+  return true;
+};
+
+export const drawPlayerPaddle = (
+  ctx: CanvasRenderingContext2D,
+  player: Player,
+  burstRemaining: number,
+  time: number,
+  reduceMotion: boolean
+) => {
+  const { pos, attrs, invincibilityTimer } = player;
+  const { paddleWidth, hitboxWidth } = attrs;
+  const y = pos.y - paddleHeight / 2;
+  const railLeft = pos.x - paddleWidth / 2;
+  const coreLeft = pos.x - hitboxWidth / 2;
+  const isBurst = burstRemaining > 0;
+  const isProtected = invincibilityTimer > 0 && !isBurst;
+
+  ctx.save();
+  if (!reduceMotion) {
+    const burstFading = isBurst && burstRemaining < 1000 && Math.floor(time / 100) % 2 === 0;
+    const protectionFading = isProtected && Math.floor(time / 80) % 2 === 0;
+    if (burstFading || protectionFading) ctx.globalAlpha = 0.55;
+  }
+
+  ctx.lineWidth = 1;
+  if (!drawPaddleStrip(ctx, paddleEdge, paddleEnd, railLeft, y, paddleWidth, paddleEndWidth)) {
+    ctx.fillStyle = '#16324b';
+    ctx.fillRect(railLeft, y, paddleWidth, paddleHeight);
+    ctx.fillStyle = '#80b7ee';
+    ctx.fillRect(railLeft, y, paddleWidth, 1);
+    ctx.strokeStyle = '#396b98';
+    ctx.strokeRect(railLeft + 0.5, y + 0.5, paddleWidth - 1, paddleHeight - 1);
+  }
+
+  if (!drawPaddleStrip(ctx, coreEdge, coreEnd, coreLeft, y, hitboxWidth, coreEndWidth)) {
+    ctx.fillStyle = 'rgba(13, 116, 143, 0.72)';
+    ctx.fillRect(coreLeft, y + 2, hitboxWidth, paddleHeight - 4);
+    ctx.strokeStyle = '#a5f3fc';
+    ctx.strokeRect(coreLeft + 0.5, y + 2.5, hitboxWidth - 1, paddleHeight - 5);
+  }
+
+  if (isBurst) {
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.3)';
+    ctx.fillRect(railLeft, y, paddleWidth, paddleHeight);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.shadowColor = '#fbbf24';
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(railLeft + 1, y + 1, paddleWidth - 2, paddleHeight - 2);
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1;
+  }
+  if (isBurst || isProtected) {
+    ctx.strokeStyle = isBurst ? '#fff3c4' : '#a5f3fc';
+    ctx.strokeRect(coreLeft + 0.5, y + 2.5, hitboxWidth - 1, paddleHeight - 5);
+  }
+  ctx.restore();
+};
+
+export const drawPlayerHealth = (ctx: CanvasRenderingContext2D, player: Player) => {
+  const width = player.attrs.paddleWidth;
+  const x = player.pos.x - width / 2;
+  const y = player.pos.y + 25;
+  const ratio = Math.max(0, Math.min(1, player.hp / player.maxHp));
+  ctx.fillStyle = '#142338';
+  ctx.fillRect(x, y, width, healthHeight);
+  ctx.fillStyle = '#34d399';
+  ctx.fillRect(x, y, width * ratio, healthHeight);
+
+  if (!artReady(healthFrame) || healthFrame.naturalWidth <= 2 * healthEndSourceWidth) {
+    ctx.strokeStyle = 'rgba(165, 214, 255, 0.55)';
+    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, healthHeight - 1);
+    return;
+  }
+
+  const sourceHeight = healthFrame.naturalHeight;
+  const sourceMiddleWidth = healthFrame.naturalWidth - 2 * healthEndSourceWidth;
+  const sourceRight = healthFrame.naturalWidth - healthEndSourceWidth;
+  const endWidth = healthEndSourceWidth * healthHeight / sourceHeight;
+  ctx.drawImage(healthFrame, 0, 0, healthEndSourceWidth, sourceHeight, x, y, endWidth, healthHeight);
+  ctx.drawImage(healthFrame, healthEndSourceWidth, 0, sourceMiddleWidth, sourceHeight,
+    x + endWidth, y, width - 2 * endWidth, healthHeight);
+  ctx.drawImage(healthFrame, sourceRight, 0, healthEndSourceWidth, sourceHeight,
+    x + width - endWidth, y, endWidth, healthHeight);
 };
 
 export const drawBurstIllustration = (ctx: CanvasRenderingContext2D, width: number, height: number, img: HTMLImageElement, progress: number) => {
