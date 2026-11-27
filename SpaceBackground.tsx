@@ -18,7 +18,7 @@ interface SpaceBackgroundProps {
   paused?: boolean;
 }
 
-const STARFIELD_COUNT = 96;
+const STARFIELD_COUNT = 160;
 const BATTLE_STAR_COUNT = 25;
 
 const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false }) => {
@@ -96,8 +96,11 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
       // Subtle clear/trail logic
       const movingWarp = modeRef.current === BackgroundMode.WARP && !motion.matches;
       if (movingWarp) {
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.3)';
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
         ctx.fillRect(0, 0, w, h);
+        ctx.restore();
       } else {
         ctx.clearRect(0, 0, w, h);
       }

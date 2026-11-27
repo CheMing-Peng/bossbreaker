@@ -8,10 +8,11 @@ import { GameStatus, Player, PowerUp, SaveData, CharacterCollection, CharacterRe
 import { CHARACTERS, Character } from './registryCharacters';
 import { ALL_POWERUPS } from './registryPowerups';
 import { INITIAL_ATTRS, DIAMOND_PER_SCORE, SUMMON_COST_SINGLE, SUMMON_COST_TEN, MAX_BREAKTHROUGH_CARDS, DUPLICATE_REFUND_DIAMONDS } from './constants';
-import { CharacterCard, UpgradeCard, SummonOverlay, DiamondBadge, RosterOverlay } from './UIComponents';
+import { CharacterCard, UpgradeCard, SummonOverlay, RosterOverlay } from './UIComponents';
 
 const isGMMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
+const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
 
 const App: React.FC = () => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -28,6 +29,7 @@ const App: React.FC = () => {
   const [showSummon, setShowSummon] = useState(false);
   const [showRoster, setShowRoster] = useState(false);
   const [showReviewConfirm, setShowReviewConfirm] = useState(false);
+  const [wordmarkAvailable, setWordmarkAvailable] = useState(true);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
   // 核心進入動畫鎖：控制主選單的淡入
@@ -360,42 +362,28 @@ const App: React.FC = () => {
               <div className="menu-content">
                 {!showSummon && !showRoster && (
                   <div className="menu-utility">
-                    <DiamondBadge amount={diamonds} className="menu-diamonds" />
+                    <div className="menu-diamonds menu-frame" aria-label={`鑽石餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--diamond" aria-hidden="true" />{diamonds.toLocaleString()}</div>
                     <button
                       ref={reviewButtonRef}
                       onClick={() => setShowReviewConfirm(true)}
                       disabled={bgMode === BackgroundMode.WARP}
-                      className="menu-target flex items-center gap-2 bg-slate-900/60 border border-slate-700/60 hover:bg-slate-800 px-4 py-2 rounded-xl text-xs font-black text-slate-400 backdrop-blur-md transition-all active:scale-95"
+                      className="menu-target menu-frame menu-control menu-review"
                     >
+                      <span className="menu-icon menu-icon--film" aria-hidden="true" />
                       回顧劇情
                     </button>
                   </div>
                 )}
 
-                <div className="relative px-4 w-full flex flex-col items-center group">
-                    <div className="absolute inset-0 blur-[60px] bg-cyan-500/10 rounded-full scale-150 animate-pulse"></div>
-                    <div className="absolute top-0 left-4 w-6 h-6 border-t border-l border-cyan-500/40"></div>
-                    <div className="absolute top-0 right-4 w-6 h-6 border-t border-r border-cyan-500/40"></div>
-                    <div className="absolute bottom-0 left-4 w-6 h-6 border-b border-l border-cyan-500/40"></div>
-                    <div className="absolute bottom-0 right-4 w-6 h-6 border-b border-r border-cyan-500/40"></div>
-                    <div className="menu-title relative overflow-visible py-2">
-                        <div aria-hidden="true" className="absolute inset-0 font-[900] tracking-tighter italic leading-none whitespace-nowrap text-cyan-900/20 blur-sm translate-y-2 select-none skew-x-[-8deg]">降維戰爭</div>
-                        <h1 className="brand-title font-[900] relative tracking-tighter italic leading-none whitespace-nowrap py-1 skew-x-[-8deg] animate-chromatic-title select-none">降維戰爭</h1>
-                    </div>
-                    <div className="mt-2 flex flex-col items-center gap-1">
-                        <div className="w-48 h-[1px] bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
-                        <div className="text-[10px] font-mono font-black text-cyan-500/60 tracking-[0.5em] uppercase flex items-center gap-3">
-                          <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
-                          DIMENSIONAL WAR
-                          <span className="w-1.5 h-1.5 bg-cyan-500/80 rounded-full animate-pulse"></span>
-                        </div>
-                    </div>
+                <div className="menu-brand">
+                  <h1 className="menu-title">
+                    {wordmarkAvailable ? <img src={menuWordmark} alt="降維戰爭" onError={() => setWordmarkAvailable(false)} /> : '降維戰爭'}
+                  </h1>
+                  <p className="menu-subtitle">DIMENSIONAL WAR</p>
                 </div>
 
-                <div className="w-full flex flex-col items-center z-10">
-                  <h3 className="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px] mb-2 flex items-center gap-2">
-                    <span className="w-1 h-1 bg-cyan-500 rounded-full"></span>選擇特務<span className="w-1 h-1 bg-cyan-500 rounded-full"></span>
-                  </h3>
+                <div className="menu-picker w-full flex flex-col items-center z-10">
+                  <h3 className="menu-selector-title menu-frame">選擇特務</h3>
                   <div className="relative w-full overflow-hidden group">
                     <div
                       ref={scrollRef}
@@ -426,15 +414,12 @@ const App: React.FC = () => {
                     </div>
                   </div>
                   {currentChar && (
-                    <div className="ui-panel w-[90%] max-w-[340px] flex flex-col justify-center transition-all duration-500 backdrop-blur-md scifi-border" aria-live="polite">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[9px] px-2 py-0.5 rounded-full font-black ${
-                          currentChar.rarity === 'SSR' ? 'bg-amber-500 text-white' :
-                          currentChar.rarity === 'SR' ? 'bg-purple-500 text-white' : 'bg-slate-600 text-slate-300'
-                        }`}>{currentChar.rarity}</span>
-                        <h4 className="text-cyan-400 font-black text-lg leading-tight uppercase tracking-wider">{currentChar.name}</h4>
+                    <div className="menu-readout menu-frame" data-rarity={currentChar.rarity} aria-live="polite">
+                      <span className="menu-rarity">{currentChar.rarity}</span>
+                      <div>
+                        <h4>{currentChar.name}</h4>
+                        <p>{currentChar.description}</p>
                       </div>
-                      <p className="text-slate-400 text-sm leading-relaxed italic">"{currentChar.description}"</p>
                     </div>
                   )}
                 </div>
@@ -443,18 +428,22 @@ const App: React.FC = () => {
                   <button
                     onClick={startGame}
                     disabled={bgMode === BackgroundMode.WARP}
-                    className="menu-target menu-deploy w-full py-2 scifi-clip font-black text-xl tracking-[0.2em] shadow-xl transition-all active:scale-95 uppercase disabled:opacity-80 overflow-hidden relative group"
+                    className="menu-target menu-frame menu-control menu-deploy"
                   >
-                    <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(0,242,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-30"></div>
+                    <span className="menu-deploy-trace" aria-hidden="true" />
                     {bgMode === BackgroundMode.WARP ? '超光速躍遷中...' : '出擊'}
                   </button>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-secondary relative py-3 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-frame menu-control menu-secondary">
+                      <span className="menu-icon menu-icon--archive" aria-hidden="true" />
                       角色檔案
-                      {hasAnyBreakthrough && <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-slate-950 animate-bounce"></div>}
+                      {hasAnyBreakthrough && <span className="menu-breakthrough" />}
                     </button>
-                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-secondary py-3 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">進行召喚</button>
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-frame menu-control menu-secondary">
+                      <span className="menu-icon menu-icon--summon" aria-hidden="true" />
+                      進行召喚
+                    </button>
                   </div>
                 </div>
               </div>
@@ -467,7 +456,7 @@ const App: React.FC = () => {
               <div className="menu-dialog-overlay absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center" onKeyDown={event => {
                 if (event.key === 'Escape') closeReviewConfirm();
               }}>
-                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="ui-panel story-review-panel w-full max-w-[320px] text-center space-y-5 shadow-2xl">
+                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="menu-frame story-review-panel w-full max-w-[320px] text-center space-y-5">
                   <h3 id="story-review-title" className="text-xl font-bold text-white uppercase tracking-wider">重看初始劇情？</h3>
                   <p className="text-slate-400 text-sm">將重新體驗代理人計畫的啟動過程。</p>
                   <div className="flex flex-col gap-3">

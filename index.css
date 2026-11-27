@@ -1,4 +1,5 @@
 @import './ui-proposal/assets/story/story-layers.css';
+@import './menu-art.css';
 
 :root {
   --ui-panel-surface: rgb(15 23 42 / 88%);
@@ -28,8 +29,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(0.6rem, 2.5dvh, 1.5rem);
+  justify-content: space-between;
+  gap: clamp(0.55rem, 1.8dvh, 1.2rem);
   padding: max(0.75rem, var(--sat, 0px)) var(--sar, 0px)
     max(0.75rem, var(--sab, 0px)) var(--sal, 0px);
 }
@@ -44,12 +45,6 @@
   padding-inline: 1rem;
 }
 
-.menu-utility .menu-diamonds {
-  position: relative;
-  inset: auto;
-  overflow-wrap: anywhere;
-}
-
 .menu-target {
   min-width: var(--ui-target-size);
   min-height: var(--ui-target-size);
@@ -61,7 +56,7 @@
 
 .menu-carousel {
   box-sizing: border-box;
-  padding: 0.5rem calc((100% - var(--menu-card-width)) / 2);
+  padding: 0.75rem calc((100% - var(--menu-card-width)) / 2);
   overscroll-behavior-x: contain;
 }
 
@@ -93,18 +88,12 @@
 
 .menu-actions {
   box-sizing: border-box;
-  padding-inline: clamp(1rem, 9vw, 3rem);
+  padding-inline: clamp(1rem, 5vw, 1.5rem);
 }
 
 .menu-dialog-overlay {
   padding: max(1rem, var(--sat, 0px)) max(1rem, var(--sar, 0px))
     max(1rem, var(--sab, 0px)) max(1rem, var(--sal, 0px));
-}
-
-.story-review-panel {
-  background: #0e1928;
-  border-color: #465b72;
-  padding: clamp(1rem, 5vw, 1.75rem);
 }
 
 .space-background {
@@ -129,17 +118,15 @@
 }
 
 .space-plate--middle {
-  inset: -26% -90%;
   background:
-    radial-gradient(ellipse 31% 12% at 28% 53%, rgb(59 100 194 / 38%), transparent 96%),
-    radial-gradient(ellipse 39% 9% at 65% 47%, rgb(54 97 205 / 48%), transparent 98%),
-    radial-gradient(ellipse 42% 14% at 51% 51%, rgb(31 68 143 / 48%), transparent 99%);
-  transform: rotate(-34deg);
+    url('./img/space-nebula-middle.png') center / cover no-repeat,
+    radial-gradient(ellipse at 51% 50%, rgb(31 68 143 / 38%), transparent 57%);
 }
 
 .space-plate--near {
   background:
-    radial-gradient(ellipse at 54% 47%, rgb(101 171 255 / 21%), transparent 27%),
+    radial-gradient(circle at 50% 50%, #e8f6ff 0, #80c0ff 1px, #4178cc72 3px, transparent 15px),
+    radial-gradient(ellipse at 50% 50%, rgb(101 171 255 / 19%), transparent 27%),
     radial-gradient(ellipse at 0% 75%, rgb(50 63 144 / 22%), transparent 38%);
 }
 
@@ -148,7 +135,7 @@
 }
 
 .space-background[data-mode='WARP'] .space-plate--middle {
-  transform: rotate(-34deg) scale(1.45);
+  transform: scale(1.45);
 }
 
 .space-background[data-mode='WARP'] .space-plate--near {
@@ -163,26 +150,6 @@
 
 .warp-flash[data-active='true'] {
   opacity: 1;
-}
-
-.menu-deploy {
-  color: #fff5f5;
-  background: linear-gradient(105deg, #401521, #74282f 50%, #411623);
-  border: 1px solid #ed9197;
-}
-
-.menu-deploy:hover:not(:disabled) {
-  background: linear-gradient(105deg, #551d2b, #96363e 50%, #551d2b);
-}
-
-.menu-secondary {
-  color: #d6e8fb;
-  background: rgb(11 29 51 / 84%);
-  border: 1px solid #4d7198;
-}
-
-.menu-secondary:hover:not(:disabled) {
-  background: #183251;
 }
 
 .story-opening {
@@ -213,13 +180,8 @@
     transition: none;
   }
 
-  .space-background[data-mode='WARP'] .space-plate--far,
-  .space-background[data-mode='WARP'] .space-plate--near {
+  .space-background[data-mode='WARP'] .space-plate {
     transform: none;
-  }
-
-  .space-background[data-mode='WARP'] .space-plate--middle {
-    transform: rotate(-34deg);
   }
 
   .warp-flash {

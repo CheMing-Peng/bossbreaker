@@ -100,17 +100,11 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
   <div 
     className="menu-character-card flex-shrink-0 flex flex-col items-center justify-center snap-center transition-all duration-300 transform pointer-events-none"
     style={{
-       opacity: isActive ? 1 : 0.55,
+       opacity: isActive ? 1 : 0.78,
        scale: isActive ? '1.08' : '0.9',
     }}
   >
-    <div className={`relative w-24 h-24 flex items-center justify-center scifi-clip scifi-border transition-all duration-500 shadow-xl overflow-hidden ${
-      isActive 
-        ? char.rarity === 'SSR' ? 'bg-gradient-to-tr from-amber-600/40 to-yellow-300/40' :
-          char.rarity === 'SR' ? 'bg-purple-600/40 to-indigo-400/40' :
-          'bg-gradient-to-tr from-blue-600/40 to-cyan-400/40'
-        : 'bg-slate-800'
-    }`}>
+    <div className="menu-portrait-frame menu-frame" data-active={isActive} data-rarity={char.rarity}>
       <span className="text-5xl" aria-hidden="true">{char.emoji}</span>
       {char.fullArt && (
         <img
@@ -122,7 +116,7 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
         />
       )}
       {breakthrough > 0 && (
-        <div className="absolute bottom-1 right-1 bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-sm shadow-lg border border-white/20">
+        <div className="menu-portrait-stars">
           ★{breakthrough}
         </div>
       )}
