@@ -740,6 +740,26 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.stroke();
   }
 
+  if (tier > 0) {
+    const orbit = radius + 4 + tier * 0.65;
+    const orbitHeight = orbit * 0.76;
+    const angle = reduceMotion ? -Math.PI / 2 : time * 0.004;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `rgb(${energy} / ${tier === 5 ? 0.32 : 0.2})`;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.ellipse(x, y, orbit, orbitHeight, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowColor = `rgb(${energy} / 0.85)`;
+    ctx.shadowBlur = tier === 5 ? 5 : 3;
+    ctx.fillStyle = rim;
+    for (let index = 0; index < tier; index++) {
+      const phase = angle + index * Math.PI * 2 / tier;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(phase) * orbit, y + Math.sin(phase) * orbitHeight, tier === 5 ? 1.65 : 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   ctx.restore();
 };
 
