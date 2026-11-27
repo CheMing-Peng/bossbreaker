@@ -666,7 +666,7 @@ const drawFlightTrail = (ctx: CanvasRenderingContext2D, entity: Entity, radius: 
 const comboEnergy = ['36 182 255', '46 194 255', '53 207 255', '62 224 255', '101 243 255', '255 167 51'];
 const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', '206 143 255', '221 159 255', '255 136 221'];
 
-export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean) => {
+export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, reduceMotion: boolean) => {
   const radius = ball.radius ?? 0;
   if (!Number.isFinite(radius) || radius <= 0) return;
 
@@ -679,9 +679,9 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   if (!reduceMotion) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
 
   ctx.shadowColor = `rgb(${energy} / 0.72)`;
-  ctx.shadowBlur = Math.min(radius * 1.25, 14);
+  ctx.shadowBlur = Math.min(radius * (tier === 5 ? 2 : 1.1 + tier * 0.13), 16);
   ctx.strokeStyle = rim;
-  ctx.lineWidth = Math.min(radius * 0.17, 1.1);
+  ctx.lineWidth = Math.min(radius * (tier === 5 ? 0.25 : 0.17), tier === 5 ? 1.5 : 1.1);
 
   if (ball.isTemporary) {
     ctx.beginPath();
@@ -693,7 +693,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.arc(x, y, radius * 0.58, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    const glass = ctx.createRadialGradient(x - radius * 0.34, y - radius * 0.38, radius * 0.06, x, y, radius);
+    const glass = ctx.createRadialGradient(x, y, 0, x, y, radius);
     glass.addColorStop(0, '#f7ffff');
     glass.addColorStop(0.27, rim);
     glass.addColorStop(0.68, `rgb(${energy})`);
@@ -708,19 +708,6 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.stroke();
   }
 
-  if (tier > 0) {
-    const accent = tier === 5 && !ball.isEntangled ? '255 220 130' : energy;
-    const intensity = (tier === 5 ? 0.94 : 0.55 + tier * 0.08) + (reduceMotion ? 0 : Math.sin(time * 0.008) * 0.045);
-    const outerRadius = radius + Math.min(radius * 0.36, 3);
-    ctx.strokeStyle = `rgb(${accent} / ${intensity})`;
-    ctx.lineWidth = tier === 5 ? 1.75 : 1.05;
-    const arcSpan = tier === 5 ? 0.85 : 0.21 + tier * 0.095;
-    ctx.beginPath();
-    ctx.arc(x, y, outerRadius, Math.PI * 0.1, Math.PI * (0.1 + arcSpan));
-    ctx.moveTo(x + Math.cos(Math.PI * 1.1) * outerRadius, y + Math.sin(Math.PI * 1.1) * outerRadius);
-    ctx.arc(x, y, outerRadius, Math.PI * 1.1, Math.PI * (1.1 + arcSpan));
-    ctx.stroke();
-  }
   ctx.restore();
 };
 

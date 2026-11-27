@@ -251,7 +251,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="contact-spark">
-<tr><th scope="row">接觸火花<small class="qty" data-count="0">程式碎光</small></th><td data-label="UX 位置與狀態">球撞擊擋板、左牆、右牆或頂牆</td><td data-label="新母稿或沿用項目">每次接觸畫三枚細小碎光，向場內或擋板上方散開。</td><td data-label="程式銜接">依實際碰撞點觸發，低動態省略碎光。</td><td data-label="驗收">可追蹤反彈位置。第 1 至 4 次接球逐階提亮球緣並延長外弧，第 5 次大幅轉色並加亮外弧。</td></tr>
+<tr><th scope="row">接觸火花<small class="qty" data-count="0">程式碎光</small></th><td data-label="UX 位置與狀態">球撞擊擋板、左牆、右牆或頂牆</td><td data-label="新母稿或沿用項目">每次接觸畫三枚細小碎光，向場內或擋板上方散開。</td><td data-label="程式銜接">依實際碰撞點觸發，低動態省略碎光。</td><td data-label="驗收">可追蹤反彈位置。球面採同心漸層，第 1 至 4 次接球逐階提亮球芯與柔光，第 5 次轉為高對比色並加亮完整球緣。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>對位真實觸點。碰牆用牆面切點，接板用球與接球段的碰撞位置。</dd></div><div><dt>狀態與資料</dt><dd>只在已發生的反彈事件觸發。現行物理更新速度與位置，火花是新增的視覺回饋。</dd></div><div><dt>圖層與交付限制</dt><dd>透明短線／扇形母片 ×1。原點在火花根部，旋轉指向離開表面，外圍淡出。與球芯、敵彈分層，接觸特效不加寬有效碰撞面。</dd></div><div><dt>必測情境</dt><dd>牆角與高頻接球測同一幀落點清楚，火花沒有可當作一顆球的圓形實體。</dd></div></dl>
 <p class="source">對照程式　enginePhysics.ts:51–67 · logicCollisionManager.ts:55–77</p>

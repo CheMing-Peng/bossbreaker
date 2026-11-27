@@ -163,7 +163,7 @@ export const renderGame = (
     Renderer.drawPlayerBallSlots(ctx, p, activeNormalBalls);
 
     // 球體繪製
-    ballsRef.current.forEach(ball => ball && Renderer.drawBall(ctx, ball, time, reduceMotion));
+    ballsRef.current.forEach(ball => ball && Renderer.drawBall(ctx, ball, reduceMotion));
   }
 
   // 彈幕繪製
