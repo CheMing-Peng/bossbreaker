@@ -45,14 +45,11 @@ export const checkBallCollisions = (
   const balls = ballsRef.current;
   const minions = minionsRef.current;
   const boss = bossRef.current;
-  let observedBall: Entity | undefined;
-  const observeTargetHit = (ball: Entity) => {
-    if (character.id === 'schrodinger_ssr') observedBall ??= ball;
-  };
-  const collapseObservedBalls = () => {
-    if (!observedBall) return;
-    const hit = observedBall;
-    observedBall = undefined;
+  const collapseOnTargetHit = (hit: Entity) => {
+    if (character.id !== 'schrodinger_ssr') return false;
+    if (balls.length <= p.attrs.maxBalls && !balls.some(ball => ball?.isEntangled || ball?.isTemporary || ball?.pairId)) {
+      return false;
+    }
     const others = balls.filter(ball => ball && ball !== hit);
     const survivors = new Set([
       hit,
@@ -77,6 +74,7 @@ export const checkBallCollisions = (
       tools.createAnnihilation(ball.pos.x, ball.pos.y);
       if (p.attrs.entangledLevel >= 2) tools.performExplosion(ball.pos, 0, 0.8);
     }
+    return true;
   };
   
   // 用於處理薛丁格同時碰撞與湮滅決策的追蹤
@@ -141,7 +139,6 @@ export const checkBallCollisions = (
         if (!m) continue;
         if (Math.hypot(ball.pos.x - m.pos.x, ball.pos.y - m.pos.y) < m.radius! + ball.radius!) {
             hasHitThisFrame = true;
-            observeTargetHit(ball);
             let color = m.monsterType === 'TRIANGLE' ? '#f43f5e' : (m.monsterType === 'CIRCLE' ? '#10b981' : '#3b82f6');
             
             m.hp! -= p.attrs.attack * (1 + (ball.bounceCount || 0) * 0.25); 
@@ -152,6 +149,8 @@ export const checkBallCollisions = (
               if (isTutorial) tools.onTutorialAction('MINION_KILL');
             }
             ball.vel.y *= -1;
+            // 完成坍縮後結束這一幀，淘汰球與後續接球分身從下一幀重新判定。
+            if (collapseOnTargetHit(ball)) return;
             
             if (character.abilities?.onTargetCollision) {
               character.abilities.onTargetCollision(ball, m, p, balls, isBurstActive, tools.createAnnihilation, (pos, combo, mult) => tools.performExplosion(pos, combo, mult));
@@ -191,21 +190,15 @@ export const checkBallCollisions = (
 
       if (hit || weakHit) {
         hasHitThisFrame = true;
-        observeTargetHit(ball);
         b.hitFlashTimer = 100; screenShake.current = weakHit ? 15 : 6;
         const comboMultiplier = 1 + (ball.bounceCount || 0) * 0.25; const finalDamage = p.attrs.attack * comboMultiplier * (weakHit ? 2.5 : 1);
         b.hp -= finalDamage; tools.updateScore(Math.floor((weakHit ? 100 : 20) * comboMultiplier));
         if (weakHit) { 
           for(let i=0; i<12; i++) effectsRef.current.push({ pos: { x: weakX, y: weakY }, vel: { x: (Math.random()-0.5)*24, y: (Math.random()-0.5)*24 }, life: 1.0, color: '#fbbf24', size: 8 + Math.random() * 8 });
         }
-        if (b.hp <= 0 && !isBossDefeatedRef.current && !isTutorial) {
-          if (observedBall) {
-            collapseObservedBalls();
-            tools.onBossDefeat();
-            return;
-          }
-          tools.onBossDefeat();
-        }
+        const collapsed = collapseOnTargetHit(ball);
+        if (b.hp <= 0 && !isBossDefeatedRef.current && !isTutorial) tools.onBossDefeat();
+        if (collapsed) return;
         
         if (character.abilities?.onTargetCollision) {
           character.abilities.onTargetCollision(ball, b, p, balls, isBurstActive, tools.createAnnihilation, (pos, combo, mult) => tools.performExplosion(pos, combo, mult));
@@ -240,11 +233,6 @@ export const checkBallCollisions = (
         if (partner) { partner.isEntangled = false; partner.pairId = undefined; }
       }
     }
-  }
-
-  if (observedBall) {
-    collapseObservedBalls();
-    return;
   }
 
   // --- 接球後清理上一組量子對 ---
