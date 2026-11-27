@@ -28,6 +28,8 @@ const reviewFiles = [
   'assets/battle/health-frame-master.png',
   'assets/battle/imagegen-prompts.md',
   'assets/battle/long-paddle-comparison.webp',
+  'assets/battle/paddle-style-comparison.webp',
+  'assets/battle/paddle-style-concept.webp',
   'concepts/observatory-battle-revised/paddle-and-walls.png',
   'concepts/observatory-battle-revised/ball-slot-recharge.png',
   'concepts/observatory-battle-revised/center-respawn.png',

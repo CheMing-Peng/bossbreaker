@@ -2,8 +2,7 @@
 import { Boss, BossShape, Player, Entity, Effect } from './types';
 
 const paddleHeight = 16;
-const paddleEndWidth = 12;
-const coreEndWidth = 8;
+const paddleCoreHeight = 12;
 const healthHeight = 5;
 const healthEndSourceWidth = 12;
 
@@ -13,10 +12,10 @@ const loadArt = (url: URL) => {
   return image;
 };
 
-const paddleEdge = loadArt(new URL('./img/battle-paddle-edge.png', import.meta.url));
-const paddleEnd = loadArt(new URL('./img/battle-paddle-end.png', import.meta.url));
-const coreEdge = loadArt(new URL('./img/battle-core-edge.png', import.meta.url));
-const coreEnd = loadArt(new URL('./img/battle-core-end.png', import.meta.url));
+const paddleArt = {
+  middle: loadArt(new URL('./img/battle-paddle-edge.png', import.meta.url)),
+  end: loadArt(new URL('./img/battle-paddle-end.png', import.meta.url)),
+};
 const healthFrame = loadArt(new URL('./img/battle-hp-frame.png', import.meta.url));
 
 export const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, isInvinc: boolean) => {
@@ -55,26 +54,92 @@ export const drawReboundWalls = (ctx: CanvasRenderingContext2D, width: number, h
 
 const artReady = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
+type RGB = readonly [number, number, number];
+type PaddleTone = { shadow: RGB; highlight: RGB };
+
+const paddleTones = {
+  rail: { shadow: [7, 16, 34], highlight: [112, 209, 252] },
+  core: { shadow: [12, 13, 32], highlight: [208, 194, 250] },
+  protectedCore: { shadow: [12, 13, 32], highlight: [222, 228, 255] },
+  burstRail: { shadow: [10, 17, 33], highlight: [236, 195, 133] },
+  burstCore: { shadow: [12, 13, 32], highlight: [255, 231, 192] },
+} satisfies Record<string, PaddleTone>;
+
+const paddleTints = new Map<PaddleTone, { middle: CanvasImageSource; end: CanvasImageSource }>();
+
+const tintPaddlePiece = (image: HTMLImageElement, tone: PaddleTone): CanvasImageSource => {
+  const piece = document.createElement('canvas');
+  piece.width = image.naturalWidth;
+  piece.height = image.naturalHeight;
+  const context = piece.getContext('2d', { willReadFrequently: true });
+  if (!context) return image;
+
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, piece.width, piece.height);
+  const { data } = pixels;
+  for (let index = 0; index < data.length; index += 4) {
+    if (data[index + 3] === 0) continue;
+    const brightness = Math.max(data[index], data[index + 1], data[index + 2]) / 255;
+    for (let channel = 0; channel < 3; channel++) {
+      data[index + channel] = tone.shadow[channel] + (tone.highlight[channel] - tone.shadow[channel]) * brightness;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  return piece;
+};
+
 const drawPaddleStrip = (
   ctx: CanvasRenderingContext2D,
-  edge: HTMLImageElement,
-  end: HTMLImageElement,
   x: number,
   y: number,
   width: number,
-  endWidth: number
+  height: number,
+  tone: PaddleTone,
+  glow: number
 ) => {
-  const middleWidth = width - 2 * endWidth;
-  if (middleWidth <= 0 || !artReady(edge) || !artReady(end)) return false;
-
-  ctx.drawImage(edge, x + endWidth, y, middleWidth, paddleHeight);
-  ctx.drawImage(end, x, y, endWidth, paddleHeight);
+  const endWidth = Math.min(height * 0.75, width * 0.4);
   ctx.save();
-  ctx.translate(x + width, y);
-  ctx.scale(-1, 1);
-  ctx.drawImage(end, 0, 0, endWidth, paddleHeight);
+  const highlight = tone.highlight.join(' ');
+  if (glow > 0) {
+    ctx.shadowColor = `rgb(${highlight} / 0.65)`;
+    ctx.shadowBlur = glow;
+  }
+
+  if (artReady(paddleArt.middle) && artReady(paddleArt.end)) {
+    let art = paddleTints.get(tone);
+    if (!art) {
+      art = tone === paddleTones.rail ? paddleArt : {
+        middle: tintPaddlePiece(paddleArt.middle, tone),
+        end: tintPaddlePiece(paddleArt.end, tone),
+      };
+      paddleTints.set(tone, art);
+    }
+    ctx.drawImage(art.middle, x + endWidth, y, width - 2 * endWidth, height);
+    ctx.drawImage(art.end, x, y, endWidth, height);
+    ctx.translate(x + width, y);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art.end, 0, 0, endWidth, height);
+  } else {
+    const left = x + 0.5;
+    const right = x + width - 0.5;
+    const top = y + 0.5;
+    const bottom = y + height - 0.5;
+    const bevel = Math.min(endWidth * 0.55, (right - left) / 2);
+    ctx.beginPath();
+    ctx.moveTo(left + bevel, top);
+    ctx.lineTo(right - bevel, top);
+    ctx.lineTo(right, top + bevel);
+    ctx.lineTo(right - bevel, bottom);
+    ctx.lineTo(left + bevel, bottom);
+    ctx.lineTo(left, top + bevel);
+    ctx.closePath();
+    ctx.fillStyle = `rgb(${tone.shadow.join(' ')})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgb(${highlight})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
   ctx.restore();
-  return true;
 };
 
 export const drawPlayerPaddle = (
@@ -86,52 +151,17 @@ export const drawPlayerPaddle = (
 ) => {
   const { pos, attrs, invincibilityTimer } = player;
   const { paddleWidth, hitboxWidth } = attrs;
-  const y = pos.y - paddleHeight / 2;
-  const railLeft = pos.x - paddleWidth / 2;
-  const coreLeft = pos.x - hitboxWidth / 2;
   const isBurst = burstRemaining > 0;
   const isProtected = invincibilityTimer > 0 && !isBurst;
+  const burstFading = !reduceMotion && isBurst && burstRemaining < 1000 && Math.floor(time / 100) % 2 === 0;
+  const protectionFading = !reduceMotion && isProtected && Math.floor(time / 80) % 2 === 0;
+  const railTone = isBurst ? paddleTones.burstRail : paddleTones.rail;
+  const coreTone = isBurst ? paddleTones.burstCore : isProtected ? paddleTones.protectedCore : paddleTones.core;
+  const railGlow = isBurst ? (burstFading ? 3 : 6) : 0;
+  const coreGlow = isProtected ? (protectionFading ? 2 : 5) : railGlow;
 
-  ctx.save();
-  if (!reduceMotion) {
-    const burstFading = isBurst && burstRemaining < 1000 && Math.floor(time / 100) % 2 === 0;
-    const protectionFading = isProtected && Math.floor(time / 80) % 2 === 0;
-    if (burstFading || protectionFading) ctx.globalAlpha = 0.55;
-  }
-
-  ctx.lineWidth = 1;
-  if (!drawPaddleStrip(ctx, paddleEdge, paddleEnd, railLeft, y, paddleWidth, paddleEndWidth)) {
-    ctx.fillStyle = '#16324b';
-    ctx.fillRect(railLeft, y, paddleWidth, paddleHeight);
-    ctx.fillStyle = '#80b7ee';
-    ctx.fillRect(railLeft, y, paddleWidth, 1);
-    ctx.strokeStyle = '#396b98';
-    ctx.strokeRect(railLeft + 0.5, y + 0.5, paddleWidth - 1, paddleHeight - 1);
-  }
-
-  if (!drawPaddleStrip(ctx, coreEdge, coreEnd, coreLeft, y, hitboxWidth, coreEndWidth)) {
-    ctx.fillStyle = 'rgba(13, 116, 143, 0.72)';
-    ctx.fillRect(coreLeft, y + 2, hitboxWidth, paddleHeight - 4);
-    ctx.strokeStyle = '#a5f3fc';
-    ctx.strokeRect(coreLeft + 0.5, y + 2.5, hitboxWidth - 1, paddleHeight - 5);
-  }
-
-  if (isBurst) {
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.3)';
-    ctx.fillRect(railLeft, y, paddleWidth, paddleHeight);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.shadowColor = '#fbbf24';
-    ctx.shadowBlur = 18;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(railLeft + 1, y + 1, paddleWidth - 2, paddleHeight - 2);
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 1;
-  }
-  if (isBurst || isProtected) {
-    ctx.strokeStyle = isBurst ? '#fff3c4' : '#a5f3fc';
-    ctx.strokeRect(coreLeft + 0.5, y + 2.5, hitboxWidth - 1, paddleHeight - 5);
-  }
-  ctx.restore();
+  drawPaddleStrip(ctx, pos.x - paddleWidth / 2, pos.y - paddleHeight / 2, paddleWidth, paddleHeight, railTone, railGlow);
+  drawPaddleStrip(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
 };
 
 export const drawPlayerHealth = (ctx: CanvasRenderingContext2D, player: Player) => {
