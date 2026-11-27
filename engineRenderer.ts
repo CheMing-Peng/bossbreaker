@@ -742,11 +742,11 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
   if (tier > 0) {
     drawElectronOrbit(ctx, x, y, radius + 4, 0, Math.min(2, tier),
-      reduceMotion ? 0 : time * 0.004, energy, rim, tier === 5);
+      reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5);
     for (let index = 0; index < tier - 2; index++) {
       const tilt = (index - 1) * Math.PI / 3;
       drawElectronOrbit(ctx, x, y, radius + 10 + index, tilt, 1,
-        0.5 + index * 2 + (reduceMotion ? 0 : time * 0.0026), energy, rim, tier === 5);
+        reduceMotion ? 0 : time, 0.5 + index * 2, 0.0065 + index * 0.0011, energy, rim, tier === 5);
     }
   }
   ctx.restore();
@@ -754,7 +754,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
 const drawElectronOrbit = (
   ctx: CanvasRenderingContext2D, x: number, y: number, width: number, tilt: number,
-  count: number, angle: number, energy: string, rim: string, charged: boolean
+  count: number, time: number, phaseOffset: number, speed: number, energy: string, rim: string, charged: boolean
 ) => {
   ctx.save();
   ctx.translate(x, y);
@@ -770,7 +770,7 @@ const drawElectronOrbit = (
   ctx.shadowBlur = charged ? 5 : 3;
   ctx.fillStyle = rim;
   for (let index = 0; index < count; index++) {
-    const phase = angle - Math.PI / 2 + index * Math.PI;
+    const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * (speed + index * 0.0019);
     ctx.beginPath();
     ctx.arc(Math.cos(phase) * width, Math.sin(phase) * height, charged ? 1.65 : 1.35, 0, Math.PI * 2);
     ctx.fill();
