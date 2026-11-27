@@ -5,9 +5,9 @@ world-overlap-background.png
 整幅等比裁切，保留中央閱讀淨空。旁白與 SKIP 由程式覆蓋。
 
 story-layers.css
-劇情對話框、說話者標籤與 TAP 的 CSS 母稿。執行時由 AVGDialog 接入。
+劇情對話框、說話者標籤與 TAP 的 CSS 母稿，由 index.css 匯入，執行時由 AVGDialog 接入。
 
-星空與躍遷沿用 SpaceBackground。格線、擋板與教學沿用戰鬥畫面。告別失真沿用 tutorialGlitchPaddle，投影退場沿用劇本的遊戲層淡出。
+遠、中、近底景由 index.css 定義，SpaceBackground 的透明 Canvas 繪製獨立星光。劇情尾聲與主選單共用同一畫布，出擊時再加速星光。格線、擋板與教學沿用戰鬥畫面。告別失真沿用 tutorialGlitchPaddle，低動態模式保留投影退場和深色轉場。
 
 UX 依據 ../../concepts/observatory-story-text-only/story-ux.txt
 整合規劃 ../../art-plan/index.html#story

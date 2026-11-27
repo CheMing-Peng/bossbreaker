@@ -10,12 +10,16 @@ interface Star {
   py: number;
   size: number;
   color: string;
+  phase: number;
 }
 
 interface SpaceBackgroundProps {
   mode: BackgroundMode;
   paused?: boolean;
 }
+
+const STARFIELD_COUNT = 96;
+const BATTLE_STAR_COUNT = 25;
 
 const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -37,10 +41,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
   }, [mode]);
 
   const initStars = (width: number, height: number) => {
-    // Further reduced density (from 40 to 25) to keep the screen clean
-    const count = 25;
     const stars: Star[] = [];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < STARFIELD_COUNT; i++) {
       stars.push({
         x: (Math.random() - 0.5) * width * 2,
         y: (Math.random() - 0.5) * height * 2,
@@ -48,6 +50,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
         px: 0,
         py: 0,
         size: 0.6 + Math.random() * 1.2,
+        phase: Math.random() * Math.PI * 2,
         // Base color used for radial modes
         color: Math.random() > 0.8 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(255, 255, 255, 0.5)'
       });
@@ -58,6 +61,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const resize = () => {
       canvas.width = canvas.offsetWidth;
@@ -68,7 +72,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
     window.addEventListener('resize', resize);
     resize();
 
-    const update = () => {
+    const update = (now: number) => {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       if (pausedRef.current) {
@@ -90,21 +94,22 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
       }
 
       // Subtle clear/trail logic
-      if (modeRef.current === BackgroundMode.WARP) {
+      const movingWarp = modeRef.current === BackgroundMode.WARP && !motion.matches;
+      if (movingWarp) {
         ctx.fillStyle = 'rgba(2, 6, 23, 0.3)';
         ctx.fillRect(0, 0, w, h);
       } else {
         ctx.clearRect(0, 0, w, h);
       }
 
-      starsRef.current.forEach(star => {
+      starsRef.current.forEach((star, index) => {
         if (modeRef.current === BackgroundMode.IDLE || modeRef.current === BackgroundMode.WARP) {
           // RADIAL MOVEMENT (Menu & Warp Transition)
-          let speed = 0.35; // Slightly slower idle
+          let speed = motion.matches ? 0 : 0.35;
 
-          if (modeRef.current === BackgroundMode.WARP && warpStartTimeRef.current) {
-            const elapsed = performance.now() - warpStartTimeRef.current;
-            const t = Math.min(elapsed / 1200, 1);
+          if (movingWarp && warpStartTimeRef.current !== null) {
+            const elapsed = now - warpStartTimeRef.current;
+            const t = Math.max(0, Math.min(elapsed / 1200, 1));
             // Smooth cubic acceleration
             speed = 0.35 + Math.pow(t, 3) * 125;
           }
@@ -122,21 +127,26 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
           const sx = centerX + (star.x / star.z) * 100;
           const sy = centerY + (star.y / star.z) * 100;
 
-          if (star.px !== 0) {
-            ctx.save();
-            ctx.beginPath();
+          ctx.save();
+          ctx.beginPath();
+          if (movingWarp && star.px !== 0) {
             ctx.strokeStyle = star.color;
-            ctx.lineWidth = star.size * (modeRef.current === BackgroundMode.WARP ? (1 + (speed / 150) * 2.5) : 1);
+            ctx.lineWidth = star.size * (1 + (speed / 150) * 2.5);
             ctx.lineCap = 'round';
             ctx.moveTo(star.px, star.py);
             ctx.lineTo(sx, sy);
             ctx.stroke();
-            ctx.restore();
+          } else {
+            ctx.globalAlpha = motion.matches ? 0.85 : 0.72 + Math.sin(now / 750 + star.phase) * 0.25;
+            ctx.fillStyle = star.color;
+            ctx.arc(sx, sy, star.size * 0.8, 0, Math.PI * 2);
+            ctx.fill();
           }
+          ctx.restore();
 
           star.px = sx;
           star.py = sy;
-        } else {
+        } else if (index < BATTLE_STAR_COUNT) {
           // VERTICAL MOVEMENT (Battle Mode)
           // Use very faint alpha to avoid distracting the player from bullets/balls
           ctx.save();
@@ -169,11 +179,12 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
   }, []);
 
   return (
-    <canvas 
-      ref={canvasRef} 
-      className="absolute inset-0 w-full h-full pointer-events-none bg-slate-950"
-      style={{ zIndex: 0 }}
-    />
+    <div className="space-background absolute inset-0 pointer-events-none" data-mode={mode} aria-hidden="true">
+      <div className="space-plate space-plate--far" />
+      <div className="space-plate space-plate--middle" />
+      <div className="space-plate space-plate--near" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+    </div>
   );
 };
 

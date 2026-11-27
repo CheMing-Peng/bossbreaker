@@ -1,3 +1,5 @@
+@import './ui-proposal/assets/story/story-layers.css';
+
 :root {
   --ui-panel-surface: rgb(15 23 42 / 88%);
   --ui-panel-border: rgb(51 65 85 / 80%);
@@ -99,11 +101,133 @@
     max(1rem, var(--sab, 0px)) max(1rem, var(--sal, 0px));
 }
 
+.story-review-panel {
+  background: #0e1928;
+  border-color: #465b72;
+  padding: clamp(1rem, 5vw, 1.75rem);
+}
+
+.space-background {
+  overflow: hidden;
+  background: #020617;
+}
+
+.space-plate {
+  position: absolute;
+  inset: -8%;
+  opacity: 0;
+  transition: opacity 600ms ease, transform 1.7s cubic-bezier(0.35, 0, 0.85, 0.55);
+}
+
+.space-background[data-mode='IDLE'] .space-plate,
+.space-background[data-mode='WARP'] .space-plate {
+  opacity: 1;
+}
+
+.space-plate--far {
+  background: radial-gradient(ellipse at 50% 43%, #132e54, #061225 54%, #020611 85%);
+}
+
+.space-plate--middle {
+  inset: -26% -90%;
+  background:
+    radial-gradient(ellipse 31% 12% at 28% 53%, rgb(59 100 194 / 38%), transparent 96%),
+    radial-gradient(ellipse 39% 9% at 65% 47%, rgb(54 97 205 / 48%), transparent 98%),
+    radial-gradient(ellipse 42% 14% at 51% 51%, rgb(31 68 143 / 48%), transparent 99%);
+  transform: rotate(-34deg);
+}
+
+.space-plate--near {
+  background:
+    radial-gradient(ellipse at 54% 47%, rgb(101 171 255 / 21%), transparent 27%),
+    radial-gradient(ellipse at 0% 75%, rgb(50 63 144 / 22%), transparent 38%);
+}
+
+.space-background[data-mode='WARP'] .space-plate--far {
+  transform: scale(1.12);
+}
+
+.space-background[data-mode='WARP'] .space-plate--middle {
+  transform: rotate(-34deg) scale(1.45);
+}
+
+.space-background[data-mode='WARP'] .space-plate--near {
+  transform: scale(1.85);
+}
+
+.warp-flash {
+  background: #e2f4ff;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.warp-flash[data-active='true'] {
+  opacity: 1;
+}
+
+.menu-deploy {
+  color: #fff5f5;
+  background: linear-gradient(105deg, #401521, #74282f 50%, #411623);
+  border: 1px solid #ed9197;
+}
+
+.menu-deploy:hover:not(:disabled) {
+  background: linear-gradient(105deg, #551d2b, #96363e 50%, #551d2b);
+}
+
+.menu-secondary {
+  color: #d6e8fb;
+  background: rgb(11 29 51 / 84%);
+  border: 1px solid #4d7198;
+}
+
+.menu-secondary:hover:not(:disabled) {
+  background: #183251;
+}
+
+.story-opening {
+  background: radial-gradient(ellipse at center, rgb(2 6 15 / 68%), rgb(2 6 15 / 40%) 80%),
+    url('./ui-proposal/assets/story/world-overlap-background.png') center / cover;
+}
+
+.story-lore {
+  padding: max(1.25rem, var(--sat, 0px)) max(1.25rem, var(--sar, 0px))
+    max(1.25rem, var(--sab, 0px)) max(1.25rem, var(--sal, 0px));
+}
+
+.story-skip {
+  top: max(0.75rem, var(--sat, 0px));
+  right: max(0.75rem, var(--sar, 0px));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu-scroll *,
   .main-menu.animate-menu-enter,
-  .main-menu .animate-ken-burns {
+  .story-sequence,
+  .story-lore {
     animation: none !important;
     transition: none !important;
+  }
+
+  .space-plate {
+    transition: none;
+  }
+
+  .space-background[data-mode='WARP'] .space-plate--far,
+  .space-background[data-mode='WARP'] .space-plate--near {
+    transform: none;
+  }
+
+  .space-background[data-mode='WARP'] .space-plate--middle {
+    transform: rotate(-34deg);
+  }
+
+  .warp-flash {
+    background: #020617;
+    transition: opacity 250ms ease;
+  }
+
+  .warp-flash[data-active='true'] {
+    opacity: 0.6;
   }
 }

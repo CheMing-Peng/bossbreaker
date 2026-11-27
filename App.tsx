@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import GameContainer, { type GMGameControls } from './GameContainer';
 import GMPanel from './GMPanel';
 import SpaceBackground from './SpaceBackground';
@@ -47,9 +47,19 @@ const App: React.FC = () => {
   const gameRef = useRef<GMGameControls | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const reviewButtonRef = useRef<HTMLButtonElement>(null);
+  const warpTimers = useRef<number[]>([]);
   const isDraggingMenu = useRef(false);
   const startXMenu = useRef(0);
   const scrollLeftStartMenu = useRef(0);
+
+  useEffect(() => () => warpTimers.current.forEach(timer => window.clearTimeout(timer)), []);
+
+  useLayoutEffect(() => {
+    const carousel = scrollRef.current;
+    const cardWidth = carousel?.firstElementChild?.clientWidth;
+    if (carousel && cardWidth) carousel.scrollLeft = selectedCharIdx * cardWidth;
+    // Align after the menu mounts. While it is open, the user controls the scroll position.
+  }, [hasCompletedTutorial, status]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -120,12 +130,13 @@ const App: React.FC = () => {
   }, []);
 
   const startGame = useCallback(() => {
+    if (warpTimers.current.length) return;
     setBgMode(BackgroundMode.WARP);
-    setTimeout(() => {
+    const flashTimer = window.setTimeout(() => {
       setWarpAlpha(1);
     }, 1200);
 
-    setTimeout(() => {
+    const battleTimer = window.setTimeout(() => {
       setScore(0);
       setLevel(1);
       const char = unlockedCharacters[selectedCharIdx] || unlockedCharacters[0];
@@ -152,8 +163,12 @@ const App: React.FC = () => {
       setStatus(GameStatus.PLAYING);
       setShowConfirmMenu(false);
       
-      setTimeout(() => setWarpAlpha(0), 100);
+      warpTimers.current = [window.setTimeout(() => {
+        setWarpAlpha(0);
+        warpTimers.current = [];
+      }, 100)];
     }, 1700);
+    warpTimers.current = [flashTimer, battleTimer];
   }, [selectedCharIdx, unlockedCharacters, breakthroughs]);
 
   const backToMenu = useCallback(() => {
@@ -264,7 +279,7 @@ const App: React.FC = () => {
   };
 
   const handleScroll = () => {
-    if (!scrollRef.current) return;
+    if (!scrollRef.current || bgMode === BackgroundMode.WARP) return;
     const container = scrollRef.current;
     const cardWidth = container.firstElementChild?.clientWidth;
     if (!cardWidth) return;
@@ -294,6 +309,7 @@ const App: React.FC = () => {
   };
 
   const onTutorialComplete = useCallback(() => {
+    setBgMode(BackgroundMode.IDLE);
     setHasCompletedTutorial(true);
     setHasPlayedEnterAnim(false);
     setTimeout(() => {
@@ -321,14 +337,15 @@ const App: React.FC = () => {
         <SpaceBackground mode={bgMode} paused={status === GameStatus.PLAYING && showConfirmMenu} />
 
         <div 
-          className="fixed inset-0 pointer-events-none z-[250] bg-white transition-opacity duration-500 ease-out"
-          style={{ opacity: warpAlpha }}
+          className="warp-flash absolute inset-0 pointer-events-none z-[250]"
+          data-active={warpAlpha > 0}
         />
 
         {/* 教學層 (絕對定位覆蓋) */}
         {!hasCompletedTutorial && (
           <div className="absolute inset-0 z-[100]">
             <TutorialSequence 
+              bgMode={bgMode}
               onComplete={onTutorialComplete} 
               onSetBgMode={setBgMode}
             />
@@ -339,19 +356,6 @@ const App: React.FC = () => {
         {hasCompletedTutorial && status === GameStatus.MENU && (
           <div className={`main-menu relative z-10 flex-1 text-center ${!hasPlayedEnterAnim ? 'animate-menu-enter' : ''}`}>
             
-            {currentChar?.rarity === 'SSR' && currentChar.fullArt && (
-              <div className="absolute inset-0 pointer-events-none z-[-1] overflow-hidden">
-                <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-slate-950 via-slate-950/95 via-slate-950/60 to-transparent z-10" />
-                <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent z-10" />
-                <div className="absolute inset-x-0 top-0 h-[20%] bg-gradient-to-b from-slate-950/60 to-transparent z-10" />
-                <img 
-                  src={currentChar.fullArt} 
-                  className="absolute bottom-[-5%] right-[-15%] h-full w-auto object-cover object-bottom-right opacity-80 animate-ken-burns transition-all duration-1000"
-                  alt=""
-                />
-              </div>
-            )}
-
             <div className="menu-scroll allow-scroll-y" inert={showReviewConfirm}>
               <div className="menu-content">
                 {!showSummon && !showRoster && (
@@ -360,6 +364,7 @@ const App: React.FC = () => {
                     <button
                       ref={reviewButtonRef}
                       onClick={() => setShowReviewConfirm(true)}
+                      disabled={bgMode === BackgroundMode.WARP}
                       className="menu-target flex items-center gap-2 bg-slate-900/60 border border-slate-700/60 hover:bg-slate-800 px-4 py-2 rounded-xl text-xs font-black text-slate-400 backdrop-blur-md transition-all active:scale-95"
                     >
                       回顧劇情
@@ -399,6 +404,7 @@ const App: React.FC = () => {
                       onMouseMove={onMouseMoveMenu}
                       onMouseUp={stopDraggingMenu}
                       onMouseLeave={stopDraggingMenu}
+                      inert={bgMode === BackgroundMode.WARP}
                       tabIndex={0}
                       role="region"
                       aria-label="選擇特務，使用左右方向鍵切換"
@@ -437,18 +443,18 @@ const App: React.FC = () => {
                   <button
                     onClick={startGame}
                     disabled={bgMode === BackgroundMode.WARP}
-                    className="menu-target w-full py-2 bg-slate-900/60 hover:bg-slate-800/80 border border-cyan-500/40 scifi-clip font-black text-xl tracking-[0.2em] shadow-xl transition-all active:scale-95 text-cyan-400/90 uppercase disabled:opacity-50 overflow-hidden relative group"
+                    className="menu-target menu-deploy w-full py-2 scifi-clip font-black text-xl tracking-[0.2em] shadow-xl transition-all active:scale-95 uppercase disabled:opacity-80 overflow-hidden relative group"
                   >
                     <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(0,242,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-30"></div>
                     {bgMode === BackgroundMode.WARP ? '超光速躍遷中...' : '出擊'}
                   </button>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <button onClick={() => setShowRoster(true)} className="menu-target relative py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 text-slate-400 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowRoster(true)} className="menu-target menu-secondary relative py-3 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">
                       角色檔案
                       {hasAnyBreakthrough && <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border border-slate-950 animate-bounce"></div>}
                     </button>
-                    <button onClick={() => setShowSummon(true)} className="menu-target py-3 bg-slate-900/60 hover:bg-slate-800/80 border border-indigo-500/40 text-indigo-400/90 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">進行召喚</button>
+                    <button disabled={bgMode === BackgroundMode.WARP} onClick={() => setShowSummon(true)} className="menu-target menu-secondary py-3 scifi-clip font-bold text-xs tracking-wider uppercase transition-all active:scale-95">進行召喚</button>
                   </div>
                 </div>
               </div>
@@ -461,12 +467,12 @@ const App: React.FC = () => {
               <div className="menu-dialog-overlay absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center" onKeyDown={event => {
                 if (event.key === 'Escape') closeReviewConfirm();
               }}>
-                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="ui-panel w-full max-w-[320px] text-center space-y-6 shadow-2xl scifi-border">
+                <div role="dialog" aria-modal="true" aria-labelledby="story-review-title" className="ui-panel story-review-panel w-full max-w-[320px] text-center space-y-5 shadow-2xl">
                   <h3 id="story-review-title" className="text-xl font-bold text-white uppercase tracking-wider">重看初始劇情？</h3>
                   <p className="text-slate-400 text-sm">將重新體驗代理人計畫的啟動過程。</p>
                   <div className="flex flex-col gap-3">
-                    <button onClick={triggerReviewStory} className="menu-target w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl scifi-clip">確認重看</button>
-                    <button autoFocus onClick={closeReviewConfirm} className="menu-target w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl scifi-clip">取消</button>
+                    <button onClick={triggerReviewStory} className="menu-target w-full py-3 bg-[#203b59] hover:bg-[#2d4b6c] text-white font-bold rounded-lg">確認重看</button>
+                    <button autoFocus onClick={closeReviewConfirm} className="menu-target w-full py-3 bg-[#142437] hover:bg-[#1d3148] text-slate-200 font-bold rounded-lg">取消</button>
                   </div>
                 </div>
               </div>

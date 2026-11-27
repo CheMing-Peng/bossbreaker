@@ -1,8 +1,8 @@
 /* 開場劇情樣式母稿，接入時由 AVGDialog 與劇本狀態套用。 */
 .story-dialog {
   position: absolute;
-  inset-inline: 16px;
-  bottom: max(32px, env(safe-area-inset-bottom));
+  inset-inline: max(16px, var(--sal, 0px)) max(16px, var(--sar, 0px));
+  bottom: max(24px, var(--sab, 0px));
   padding: 20px 20px 30px;
   border: 1px solid #466984;
   border-radius: 12px;

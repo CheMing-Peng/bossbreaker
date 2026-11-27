@@ -198,30 +198,30 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'DIALOG', speaker: '牛頓', text: '人類永存。', waitFor: 'TAP' },
   { view: 'NONE', actions: ['SET_BG_IDLE'], waitFor: 'AUTO', delay: 1000 },
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'DIALOG', speaker: '系統', text: '<c:text-slate-500>投影實體已消散。通訊結束。</c>', waitFor: 'TAP' },
+  { view: 'DIALOG', speaker: '系統', text: '<c:text-slate-300>投影實體已消散。通訊結束。</c>', waitFor: 'TAP' },
   
   // --- 結束引導 ---
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'NONE', actions: ['FINISH_TUTORIAL'], waitFor: 'AUTO' }
+  { view: 'NONE', actions: ['FINISH_TUTORIAL'], waitFor: 'DELAY' }
 ];
 
 const AVGDialog: React.FC<{ speaker: string, text: string, isTypingDone: boolean, onTypingComplete: () => void }> = ({ speaker, text, isTypingDone, onTypingComplete }) => (
-  <div className="absolute bottom-8 left-4 right-4 bg-black/70 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 z-[300] shadow-2xl animate-in slide-in-from-bottom-4 duration-300 pointer-events-none">
+  <div className="story-dialog z-[300] shadow-2xl">
     {speaker && (
-      <div className={`absolute -top-3 left-6 px-4 py-1 rounded-full font-black text-xs shadow-lg border border-white/10 ${speaker === '系統' ? 'bg-slate-800 text-cyan-400' : 'bg-amber-600 text-white'}`}>
+      <div className="story-dialog__speaker font-black" data-speaker={speaker === '系統' ? 'system' : 'agent'}>
         {speaker}
       </div>
     )}
-    <p className="text-white text-[15px] leading-relaxed mt-2 tracking-wide min-h-[60px]">
+    <p className="mt-2 tracking-wide min-h-[60px]">
       <TypewriterText text={text} isTypingDone={isTypingDone} onComplete={onTypingComplete} />
     </p>
-    <div className="absolute bottom-3 right-5 text-white/50 animate-pulse text-[11px] font-bold tracking-widest flex items-center gap-1">
+    <div className="story-dialog__tap font-bold tracking-widest flex items-center gap-1">
       <span>▼</span> TAP
     </div>
   </div>
 );
 
-export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (mode: BackgroundMode) => void }> = ({ onComplete, onSetBgMode }) => {
+export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: () => void, onSetBgMode: (mode: BackgroundMode) => void }> = ({ bgMode, onComplete, onSetBgMode }) => {
   const [stepIndex, setStepIndex] = useState(0);
   
   const [gameLayerOpacity, setGameLayerOpacity] = useState(0);
@@ -265,7 +265,7 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
   }, [stepIndex, currentStep]);
 
   useEffect(() => {
-    if (!currentStep) return;
+    if (!currentStep || isFinalExiting) return;
 
     if (currentStep.actions) {
       currentStep.actions.forEach(act => {
@@ -293,11 +293,12 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
           case 'FORCE_BURST': gameRef.current?.tutorialForceBurst(); break;
           case 'BOSS_RETREAT': gameRef.current?.tutorialBossRetreat(); break;
           case 'CLEAR_ENTITIES': gameRef.current?.tutorialClear(); break;
-          case 'GLITCH_PADDLE': gameRef.current?.tutorialGlitchPaddle(); break;
+          case 'GLITCH_PADDLE':
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) gameRef.current?.tutorialGlitchPaddle();
+            break;
           case 'FADE_OUT_GLOBAL': setIsFadingToBlack(true); break;
           case 'FINISH_TUTORIAL': 
             setIsFinalExiting(true);
-            setTimeout(() => onComplete(), 1000); // 這裡對應 CSS transition 時間
             break;
         }
       });
@@ -317,9 +318,16 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
     }
 
     return () => clearTimeout(timer);
-  }, [stepIndex, onComplete, onSetBgMode]);
+  }, [stepIndex, isFinalExiting, onSetBgMode]);
+
+  useEffect(() => {
+    if (!isFinalExiting) return;
+    const timer = window.setTimeout(onComplete, 1000);
+    return () => window.clearTimeout(timer);
+  }, [isFinalExiting, onComplete]);
 
   const handleScreenTap = () => {
+    if (isFinalExiting) return;
     if (currentStep?.waitFor === 'TAP') {
       if (currentStep.view === 'DIALOG') {
         if (isTypingRef.current) {
@@ -370,7 +378,8 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
   if (!currentStep) return null;
 
   return (
-    <div className={`relative w-full h-full bg-transparent overflow-hidden flex flex-col transition-opacity duration-1000 ${isFinalExiting ? 'opacity-0' : 'opacity-100'}`}>
+    <div className={`story-sequence relative w-full h-full bg-transparent overflow-hidden flex flex-col transition-opacity duration-1000 ${isFinalExiting ? 'opacity-0' : 'opacity-100'}`}>
+        {currentStep.view === 'LORE' && bgMode === BackgroundMode.NONE && <div className="story-opening absolute inset-0" aria-hidden="true" />}
         
         <div className={`absolute inset-0 z-10 transition-opacity duration-1000 ${gameLayerOpacity === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           <GameContainer 
@@ -395,7 +404,7 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
           <div className="absolute inset-0 z-[200] cursor-pointer" onClick={handleScreenTap} />
         )}
 
-        <div className={`absolute inset-0 flex items-center justify-center p-8 z-[210] pointer-events-none transition-opacity ${isFadingOut ? 'duration-500' : 'duration-200'} ${isFadingOut ? 'opacity-0' : 'opacity-100'}`}>
+        <div className={`story-lore absolute inset-0 flex items-center justify-center z-[210] pointer-events-none transition-opacity ${isFadingOut ? 'duration-500' : 'duration-200'} ${isFadingOut ? 'opacity-0' : 'opacity-100'}`}>
           {currentStep.view === 'LORE' && (
             <p className="text-white text-[17px] leading-[2.2] text-center tracking-[0.2em] drop-shadow-md">
               {renderText(displayLoreText)}
@@ -431,11 +440,10 @@ export const TutorialSequence: React.FC<{ onComplete: () => void, onSetBgMode: (
         )}
 
         <button 
-           onClick={() => {
-             setIsFinalExiting(true);
-             setTimeout(() => onComplete(), 1000);
-           }}
-           className="absolute top-4 right-4 z-[300] bg-white/10 hover:bg-white/20 text-white/50 px-4 py-2 rounded-full text-[10px] font-black tracking-widest backdrop-blur-md border border-white/10 transition-all active:scale-95"
+           onClick={() => setIsFinalExiting(true)}
+           disabled={isFinalExiting}
+           aria-label="跳過劇情與教學"
+           className="story-skip menu-target absolute z-[300] bg-slate-950/70 hover:bg-slate-800 text-slate-200 px-4 py-2 rounded-full text-xs font-black tracking-widest backdrop-blur-md border border-white/20 transition-all active:scale-95"
         >
            SKIP
         </button>
