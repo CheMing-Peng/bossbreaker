@@ -105,7 +105,7 @@ export const renderGame = (
 
   // 所有特效繪製
   effectsRef.current.forEach(eff => {
-    if (!eff) return;
+    if (!eff || (reduceMotion && eff.isContactSpark)) return;
     if (eff.isRing) {
       Renderer.drawRingEffect(ctx, eff);
     } else if (eff.color === '#00f2ff') {

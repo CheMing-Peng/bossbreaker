@@ -39,6 +39,7 @@ export interface Vector2D {
 }
 
 export interface Effect {
+  isContactSpark?: boolean;
   pos: Vector2D;
   vel: Vector2D;
   life: number;

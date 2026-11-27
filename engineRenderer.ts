@@ -669,8 +669,8 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
   const { x, y } = ball.pos;
   const combo = ball.bounceCount || 0;
-  const energy = ball.isEntangled ? '175 105 255' : '36 182 255';
-  const rim = ball.isEntangled ? '#ead5ff' : '#c8f7ff';
+  const energy = ball.isEntangled ? '175 105 255' : combo >= 5 ? '255 167 51' : combo >= 3 ? '58 224 255' : '36 182 255';
+  const rim = ball.isEntangled ? '#ead5ff' : combo >= 5 ? '#fff0ae' : '#c8f7ff';
   ctx.save();
   if (!reduceMotion) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
 
@@ -693,7 +693,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     glass.addColorStop(0, '#f7ffff');
     glass.addColorStop(0.27, rim);
     glass.addColorStop(0.68, `rgb(${energy})`);
-    glass.addColorStop(1, ball.isEntangled ? '#6733bb' : '#124f9f');
+    glass.addColorStop(1, ball.isEntangled ? '#6733bb' : combo >= 5 ? '#a34513' : '#124f9f');
     ctx.fillStyle = glass;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -706,10 +706,10 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
   if (combo >= 3 && !ball.isEntangled) {
     const accent = combo >= 5 ? '255 220 130' : '133 212 255';
-    const intensity = reduceMotion ? 0.55 : 0.55 + Math.sin(time * 0.008) * 0.12;
+    const intensity = reduceMotion ? 0.86 : 0.86 + Math.sin(time * 0.008) * 0.1;
     const outerRadius = radius + Math.min(radius * 0.36, 3);
     ctx.strokeStyle = `rgb(${accent} / ${intensity})`;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = combo >= 5 ? 1.55 : 1.15;
     ctx.beginPath();
     ctx.arc(x, y, outerRadius, Math.PI * 0.1, Math.PI * 0.62);
     ctx.moveTo(x + Math.cos(Math.PI * 1.1) * outerRadius, y + Math.sin(Math.PI * 1.1) * outerRadius);

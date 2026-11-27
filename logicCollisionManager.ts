@@ -5,6 +5,16 @@ import * as Physics from './enginePhysics';
 import { Character } from './registryCharacters';
 import { BURST_ENERGY_REWARD } from './constants';
 
+const addContactSparks = (effects: Effect[], x: number, y: number, nx: number, ny: number, color: string) => {
+  for (const side of [-1, 0, 1]) {
+    effects.push({
+      pos: { x, y },
+      vel: { x: nx * 0.85 - ny * side * 0.85, y: ny * 0.85 + nx * side * 0.85 },
+      color, size: side === 0 ? 2 : 1.4, life: 0.42, isContactSpark: true,
+    });
+  }
+};
+
 export const checkBallCollisions = (
   ballsRef: MutableRefObject<Entity[]>,
   playerRef: MutableRefObject<Player>,
@@ -54,13 +64,25 @@ export const checkBallCollisions = (
     }
 
     ball.pos.x += ball.vel.x; ball.pos.y += ball.vel.y;
+    const wallX = ball.pos.x;
+    const wallY = ball.pos.y;
     Physics.handleWallCollision(ball, canvasWidth);
+    if (wallX !== ball.pos.x) {
+      const left = wallX < ball.pos.x;
+      addContactSparks(effectsRef.current, left ? 1 : canvasWidth - 1, ball.pos.y, left ? 1 : -1, 0, '#9edcff');
+    }
+    if (wallY !== ball.pos.y) {
+      addContactSparks(effectsRef.current, ball.pos.x, 1, 0, 1, '#9edcff');
+    }
     
     let hasHitThisFrame = false;
 
     // --- 檢查衡桿碰撞 ---
     if (Physics.handlePaddleCollision(ball, p)) {
       hasHitThisFrame = true;
+      const halfWidth = p.attrs.paddleWidth / 2;
+      const contactX = Math.max(0, Math.min(canvasWidth, p.pos.x + Math.max(-halfWidth, Math.min(halfWidth, ball.pos.x - p.pos.x))));
+      addContactSparks(effectsRef.current, contactX, p.pos.y - 8, 0, -1, (ball.bounceCount ?? 0) >= 5 ? '#ffdd88' : '#b5f5ff');
       const reward = Math.max(1, BURST_ENERGY_REWARD - p.attrs.burstEfficiency);
       p.burstEnergy = Math.min(100, p.burstEnergy + reward);
       
