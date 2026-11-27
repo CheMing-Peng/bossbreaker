@@ -9,8 +9,8 @@ const addContactSparks = (effects: Effect[], x: number, y: number, nx: number, n
   for (const side of [-1, 0, 1]) {
     effects.push({
       pos: { x, y },
-      vel: { x: nx * 0.85 - ny * side * 0.85, y: ny * 0.85 + nx * side * 0.85 },
-      color, size: side === 0 ? 2 : 1.4, life: 0.42, isContactSpark: true,
+      vel: { x: nx * 1.15 - ny * side * 1.1, y: ny * 1.15 + nx * side * 1.1 },
+      color, size: side === 0 ? 3.8 : 2.8, life: 0.66, isContactSpark: true,
     });
   }
 };
