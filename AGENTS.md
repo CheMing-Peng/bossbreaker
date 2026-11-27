@@ -10,7 +10,7 @@
 - Vite 會在儲存程式碼後更新瀏覽器。部分改動會重新載入頁面，進行中的戰局可能重置。
 - 開發伺服器的 `http://127.0.0.1:5173/?gm=1` 會在完成或跳過教學後顯示 GM 面板。GM 模式使用獨立的測試存檔，正式建置不開放此入口。
 - 在伺服器視窗按 `Ctrl+C` 可停止。如看到 Windows 批次工作結束提示，輸入 `Y` 並按 Enter。也可直接關閉該視窗。
-- 使用 `npm.cmd run build` 驗證正式建置。`index.html` 透過 CDN 載入 Tailwind CSS 和 Google Fonts，原始頁面另引用了不存在的 `/index.css`。
+- 使用 `npm.cmd run build` 驗證正式建置。Windows 清理既有輸出的待解問題與暫用指令見 [版控與發布指引](VERSIONING.md)。`index.html` 透過 CDN 載入 Tailwind CSS 和 Google Fonts。
 
 ## 專案架構
 
@@ -29,3 +29,4 @@
 - 依使用者授權的範圍修改，沿用既有程式結構。發現範圍外的問題時，先告知使用者。
 - 修改遊戲機制、平衡數值、介面、美術或存檔前，確認這些項目在使用者要求的範圍內。保留舊存檔的可讀性，避免清除使用者的瀏覽器資料。
 - 修改後執行建置並從瀏覽器的正常入口試玩受影響的流程。回報已驗證的項目和仍有問題的部分。
+- 每批完成且驗收過的遊戲改版都要同步到[既有手機測試站](https://dimensional-war-mobile-261126.toastytarragon32.chatgpt.site)，使用 [固定的測試站同步流程](VERSIONING.md#手機測試站同步)。交付時回報本機 Git 提交、Sites 版本與發布狀態。
