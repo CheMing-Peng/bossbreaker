@@ -1,6 +1,6 @@
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { GachaState, PoolType } from './types';
+import { Entity, GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawObservation } from './summonEffects';
@@ -20,6 +20,7 @@ const STATIC_IMPACT_TIME = 300;
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const observationBall = useRef<Entity>({ pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, radius: 11 });
   const stageRef = useRef<HTMLDivElement>(null);
   const transitionTimer = useRef<number | null>(null);
   const pullStarted = useRef(false);
@@ -154,7 +155,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
         Math.min(1, (time - impactStartedAt.current) / (reduced ? STATIC_IMPACT_TIME : impactDuration));
 
       drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
-        rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced });
+        rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced }, observationBall.current);
       if (state === GachaState.READY && charge >= 1) fireBall(time);
       if (state === GachaState.IN_FLIGHT && flight === 1) handleHit(time);
       animation = requestAnimationFrame(update);

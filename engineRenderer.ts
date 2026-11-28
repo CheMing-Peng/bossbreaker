@@ -1,6 +1,7 @@
 
 import { Boss, BossShape, Player, Entity, Effect } from './types';
 import { drawEntangledMarks } from './battleAbilityArt';
+import { getBossShellArt, getBossShellBounds, getBossShellVertices } from './battleBossShell';
 
 const paddleHeight = 16;
 const paddleCoreHeight = 12;
@@ -24,12 +25,6 @@ const intrusionArt = {
     SQUARE: loadArt(new URL('./img/battle-intrusions/minion-square.png', import.meta.url)),
     TRIANGLE: loadArt(new URL('./img/battle-intrusions/minion-triangle.png', import.meta.url)),
     CIRCLE: loadArt(new URL('./img/battle-intrusions/minion-circle.png', import.meta.url)),
-  },
-  boss: {
-    [BossShape.RECTANGLE]: loadArt(new URL('./img/battle-intrusions/boss-rectangle.png', import.meta.url)),
-    [BossShape.TRIANGLE]: loadArt(new URL('./img/battle-intrusions/boss-triangle.png', import.meta.url)),
-    [BossShape.CIRCLE]: loadArt(new URL('./img/battle-intrusions/boss-circle.png', import.meta.url)),
-    [BossShape.PENTAGON]: loadArt(new URL('./img/battle-intrusions/boss-pentagon.png', import.meta.url)),
   },
 };
 
@@ -715,39 +710,27 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
     : boss.shape === BossShape.CIRCLE ? ['#23cb95', '#b0ffe5']
     : boss.shape === BossShape.PENTAGON ? ['#a962ef', '#e9c7ff'] : ['#f45080', '#ffd3dc'];
   const { x, y } = boss.pos;
-  const art = intrusionArt.boss[boss.shape];
+  const art = getBossShellArt(boss.shape);
   const textured = isArtReady(art);
   const halfWidth = boss.shape === BossShape.RECTANGLE ? boss.width! / 2 : boss.radius!;
-  let bounds = { left: x - halfWidth, top: y - halfWidth, width: halfWidth * 2, height: halfWidth * 2 };
+  const bounds = getBossShellBounds(boss);
   ctx.beginPath();
   if (boss.shape === BossShape.RECTANGLE) {
-    bounds = { left: x - halfWidth, top: y - boss.height! / 2, width: halfWidth * 2, height: boss.height! };
-    ctx.rect(bounds.left, bounds.top, bounds.width, bounds.height);
+    ctx.rect(x + bounds.left, y + bounds.top, bounds.width, bounds.height);
   } else if (boss.shape === BossShape.CIRCLE) {
-    ctx.beginPath(); ctx.arc(boss.pos.x, boss.pos.y, boss.radius!, 0, Math.PI*2);
-  } else if (boss.shape === BossShape.TRIANGLE) {
-    bounds = { left: x - 70, top: y - 70, width: 140, height: 120 };
-    ctx.beginPath(); ctx.moveTo(boss.pos.x, boss.pos.y-70); ctx.lineTo(boss.pos.x+70, boss.pos.y+50); ctx.lineTo(boss.pos.x-70, boss.pos.y+50); ctx.closePath();
-  } else if (boss.shape === BossShape.PENTAGON) {
-    const sides = 5;
-    const radius = 75;
-    const extentX = radius * Math.sin(Math.PI * 2 / 5);
-    bounds = { left: x - extentX, top: y - radius, width: extentX * 2, height: radius * (1 + Math.cos(Math.PI / 5)) };
-    ctx.beginPath();
-    for (let i = 0; i < sides; i++) {
-        const angle = (i * 2 * Math.PI) / sides - Math.PI / 2;
-        const x = boss.pos.x + radius * Math.cos(angle);
-        const y = boss.pos.y + radius * Math.sin(angle);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    ctx.arc(x, y, bounds.width / 2, 0, Math.PI * 2);
+  } else {
+    const [first, ...rest] = getBossShellVertices(boss);
+    ctx.moveTo(x + first.x, y + first.y);
+    for (const vertex of rest) {
+      ctx.lineTo(x + vertex.x, y + vertex.y);
     }
     ctx.closePath();
-
   }
   
   const phase = reduceMotion ? Math.PI / 3 : x * 0.022 + y * 0.016;
   if (textured) {
-    ctx.drawImage(art, bounds.left, bounds.top, bounds.width, bounds.height);
+    ctx.drawImage(art, x + bounds.left, y + bounds.top, bounds.width, bounds.height);
   }
   if (!textured) outlineCrystal(ctx, x, y, halfWidth, color, glint, 2.1);
   if (!textured || !reduceMotion) {
@@ -823,21 +806,33 @@ const drawFlightTrail = (ctx: CanvasRenderingContext2D, entity: Entity, radius: 
   ctx.fill();
 };
 
-const comboEnergy = ['36 182 255', '46 194 255', '53 207 255', '62 224 255', '101 243 255', '255 167 51'];
-const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', '206 143 255', '221 159 255', '255 136 221'];
+export const ballComboColors = { blue: '36 182 255', violet: '206 143 255', gold: '255 167 51' };
+const comboEnergy = [ballComboColors.blue, '46 194 255', '53 207 255', '62 224 255', '101 243 255', ballComboColors.gold];
+const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', ballComboColors.violet, '221 159 255', '255 136 221'];
 const comboGlow = new WeakMap<Entity, { count: number; startedAt: number | null }>();
 
-export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean, crowded = false) => {
+interface BallAppearance {
+  energy: string;
+  rim: string;
+  glassEdge: string;
+  orbitScale: number;
+}
+
+export const drawBall = (
+  ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean,
+  crowded = false, appearance?: BallAppearance,
+) => {
   const radius = ball.radius ?? 0;
   if (!Number.isFinite(radius) || radius <= 0) return;
 
   const { x, y } = ball.pos;
   const combo = ball.bounceCount || 0;
   const tier = Math.min(5, Math.max(0, combo));
-  const energy = (ball.isEntangled ? entangledComboEnergy : comboEnergy)[tier];
-  const rim = ball.isEntangled ? '#ead5ff' : combo >= 5 ? '#fff0ae' : '#c8f7ff';
+  const energy = appearance?.energy ?? (ball.isEntangled ? entangledComboEnergy : comboEnergy)[tier];
+  const rim = appearance?.rim ?? (ball.isEntangled ? '#ead5ff' : combo >= 5 ? '#fff0ae' : '#c8f7ff');
+  const orbitScale = appearance?.orbitScale ?? 1;
   ctx.save();
-  if (!reduceMotion && !crowded) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
+  if (!reduceMotion && !crowded && !appearance) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
 
   const glow = comboGlow.get(ball) ?? { count: combo, startedAt: null };
   if (combo !== glow.count) {
@@ -847,7 +842,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   comboGlow.set(ball, glow);
 
   if (tier > 0) {
-    const haloRadius = radius + (tier === 5 ? 8 : 2 + tier);
+    const haloRadius = radius + (tier === 5 ? 8 : 2 + tier) * orbitScale;
     const halo = ctx.createRadialGradient(x, y, radius * 0.9, x, y, haloRadius);
     halo.addColorStop(0, `rgb(${energy} / ${tier === 5 ? 0.58 : 0.21 + tier * 0.065})`);
     halo.addColorStop(1, `rgb(${energy} / 0)`);
@@ -861,7 +856,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     const progress = (time - glow.startedAt) / (tier === 5 ? 260 : 170);
     if (progress >= 0 && progress < 1) {
       const spread = tier === 5 ? 11 : 5 + tier;
-      const ringRadius = radius + 1.5 + spread * progress;
+      const ringRadius = radius + (1.5 + spread * progress) * orbitScale;
       ctx.strokeStyle = `rgb(${energy} / ${(1 - progress) * (tier === 5 ? 0.95 : 0.72)})`;
       ctx.lineWidth = tier === 5 ? 2 : 1.2;
       ctx.beginPath();
@@ -871,7 +866,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   }
 
   ctx.shadowColor = `rgb(${energy} / 0.72)`;
-  ctx.shadowBlur = Math.min(radius * (tier === 5 ? 2 : 1.1 + tier * 0.13), 16);
+  ctx.shadowBlur = appearance ? 0 : Math.min(radius * (tier === 5 ? 2 : 1.1 + tier * 0.13), 16);
   ctx.strokeStyle = rim;
   ctx.lineWidth = Math.min(radius * (tier === 5 ? 0.25 : 0.17), tier === 5 ? 1.5 : 1.1);
 
@@ -891,7 +886,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     glass.addColorStop(0, '#f7ffff');
     glass.addColorStop(0.27, rim);
     glass.addColorStop(0.68, `rgb(${energy})`);
-    glass.addColorStop(1, ball.isEntangled ? '#6733bb' : combo >= 5 ? '#a34513' : '#124f9f');
+    glass.addColorStop(1, appearance?.glassEdge ?? (ball.isEntangled ? '#6733bb' : combo >= 5 ? '#a34513' : '#124f9f'));
     ctx.fillStyle = glass;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -904,12 +899,12 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
   if (ball.isEntangled) drawEntangledMarks(ctx, ball, radius);
   if (tier > 0) {
-    drawElectronOrbit(ctx, x, y, radius + 4, 0, Math.min(2, tier),
-      reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5);
+    drawElectronOrbit(ctx, x, y, radius + 4 * orbitScale, 0, Math.min(2, tier),
+      reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5, !appearance);
     for (let index = 0; index < tier - 2; index++) {
       const tilt = (index - 1) * Math.PI / 3;
-      drawElectronOrbit(ctx, x, y, radius + 10 + index, tilt, 1,
-        reduceMotion ? 0 : time, 0.5 + index * 2, 0.0065 + index * 0.0011, energy, rim, tier === 5);
+      drawElectronOrbit(ctx, x, y, radius + (10 + index) * orbitScale, tilt, 1,
+        reduceMotion ? 0 : time, 0.5 + index * 2, 0.0065 + index * 0.0011, energy, rim, tier === 5, !appearance);
     }
   }
   ctx.restore();
@@ -917,7 +912,8 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
 
 const drawElectronOrbit = (
   ctx: CanvasRenderingContext2D, x: number, y: number, width: number, tilt: number,
-  count: number, time: number, phaseOffset: number, speed: number, energy: string, rim: string, charged: boolean
+  count: number, time: number, phaseOffset: number, speed: number, energy: string, rim: string, charged: boolean,
+  softGlow: boolean,
 ) => {
   ctx.save();
   ctx.translate(x, y);
@@ -930,7 +926,7 @@ const drawElectronOrbit = (
   ctx.ellipse(0, 0, width, height, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.shadowColor = `rgb(${energy} / 0.85)`;
-  ctx.shadowBlur = charged ? 5 : 3;
+  ctx.shadowBlur = softGlow ? (charged ? 5 : 3) : 0;
   ctx.fillStyle = rim;
   for (let index = 0; index < count; index++) {
     const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * (speed + index * 0.0019);

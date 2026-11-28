@@ -1,4 +1,5 @@
 import { Boss, BossShape, Effect, Entity, Vector2D } from './types';
+import { captureBossDestruction, drawBossDestruction } from './battleBossDestruction';
 
 export function emitCrystalEffect(
   effects: Effect[], target: Entity | Boss, kind: 'hit' | 'weak' | 'break', source = target.pos,
@@ -18,12 +19,13 @@ export function emitCrystalEffect(
     position.x += dx * distance;
     position.y += dy * distance;
   }
-  const life = kind === 'break' ? (boss ? 1.74 : 0.94) : kind === 'weak' ? 0.71 : 0.40;
+  const life = kind === 'break' ? (boss ? 1.92 : 0.94) : kind === 'weak' ? 0.71 : 0.40;
   const size = kind === 'break' ? (boss ? Math.min(target.radius ?? 70, 84) : (target.radius ?? 18) * 1.22) : kind === 'weak' ? 29 : 16;
   effects.push({
     pos: position, vel: { x: 0, y: 0 }, size, life, initialLife: life,
     color: kind === 'weak' ? '#ffad30' : '#9560ff',
     crystal: { kind, heading, boss },
+    bossDestruction: kind === 'break' && boss ? captureBossDestruction(target) : undefined,
   });
 }
 
@@ -38,7 +40,6 @@ export function emitPaddleDestruction(effects: Effect[], pos: Vector2D, width: n
 
 const destructionColors = {
   minion: { primary: '#982dff', secondary: '#22e8ff', spark: '#cf87ff', white: '#effcff' },
-  boss: { primary: '#e21cff', secondary: '#22e5ff', spark: '#914dff', white: '#fff1fe' },
   paddle: { primary: '#ff197c', secondary: '#ff921f', spark: '#ff55bb', white: '#fff2dc' },
 };
 
@@ -100,8 +101,8 @@ function drawDestruction(
   remaining: number, reduced: boolean, crowded: boolean,
 ) {
   const paddle = crystal.kind === 'player-break';
-  const large = crystal.boss || paddle;
-  const palette = paddle ? destructionColors.paddle : crystal.boss ? destructionColors.boss : destructionColors.minion;
+  const large = paddle;
+  const palette = paddle ? destructionColors.paddle : destructionColors.minion;
   const size = effect.size;
   const progress = 1 - remaining;
   const spread = reduced ? 0.44 : 1 - (1 - progress * 0.94) ** 5;
@@ -194,6 +195,10 @@ export function drawCrystalEffect(
   const crystal = effect.crystal;
   if (!crystal || !effect.initialLife) return;
   const remaining = Math.min(1, effect.life / effect.initialLife);
+  if (effect.bossDestruction) {
+    drawBossDestruction(ctx, effect, effect.bossDestruction, remaining, reduceMotion, crowded);
+    return;
+  }
   if (crystal.kind === 'break' || crystal.kind === 'player-break') {
     drawDestruction(ctx, effect, crystal, remaining, reduceMotion, crowded);
     return;

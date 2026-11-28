@@ -52,12 +52,19 @@ export interface Effect {
   isRing?: boolean;
   abilityPulse?: { kind: AbilityPulseKind; heading: number };
   crystal?: { kind: 'hit' | 'weak' | 'break' | 'player-break'; heading: number; boss: boolean };
+  bossDestruction?: BossDestruction;
   energyShard?: boolean;
 }
 
 export interface WeakPoint {
   relPos: Vector2D;
   radius: number;
+}
+
+export interface BossDestruction {
+  shell: Pick<Boss, 'shape' | 'width' | 'height' | 'radius'>;
+  core: Vector2D;
+  facets: Array<{ start: Vector2D; end: Vector2D; x: number; y: number }>;
 }
 
 export interface Entity {

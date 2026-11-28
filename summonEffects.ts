@@ -1,4 +1,5 @@
-import { Rarity } from './types';
+import { Entity, Rarity } from './types';
+import { ballComboColors, drawBall } from './engineRenderer';
 
 const IMPACT = {
   R: { color: '55, 193, 255', accent: '102, 239, 255', reach: 0.53, kick: 5, rings: 2, rays: 22 },
@@ -6,9 +7,9 @@ const IMPACT = {
   SSR: { color: '255, 123, 26', accent: '255, 210, 89', reach: 0.99, kick: 18, rings: 5, rays: 92 },
 };
 
-const BLUE = [45, 176, 255];
-const PURPLE = [176, 58, 255];
-const ORANGE = [255, 125, 20];
+const BLUE = ballComboColors.blue.split(' ').map(Number);
+const PURPLE = ballComboColors.violet.split(' ').map(Number);
+const ORANGE = ballComboColors.gold.split(' ').map(Number);
 
 function chargeColor(rarity: Rarity, progress: number) {
   if (rarity === 'R') return BLUE.join(', ');
@@ -29,7 +30,9 @@ interface ObservationFrame {
   reduced: boolean;
 }
 
-export function drawObservation(ctx: CanvasRenderingContext2D, width: number, height: number, frame: ObservationFrame) {
+export function drawObservation(
+  ctx: CanvasRenderingContext2D, width: number, height: number, frame: ObservationFrame, orb: Entity,
+) {
   const { time, charge, flight, impact, rarity, eventPool, reduced } = frame;
   const kick = reduced || impact === null ? 0 : IMPACT[rarity].kick * (1 - impact) ** 5;
   const x = width / 2 + Math.sin((impact ?? 0) * 97) * kick;
@@ -77,6 +80,9 @@ export function drawObservation(ctx: CanvasRenderingContext2D, width: number, he
 
   const travel = flight === null ? 0 : 0.64 * flight + 0.36 * flight * flight;
   const y = launchY + (waveY - launchY) * travel;
+  const radius = 11 + energy * 9;
+  const orbitScale = radius / 10;
+  const highestTier = rarity === 'SSR' ? 5 : rarity === 'SR' ? 4 : 2;
   if (flight !== null && !reduced) {
     const tail = Math.min(height * 0.34, 74 + 180 * flight);
     const trail = ctx.createLinearGradient(0, y, 0, y + tail);
@@ -85,8 +91,8 @@ export function drawObservation(ctx: CanvasRenderingContext2D, width: number, he
     trail.addColorStop(1, `rgba(${color}, 0)`);
     ctx.fillStyle = trail;
     ctx.beginPath();
-    ctx.moveTo(x - 12, y);
-    ctx.lineTo(x + 12, y);
+    ctx.moveTo(x - radius * 0.48, y);
+    ctx.lineTo(x + radius * 0.48, y);
     ctx.lineTo(x, y + tail);
     ctx.closePath();
     ctx.fill();
@@ -110,51 +116,25 @@ export function drawObservation(ctx: CanvasRenderingContext2D, width: number, he
     if (charge > 0) {
       ctx.lineWidth = 2.4 + charge * 1.6;
       ctx.strokeStyle = `rgb(${orbColor})`;
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = reduced ? 0 : 12;
       ctx.beginPath();
-      ctx.arc(x, launchY, 23, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2);
+      ctx.arc(x, launchY, radius + 12 * orbitScale + 3, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2);
       ctx.stroke();
-      if (!reduced) {
-        ctx.globalAlpha = 0.35 + charge * 0.6;
-        const sparks = rarity === 'SSR' ? 23 : rarity === 'SR' ? 16 : 12;
-        for (let index = 0; index < sparks; index++) {
-          const angle = index * Math.PI * 2 / sparks + time * (0.0028 + index % 3 * 0.00065);
-          const inward = (time * (0.0026 + charge * 0.002) + index * 0.618) % 1;
-          const orbit = 24 + (34 + charge * 22) * (1 - inward);
-          const sparkX = x + Math.cos(angle) * orbit;
-          const sparkY = launchY + Math.sin(angle) * orbit * 0.75;
-          ctx.strokeStyle = index % 3 === 0 ? '#f8f3ff' : `rgb(${orbColor})`;
-          ctx.lineWidth = 0.9 + charge * 0.9;
-          ctx.beginPath();
-          ctx.moveTo(sparkX, sparkY);
-          ctx.lineTo(sparkX + Math.cos(angle) * (3 + charge * 9), sparkY + Math.sin(angle) * (3 + charge * 9));
-          ctx.stroke();
-        }
-      }
     }
     ctx.restore();
   }
 
-  const radius = 11 + energy * (reduced ? 6 : 11 + IMPACT[rarity].kick * 0.27);
-  const core = ctx.createRadialGradient(x - radius * 0.28, y - radius * 0.32, 0, x, y, radius);
-  core.addColorStop(0, '#f8fdff');
-  core.addColorStop(0.33, '#ffffff');
-  core.addColorStop(0.62, `rgb(${orbColor})`);
-  core.addColorStop(0.9, `rgba(${orbColor}, .82)`);
-  core.addColorStop(1, '#fff4e7');
-  if (!reduced) {
-    const auraSize = radius * (1.75 + energy * 0.58);
-    const aura = ctx.createRadialGradient(x, y, radius * 0.72, x, y, auraSize);
-    aura.addColorStop(0, `rgba(${orbColor}, ${0.43 + energy * 0.34})`);
-    aura.addColorStop(1, `rgba(${orbColor}, 0)`);
-    ctx.fillStyle = aura;
-    ctx.fillRect(x - auraSize, y - auraSize, auraSize * 2, auraSize * 2);
-  }
-  ctx.fillStyle = core;
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fill();
+  orb.pos.x = x;
+  orb.pos.y = y;
+  orb.radius = radius;
+  orb.bounceCount = Math.min(highestTier, Math.floor(energy * (highestTier + 0.55)));
+  const warm = rarity === 'SSR' && energy > 0.73;
+  const violet = rarity !== 'R' && energy >= 0.22 && !warm;
+  drawBall(ctx, orb, time, reduced, false, {
+    energy: orbColor.replace(/, /g, ' '),
+    rim: warm ? '#fff0ae' : violet ? '#ead5ff' : '#c8f7ff',
+    glassEdge: warm ? '#a34513' : violet ? '#6733bb' : '#124f9f',
+    orbitScale,
+  });
 }
 
 function drawImpact(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, progress: number, rarity: Rarity, reduced: boolean) {
