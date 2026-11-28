@@ -396,15 +396,10 @@
 }
 
 .battle-upgrade-panel {
-  position: relative;
-  isolation: isolate;
   width: min(100%, 28rem);
-  padding: clamp(1rem, 5vw, 1.75rem);
-  background: rgba(4, 16, 32, 0.91);
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  padding: clamp(0.75rem, 4vw, 1.25rem);
 }
 
-.battle-upgrade-panel::before,
 .battle-upgrade-card::before {
   content: '';
   position: absolute;
@@ -412,11 +407,6 @@
   inset: 0;
   pointer-events: none;
   border: solid transparent;
-}
-
-.battle-upgrade-panel::before {
-  border-width: 24px;
-  border-image: url("./img/quantum-upgrade-window-frame.webp") 68 stretch;
 }
 
 .battle-upgrade-title {
@@ -438,6 +428,9 @@
 
 .battle-upgrade-card {
   --upgrade-accent: #d0e5fa;
+  --upgrade-flare: 0.22;
+  --upgrade-glow: 3px;
+  --upgrade-travel: 8px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -452,6 +445,7 @@
   background: transparent;
   border: 0;
   overflow-wrap: anywhere;
+  animation: upgrade-card-entry 320ms ease-out var(--upgrade-entry-delay) backwards;
 }
 
 .battle-upgrade-card::before {
@@ -462,16 +456,25 @@
 
 .battle-upgrade-card[data-rarity="UNCOMMON"] {
   --upgrade-accent: #a6d2ff;
+  --upgrade-flare: 0.35;
+  --upgrade-glow: 6px;
+  --upgrade-travel: 12px;
   --upgrade-frame-filter: sepia(1) saturate(2.4) hue-rotate(165deg);
 }
 
 .battle-upgrade-card[data-rarity="RARE"] {
   --upgrade-accent: #d9bbff;
+  --upgrade-flare: 0.52;
+  --upgrade-glow: 10px;
+  --upgrade-travel: 16px;
   --upgrade-frame-filter: sepia(1) saturate(2.2) hue-rotate(228deg);
 }
 
 .battle-upgrade-card[data-rarity="ULTRA"] {
   --upgrade-accent: #ffe0a0;
+  --upgrade-flare: 0.75;
+  --upgrade-glow: 15px;
+  --upgrade-travel: 20px;
   --upgrade-frame-filter: sepia(1) saturate(2);
 }
 
@@ -482,6 +485,7 @@
 .battle-upgrade-card:focus-visible {
   outline: 2px solid #a5f3fc;
   outline-offset: 2px;
+  animation: none;
 }
 
 .battle-upgrade-card:active {
@@ -570,5 +574,57 @@
 @container (max-width: 14.99rem) {
   .battle-upgrade-card-art {
     background-image: none;
+  }
+}
+
+.battle-upgrade-options[data-confirming="true"] .battle-upgrade-card {
+  pointer-events: none;
+  animation: none;
+  transition: opacity 160ms ease-out;
+}
+
+.battle-upgrade-options[data-confirming="true"] .battle-upgrade-card[data-selected="false"] {
+  opacity: 0.42;
+}
+
+.battle-upgrade-options[data-confirming="true"] .battle-upgrade-card[data-selected="true"] {
+  outline: 1px solid var(--upgrade-accent);
+  outline-offset: 2px;
+  animation: upgrade-card-confirm 360ms ease-out both;
+}
+
+@keyframes upgrade-card-entry {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(var(--upgrade-travel));
+  }
+  52% {
+    visibility: visible;
+    opacity: 1;
+    filter: drop-shadow(0 0 var(--upgrade-glow) color-mix(in srgb, var(--upgrade-accent) calc(var(--upgrade-flare) * 100%), transparent));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes upgrade-card-confirm {
+  30% {
+    transform: scale(1.025);
+    filter: brightness(1.15) drop-shadow(0 0 var(--upgrade-glow) var(--upgrade-accent));
+  }
+  to {
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px var(--upgrade-accent));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-upgrade-card,
+  .battle-upgrade-options[data-confirming="true"] .battle-upgrade-card {
+    animation: none;
+    transition: none;
   }
 }

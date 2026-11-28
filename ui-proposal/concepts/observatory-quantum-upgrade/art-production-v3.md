@@ -1,10 +1,10 @@
 # 量子強化 v3 實裝素材
 
-以核可的簡化斜角視窗與三張卡作為參考。底圖沿用原觀測站。文字、稀有度、目前等級和上限由正式資料帶入，整張卡可點。
+以核可的 v3 卡片作為參考。遊戲畫面呈現獨立標題和卡片。底圖沿用原觀測站。文字、稀有度、目前等級和上限由正式資料帶入，整張卡可點。
 
 | 正式檔案 | 尺寸 | 掛接 |
 | --- | --- | --- |
-| quantum-upgrade-window-frame.webp | 960 × 284 | 四邊各切 68 px，畫面端件 24 CSS px |
+| quantum-upgrade-window-frame.webp | 960 × 284 | 先前實裝的外視窗框，保留為美術參考 |
 | quantum-upgrade-card-frame.webp | 960 × 180 | 四邊各切 48 px，畫面端件 15 CSS px |
 | quantum-upgrade-attack.webp | 320 × 193 | 攻擊強化，右下 |
 | quantum-upgrade-orbit.webp | 320 × 159 | 反射擴張，右下 |

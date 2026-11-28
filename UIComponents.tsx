@@ -127,8 +127,17 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
   </div>
 );
 
-export const UpgradeCard: React.FC<{ pu: PowerUp, count: number, onSelect: () => void }> = ({ pu, count, onSelect }) => (
-  <button type="button" onClick={onSelect} className="battle-upgrade-card" data-rarity={pu.rarity} data-upgrade={pu.id}>
+export const UpgradeCard: React.FC<{
+  pu: PowerUp;
+  count: number;
+  index: number;
+  locked: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}> = ({ pu, count, index, locked, selected, onSelect }) => (
+  <button type="button" onClick={onSelect} className="battle-upgrade-card"
+    data-rarity={pu.rarity} data-upgrade={pu.id} data-selected={selected}
+    aria-disabled={locked} style={{ '--upgrade-entry-delay': `${index * 125}ms` } as React.CSSProperties}>
     <span className="battle-upgrade-card-art" aria-hidden="true" />
     <span className="battle-upgrade-card-header">
       <span className="battle-upgrade-name">{pu.name}</span>

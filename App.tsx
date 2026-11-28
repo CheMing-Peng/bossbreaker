@@ -42,6 +42,7 @@ const App: React.FC = () => {
   const leaveButton = useRef<HTMLButtonElement>(null);
   const [playerState, setPlayerState] = useState<Player | null>(null);
   const [powerUpOptions, setPowerUpOptions] = useState<PowerUp[]>([]);
+  const [selectedPowerUp, setSelectedPowerUp] = useState<PowerUp | null>(null);
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
   const [showConfirmMenu, setShowConfirmMenu] = useState(false);
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
@@ -239,15 +240,25 @@ const App: React.FC = () => {
   }, [level, currentChar]);
 
   const selectPowerUp = (pu: PowerUp) => {
-    if (!playerState || upgradeSelected.current) return;
+    if (status !== GameStatus.SELECTING_POWERUP || !playerState || upgradeSelected.current) return;
     upgradeSelected.current = true;
-    const newState = { ...playerState };
-    pu.effect(newState);
-    setPowerUpCounts(prev => ({ ...prev, [pu.id]: (prev[pu.id] || 0) + 1 }));
-    setPlayerState(newState);
-    setLevel(prev => prev + 1);
-    setStatus(GameStatus.PLAYING);
+    setSelectedPowerUp(pu);
   };
+
+  useEffect(() => {
+    if (status !== GameStatus.SELECTING_POWERUP || !playerState || !selectedPowerUp) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => {
+      const newState = { ...playerState, attrs: { ...playerState.attrs } };
+      selectedPowerUp.effect(newState);
+      setPowerUpCounts(prev => ({ ...prev, [selectedPowerUp.id]: (prev[selectedPowerUp.id] || 0) + 1 }));
+      setPlayerState(newState);
+      setLevel(prev => prev + 1);
+      setSelectedPowerUp(null);
+      setStatus(GameStatus.PLAYING);
+    }, reducedMotion ? 120 : 380);
+    return () => window.clearTimeout(timer);
+  }, [playerState, selectedPowerUp, status]);
 
   const handleSummon = (count: number, poolType: PoolType = PoolType.STANDARD) => {
     const cost = count === 1 ? SUMMON_COST_SINGLE : SUMMON_COST_TEN;
@@ -569,8 +580,11 @@ const App: React.FC = () => {
         {hasCompletedTutorial && status === GameStatus.SELECTING_POWERUP && (
           <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog battle-dialog--upgrade allow-scroll-y"><div className="battle-dialog-panel battle-upgrade-panel">
             <h2 id="upgrade-title" className="battle-upgrade-title">量子強化</h2>
-            <div className="battle-upgrade-options">
-                {powerUpOptions.map(pu => <UpgradeCard key={pu.id} pu={pu} count={powerUpCounts[pu.id] || 0} onSelect={() => selectPowerUp(pu)} />)}
+            <div className="battle-upgrade-options" data-confirming={selectedPowerUp !== null}>
+              {powerUpOptions.map((pu, index) => (
+                <UpgradeCard key={pu.id} pu={pu} count={powerUpCounts[pu.id] || 0} index={index}
+                  locked={selectedPowerUp !== null} selected={selectedPowerUp?.id === pu.id} onSelect={() => selectPowerUp(pu)} />
+              ))}
             </div>
           </div></div>
         )}
