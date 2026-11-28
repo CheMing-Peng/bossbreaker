@@ -248,17 +248,22 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       )}
 
       {state === GachaState.SHOWCASE && currentChar && (
-        <div className="summon-reveal" data-transition={isGlitching}>
+        <div className="summon-reveal" data-transition={isGlitching} data-rarity={currentChar.rarity}>
           <div className="summon-reveal-art">
             <span aria-hidden="true">{currentChar.emoji}</span>
             {currentChar.fullArt && <img key={currentChar.id} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
           </div>
-          <div className="summon-reveal-actions">
-            <p aria-live="polite" aria-label={`${currentChar.rarity} ${currentChar.name}，第 ${currentIndex + 1} 張，共 ${resultsQueue.length} 張`}>
-              {currentIndex + 1} / {resultsQueue.length}
-            </p>
-            <button type="button" className="summon-reveal-skip"
-              onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
+          <div className="summon-portrait-footer allow-scroll-y">
+            <div className="summon-portrait-copy" aria-live="polite">
+              <span className="archive-rarity">{currentChar.rarity}</span>
+              <strong>{currentChar.name}</strong>
+              <span>{currentChar.description}</span>
+            </div>
+            <div className="summon-reveal-actions">
+              <p>{currentIndex + 1} / {resultsQueue.length}</p>
+              <button type="button" className="summon-reveal-skip"
+                onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
+            </div>
           </div>
         </div>
       )}

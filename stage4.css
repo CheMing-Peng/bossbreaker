@@ -364,9 +364,39 @@
 .summon-reveal-art img,
 .summon-result-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .summon-reveal[data-transition="true"] .summon-reveal-art { opacity: 0.72; }
-.summon-reveal-actions {
+.summon-portrait-footer {
   position: absolute;
-  inset: auto var(--panel-inline) var(--bottom-space);
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 47%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem var(--panel-inline) var(--bottom-space);
+  background: linear-gradient(transparent, #03091cdb 34%, #03091cf5 86%);
+  text-align: left;
+}
+.summon-portrait-copy {
+  display: grid;
+  gap: 0.15em;
+  color: #e4effc;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 5px #020614;
+}
+.summon-portrait-copy strong { color: #fff; font-size: clamp(1em, 5vw, 1.35em); }
+.summon-portrait-copy > span:last-child { font-size: 0.875em; }
+.summon-portrait-confirm {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  color: #f2f8ff;
+  background: #0b1c34cb;
+  border: 1px solid #7695bf;
+  border-radius: 6px;
+  font-weight: 800;
+}
+.summon-reveal-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;

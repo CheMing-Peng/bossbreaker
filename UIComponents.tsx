@@ -102,11 +102,20 @@ export const SummonOverlay: React.FC<{
         </div>
       ) : singleResult ? (
         <button type="button" ref={confirm} className="summon-single-result"
-          onClick={closeResults} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}>
+          onClick={closeResults} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}
+          aria-describedby="summon-single-description" data-rarity={singleResult.rarity}>
           {singleResult.fullArt && (
             <img className="summon-result-backdrop" src={singleResult.fullArt} alt=""
               onError={event => { event.currentTarget.hidden = true; }} />
           )}
+          <span className="summon-portrait-footer allow-scroll-y">
+            <span className="summon-portrait-copy">
+              <span className="archive-rarity">{singleResult.rarity}</span>
+              <strong>{singleResult.name}</strong>
+              <span id="summon-single-description">{singleResult.description}</span>
+            </span>
+            <span className="summon-portrait-confirm" aria-hidden="true">確認結果</span>
+          </span>
         </button>
       ) : (
         <div className="summon-results">
