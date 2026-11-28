@@ -160,23 +160,17 @@ export const RosterOverlay: React.FC<{
   const timer = useRef<number | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const closeDetail = useRef<HTMLButtonElement>(null);
-  const identity = useRef<HTMLElement>(null);
-  const detail = useRef<HTMLDivElement>(null);
 
   const owned = selected ? collection[selected.id] || 0 : 0;
   const stars = selected ? breakthroughs[selected.id] || 0 : 0;
   const record = selected ? records[selected.id] : undefined;
-  const holo = !!(owned && selected?.rarity === 'SSR' && selected.fullArt);
 
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
 
   useLayoutEffect(() => {
-    if (selected && detail.current && identity.current) {
-      detail.current.scrollTop = identity.current.offsetTop;
-      closeDetail.current?.focus({ preventScroll: true });
-    }
+    if (selected) closeDetail.current?.focus({ preventScroll: true });
   }, [selected]);
 
   const backToList = () => {
@@ -237,26 +231,20 @@ export const RosterOverlay: React.FC<{
       {selected && (
         <div className="archive-detail" role="region" aria-label={selected.name}
           onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); backToList(); } }}>
+          <div className="archive-detail-backdrop" aria-hidden="true">
+            {owned ? <AgentPortrait character={selected} /> : <span className="archive-restricted-mark">{selected.emoji}</span>}
+          </div>
           <button type="button" ref={closeDetail} className="archive-close archive-close--fixed menu-control"
             onClick={backToList} aria-label="返回角色列表">✕</button>
-          <div className="archive-detail-scroll allow-scroll-y" ref={detail}>
-            {holo && (
-              <section className="archive-holo" aria-label="全像立繪">
-                <AgentPortrait character={selected} />
-              </section>
-            )}
-            <section ref={identity} className="archive-identity" aria-label="身分中心">
-              {owned ? <AgentPortrait character={selected} /> : <span className="archive-restricted-mark" aria-hidden="true">{selected.emoji}</span>}
-              {holo && <p className="archive-holo-hint">⌃ 全像立繪</p>}
-              <div className="archive-identity-copy menu-frame" data-rarity={selected.rarity}>
+          <div className="archive-detail-scroll allow-scroll-y" tabIndex={0} aria-label="角色資訊，可向下捲動">
+            <section className="archive-data" aria-label="角色資訊與數據檔案">
+              {owned > 0 && <p className="archive-portrait-hint">⌄ 向下捲動查看立繪</p>}
+              <header className="archive-identity-copy menu-frame" data-rarity={selected.rarity}>
                 <span className="archive-rarity">{selected.rarity}</span>
                 <h3>{selected.name}</h3>
                 <p>{owned ? selected.description : '權限不足。取得此代理人後可查看完整檔案。'}</p>
-              </div>
-              <p className="archive-data-hint">⌄ 數據檔案</p>
-            </section>
-            <section className="archive-data" aria-label="數據檔案">
-              <h3>數據檔案</h3>
+              </header>
+              <h4 className="archive-data-title">數據檔案</h4>
               {owned ? (
                 <>
                   <dl className="archive-metrics">
@@ -290,6 +278,7 @@ export const RosterOverlay: React.FC<{
               )}
               <p className="archive-end">檔案末端</p>
             </section>
+            {owned > 0 && <div className="archive-portrait-space" aria-hidden="true" />}
           </div>
         </div>
       )}

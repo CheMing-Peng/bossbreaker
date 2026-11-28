@@ -45,7 +45,7 @@
 .archive-header h2,
 .summon-results h2,
 .summon-idle-scene h2,
-.archive-data h3 {
+.archive-data-title {
   margin: 0;
   color: #e1f5ff;
   font-size: clamp(1.1rem, 6vw, 1.8rem);
@@ -179,40 +179,29 @@
 .archive-detail-scroll {
   position: relative;
   height: 100%;
-  scroll-snap-type: y proximity;
 }
 
-.archive-holo,
-.archive-identity,
+.archive-detail-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.archive-detail-backdrop .agent-portrait img { object-position: center 22%; }
+.archive-portrait-space { height: 100%; pointer-events: none; }
+
 .archive-data {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  scroll-snap-align: start;
+  gap: clamp(0.5rem, 3vw, 1rem);
   padding: calc(var(--top-space) + 50px) var(--panel-inline) var(--bottom-space);
-}
-
-.archive-holo .agent-portrait { inset: calc(var(--top-space) + 50px) 0 var(--bottom-space); }
-.archive-holo .agent-portrait img { object-fit: contain; object-position: center; }
-.archive-identity { isolation: isolate; justify-content: flex-end; gap: 0.75rem; }
-.archive-identity > .agent-portrait { z-index: -2; }
-.archive-identity > .agent-portrait img {
-  opacity: 0.9;
-  object-fit: contain;
-  object-position: center top;
-}
-.archive-identity::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(0deg, #031023 5%, #041125a0 30%, transparent 67%);
+  background: linear-gradient(#040e23a8, #040e2338 80%, transparent);
 }
 
 .archive-restricted-mark {
   position: absolute;
-  z-index: -2;
   inset: 0;
   display: grid;
   place-items: center;
@@ -221,14 +210,14 @@
   filter: grayscale(1);
 }
 
-.archive-holo-hint {
-  position: absolute;
-  top: calc(var(--top-space) + 50px);
-  left: var(--panel-inline);
+.archive-portrait-hint,
+.archive-data-title,
+.archive-end {
+  color: #e2f4ff;
+  text-shadow: 0 1px 4px #020614, 0 0 9px #020614;
 }
 
-.archive-holo-hint,
-.archive-data-hint { color: #d1eaff; font-weight: 700; text-shadow: 0 1px 5px #000; }
+.archive-portrait-hint { font-size: 0.85em; text-align: center; }
 
 .archive-identity-copy,
 .archive-sync,
@@ -244,7 +233,6 @@
 }
 
 .archive-rarity { color: var(--rarity-light, #b6ddff); font-weight: 800; }
-.archive-data { gap: clamp(0.5rem, 3vw, 1rem); }
 .archive-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
