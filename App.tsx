@@ -31,6 +31,7 @@ const App: React.FC = () => {
   const [isReplayingStory, setIsReplayingStory] = useState(false);
   const showTutorial = hasCompletedTutorial === false || isReplayingStory;
   const [status, setStatus] = useState<GameStatus>(GameStatus.MENU);
+  const [showDefeatResult, setShowDefeatResult] = useState(false);
   const [bgMode, setBgMode] = useState<BackgroundMode>(BackgroundMode.IDLE);
   const [warpAlpha, setWarpAlpha] = useState(0);
   const [level, setLevel] = useState(1);
@@ -73,6 +74,16 @@ const App: React.FC = () => {
   const scrollLeftStartMenu = useRef(0);
 
   useEffect(() => () => warpTimers.current.forEach(timer => window.clearTimeout(timer)), []);
+
+  useEffect(() => {
+    if (status !== GameStatus.GAMEOVER) {
+      setShowDefeatResult(false);
+      return;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => setShowDefeatResult(true), reduced ? 160 : 320);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   useLayoutEffect(() => {
     const carousel = scrollRef.current;
@@ -586,7 +597,7 @@ const App: React.FC = () => {
           </div></div>
         )}
 
-        {hasCompletedTutorial && status === GameStatus.GAMEOVER && (
+        {hasCompletedTutorial && status === GameStatus.GAMEOVER && showDefeatResult && (
           <div role="dialog" aria-modal="true" aria-labelledby="result-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog absolute inset-0 z-[110] allow-scroll-y"><div className="menu-frame battle-dialog-panel text-center">
             <h2 id="result-title" className="text-4xl font-black mb-3 text-red-500 italic uppercase">任務失敗</h2>
             <div className="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 w-full mb-5 scifi-border">
