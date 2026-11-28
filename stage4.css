@@ -345,7 +345,7 @@
 
 .summon-hold {
   position: absolute;
-  inset: auto 1rem 7.8rem;
+  inset: auto 1rem calc(min(100px, 19%) + 2.4rem);
   color: #cdf3ff;
   text-shadow: 0 1px 6px #000;
   text-align: center;
@@ -361,8 +361,9 @@
   gap: 0.6rem;
   padding: var(--top-space) var(--panel-inline) var(--bottom-space);
   text-align: center;
-  background: #050b1deb;
+  background: radial-gradient(ellipse at 50% 17%, color-mix(in srgb, var(--rarity-light, #b6ddff) 18%, transparent), transparent 54%), #050b1deb;
   overflow: auto;
+  animation: summon-resolve 300ms ease-out both;
 }
 
 .summon-reveal-art { position: relative; display: grid; place-items: center; min-height: 0; font-size: 4rem; }
@@ -380,12 +381,18 @@
 .summon-result-name { text-align: center; font-size: 0.9em; }
 .summon-results[data-single="true"] .summon-result-grid { grid-template-columns: minmax(0, 1fr); }
 .summon-results[data-single="true"] .summon-result-card { min-height: clamp(160px, 54vh, 480px); }
-.summon-results[data-single="true"] .agent-portrait img { object-fit: contain; object-position: center; }
+.summon-results[data-single="true"] .agent-portrait img { object-position: center 24%; }
 
 .agent-portrait img[hidden],
 .summon-reveal-art img[hidden] { display: none; }
 
+@keyframes summon-resolve {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .archive-detail-scroll { scroll-behavior: auto; }
+  .summon-reveal { animation: none; }
   .summon-reveal[data-transition="true"] .summon-reveal-art { opacity: 1; }
 }

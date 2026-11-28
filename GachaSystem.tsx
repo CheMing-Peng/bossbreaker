@@ -1,9 +1,9 @@
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { GachaState, Vector2D, Rarity, Effect, PoolType } from './types';
+import { GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
-import { drawBall } from './engineRenderer';
+import { drawObservation } from './summonEffects';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => Character[] | undefined;
@@ -14,10 +14,9 @@ interface GachaSystemProps {
 }
 
 const GACHA_CHARGE_TIME = 1000; // 1秒蓄力
-const WAVE_COLORS = {
-  blue: { h: 210, s: 95, l: 55 },
-  purple: { h: 275, s: 85, l: 60 }
-};
+const FLIGHT_TIME = 540;
+const IMPACT_TIME = 740;
+const STATIC_IMPACT_TIME = 300;
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -40,25 +39,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const [isCharging, setIsCharging] = useState(false);
   const chargeStartRef = useRef<number | null>(null);
 
-  const requestRef = useRef<number>(null);
-  const effectsRef = useRef<Effect[]>([]);
+  const flightStartedAt = useRef<number | null>(null);
+  const impactStartedAt = useRef<number | null>(null);
   const preloadedImages = useRef<Record<string, HTMLImageElement>>({});
-  
-  const ballRef = useRef<{ pos: Vector2D; vel: Vector2D; active: boolean }>({
-    pos: { x: 0, y: 0 },
-    vel: { x: 0, y: 0 },
-    active: false
-  });
-  
-  const barRef = useRef({
-    y: 100,
-    width: 0,
-    height: 80,
-    frozen: false,
-    flash: 0,
-    shakeIntensity: 0,
-    hitRarity: 'R' as Rarity
-  });
 
   const maxRarityInPull = useMemo(() => {
     if (resultsQueue.length === 0) return 'R';
@@ -91,57 +74,19 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     }
   }, [state]);
 
-  const createParticles = (x: number, y: number, color: string, count: number, speed: number) => {
-    for (let i = 0; i < count; i++) {
-      effectsRef.current.push({
-        pos: { x, y },
-        vel: { x: (Math.random() - 0.5) * speed, y: (Math.random() - 0.5) * speed },
-        life: 1.0,
-        initialLife: 1.0,
-        color: color,
-        size: 2 + Math.random() * 4
-      });
-    }
-  };
-
-  const handleHit = useCallback(() => {
+  const handleHit = useCallback((time: number) => {
+    if (impactStartedAt.current !== null) return;
+    impactStartedAt.current = time;
     setState(GachaState.HIT);
-    barRef.current.frozen = true;
-    barRef.current.flash = 1.0;
-    barRef.current.shakeIntensity = reduceMotion.matches ? 0 : 1;
-    barRef.current.hitRarity = maxRarityInPull;
-
-    const hitX = ballRef.current.pos.x;
-    const hitY = barRef.current.y + barRef.current.height / 2;
-    const impactColor = maxRarityInPull === 'SSR' ? '#fbbf24' : maxRarityInPull === 'SR' ? '#a855f7' : '#3b82f6';
-    
-    createParticles(hitX, hitY, '#fff', reduceMotion.matches ? 4 : 40, 30);
-    createParticles(hitX, hitY, impactColor, reduceMotion.matches ? 6 : 60, 25);
-    ballRef.current.active = false;
-
-    if (maxRarityInPull === 'SSR') {
-      effectsRef.current.push({ pos: { x: hitX, y: hitY }, vel: { x: 0, y: 0 }, life: 2.5, initialLife: 2.5, color: '#fbbf24', size: 200, isRing: true });
-    } else if (maxRarityInPull === 'SR') {
-      effectsRef.current.push({ pos: { x: hitX, y: hitY }, vel: { x: 0, y: 0 }, life: 1.8, initialLife: 1.8, color: '#a855f7', size: 120, isRing: true });
-    } else {
-      effectsRef.current.push({ pos: { x: hitX, y: hitY }, vel: { x: 0, y: 0 }, life: 1.0, initialLife: 1.0, color: '#3b82f6', size: 60, isRing: true });
-    }
-
     transitionTimer.current = window.setTimeout(() => {
       transitionTimer.current = null;
       setState(GachaState.SHOWCASE);
-      setCurrentIndex(0);
-    }, reduceMotion.matches ? 360 : 1200);
-  }, [maxRarityInPull, reduceMotion]);
+    }, reduceMotion.matches ? STATIC_IMPACT_TIME : IMPACT_TIME);
+  }, [reduceMotion]);
 
-  const fireBall = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    ballRef.current = {
-      pos: { x: canvas.width / 2, y: canvas.height - 100 },
-      vel: { x: 0, y: -30 }, 
-      active: true
-    };
+  const fireBall = useCallback((time: number) => {
+    if (flightStartedAt.current !== null) return;
+    flightStartedAt.current = time;
     setIsCharging(false);
     chargeStartRef.current = null;
     setState(GachaState.IN_FLIGHT);
@@ -184,110 +129,43 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   useEffect(() => {
     if (state === GachaState.IDLE || state === GachaState.SHOWCASE) return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    let width = 0;
+    let height = 0;
+    let animation = 0;
     const resize = () => {
-      const width = canvas.offsetWidth;
-      const height = canvas.offsetHeight;
-      if (!width || !height) return;
-      if (ballRef.current.active && canvas.height) {
-        ballRef.current.pos.x = width / 2;
-        ballRef.current.pos.y *= height / canvas.height;
-      }
-      canvas.width = width;
-      canvas.height = height;
-      barRef.current.width = canvas.width;
-      barRef.current.y = Math.round(canvas.height / 6) - barRef.current.height / 2;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
 
     const update = (time: number) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const centerX = canvas.width / 2;
-      const motionTime = reduceMotion.matches ? 0 : time;
+      const reduced = reduceMotion.matches;
+      const charge = chargeStartRef.current === null ? 0 : Math.min(1, (time - chargeStartRef.current) / GACHA_CHARGE_TIME);
+      const flight = flightStartedAt.current === null ? null :
+        Math.min(1, (time - flightStartedAt.current) / (reduced ? 260 : FLIGHT_TIME));
+      const impact = impactStartedAt.current === null ? null :
+        Math.min(1, (time - impactStartedAt.current) / (reduced ? STATIC_IMPACT_TIME : IMPACT_TIME));
 
-      let chargeProgress = 0;
-      if (isCharging && state === GachaState.READY && chargeStartRef.current) {
-        chargeProgress = Math.min(1.0, (time - chargeStartRef.current) / GACHA_CHARGE_TIME);
-        if (chargeProgress >= 1.0) fireBall();
-      }
-
-      effectsRef.current.forEach((eff, idx) => {
-        eff.pos.x += eff.vel.x; eff.pos.y += eff.vel.y;
-        eff.life -= eff.isRing ? 0.015 : 0.025;
-        if (eff.life <= 0) { effectsRef.current.splice(idx, 1); return; }
-        ctx.save();
-        ctx.globalAlpha = Math.min(1.0, eff.life);
-        if (eff.isRing) {
-          const progress = 1 - (eff.life / (eff.initialLife || 1.0));
-          const radius = progress * eff.size * 3.5;
-          ctx.beginPath(); ctx.arc(eff.pos.x, eff.pos.y, radius, 0, Math.PI * 2);
-          ctx.strokeStyle = eff.color; ctx.lineWidth = 6 * (eff.life / (eff.initialLife || 1.0));
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = eff.color; ctx.fillRect(eff.pos.x - eff.size/2, eff.pos.y - eff.size/2, eff.size, eff.size);
-        }
-        ctx.restore();
-      });
-
-      const { y, width, height, frozen, flash, shakeIntensity, hitRarity } = barRef.current;
-      const xStart = (canvas.width - width) / 2;
-      ctx.save();
-      const waveCount = 5;
-      for (let j = 0; j < waveCount; j++) {
-        ctx.beginPath();
-        if (frozen) {
-          const color = hitRarity === 'SSR' ? '#fbbf24' : hitRarity === 'SR' ? '#a855f7' : '#3b82f6';
-          ctx.strokeStyle = color; ctx.lineWidth = 3 + Math.random() * 3 * shakeIntensity;
-          if (flash > 0) { ctx.shadowBlur = 60 * flash; ctx.shadowColor = color; }
-        } else {
-          const h = (j % 2 === 0 ? WAVE_COLORS.blue.h : WAVE_COLORS.purple.h) + Math.sin(motionTime * 0.0004 + j) * 15;
-          const s = 80 + Math.sin(motionTime * 0.0012 + j) * 15;
-          ctx.strokeStyle = `hsl(${h}, ${s}%, 60%)`; ctx.lineWidth = 1.2 + j * 0.4;
-          ctx.globalAlpha = 0.3 + Math.sin(motionTime * 0.001 + j) * 0.2;
-        }
-        for (let i = 0; i <= width; i += 6) {
-          let waveY = frozen 
-            ? y + height / 2 + (Math.random() - 0.5) * 16 * shakeIntensity
-            : y + height / 2 + Math.sin(i * (0.008 + j * 0.005) + (j * 0.7 + motionTime * 0.0025)) * ((6 + j * 4) * (0.7 + Math.sin(motionTime * 0.0006 + j * 1.5) * 0.5));
-          if (i === 0) ctx.moveTo(xStart + i, waveY); else ctx.lineTo(xStart + i, waveY);
-        }
-        ctx.stroke();
-      }
-      if (flash > 0) barRef.current.flash -= 0.02;
-      if (barRef.current.shakeIntensity > 0) barRef.current.shakeIntensity -= 0.015;
-      ctx.restore();
-
-      if (ballRef.current.active) {
-        const ball = ballRef.current;
-        ball.pos.x += ball.vel.x; ball.pos.y += ball.vel.y;
-        if (state === GachaState.IN_FLIGHT && ball.pos.y <= y + height / 2) handleHit();
-        else drawBall(ctx, { pos: ball.pos, vel: ball.vel, radius: 11 }, time, reduceMotion.matches);
-        if (!reduceMotion.matches) createParticles(ball.pos.x, ball.pos.y, 'rgba(255,255,255,0.4)', 1, 5);
-      } else if (state === GachaState.READY) {
-        const pos = { x: centerX, y: canvas.height - 100 };
-        drawBall(ctx, { pos, vel: { x: 0, y: 0 }, radius: 11 }, time, reduceMotion.matches);
-        if (isCharging) {
-          ctx.save();
-          ctx.strokeStyle = '#a7e9ff';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, 19, -Math.PI / 2, -Math.PI / 2 + chargeProgress * Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-      requestRef.current = requestAnimationFrame(update);
+      drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
+        rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced });
+      if (state === GachaState.READY && charge >= 1) fireBall(time);
+      if (state === GachaState.IN_FLIGHT && flight === 1) handleHit(time);
+      animation = requestAnimationFrame(update);
     };
-    requestRef.current = requestAnimationFrame(update);
+    animation = requestAnimationFrame(update);
     return () => {
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      cancelAnimationFrame(animation);
       observer.disconnect();
     };
-  }, [state, handleHit, isCharging, fireBall, reduceMotion]);
+  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool]);
 
   const startSummon = (count: number) => {
     if (pullStarted.current) return;
@@ -304,7 +182,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       });
       setResultsQueue(res);
       setCurrentIndex(0);
-      barRef.current.frozen = false; barRef.current.flash = 0; barRef.current.shakeIntensity = 0; ballRef.current.active = false;
+      flightStartedAt.current = null;
+      impactStartedAt.current = null;
       setState(GachaState.READY);
     }
   };
