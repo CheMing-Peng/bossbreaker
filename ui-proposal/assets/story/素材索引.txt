@@ -4,6 +4,11 @@ world-overlap-background.png
 由開場概念稿經 ImageGen 去除旁白與 SKIP 生成的乾淨底圖。
 整幅等比裁切，保留中央閱讀淨空。旁白與 SKIP 由程式覆蓋。
 
+../../../img/story-newton-portrait.png
+來源為 art-archive/newton/替換前-2026-11-26/newton-ssr-new-composition.png。
+內建 ImageGen 依舊稿移除天空、建築與髮束間背景，保留神情、藍紫馬尾與金邊服裝，裁成透明上半身。
+僅在牛頓具名對話時顯示，靠對話框左緣等比縮放，下緣壓在框後 52 CSS px。頭部及臉部留在框上方，尺寸隨窄屏和短屏縮放。
+
 story-layers.css
 劇情對話框、說話者標籤與 TAP 的 CSS 母稿，由 index.css 匯入，執行時由 AVGDialog 接入。
 

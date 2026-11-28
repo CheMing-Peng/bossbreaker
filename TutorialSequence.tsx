@@ -4,6 +4,7 @@ import GameContainer from './GameContainer';
 import { BackgroundMode, Player } from './types';
 import { CHARACTERS } from './registryCharacters';
 import { INITIAL_ATTRS } from './constants';
+import newtonStoryPortrait from './img/story-newton-portrait.png';
 
 // ==========================================
 // 腳本動作與條件定義
@@ -208,17 +209,22 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
 ];
 
 const AVGDialog: React.FC<{ speaker: string, text: string, isTypingDone: boolean, onTypingComplete: () => void }> = ({ speaker, text, isTypingDone, onTypingComplete }) => (
-  <div className="story-dialog z-[300] shadow-2xl">
-    {speaker && (
-      <div className="story-dialog__speaker font-black" data-speaker={speaker === '系統' ? 'system' : 'agent'}>
-        {speaker}
-      </div>
+  <div className="story-dialog-scene z-[300]">
+    {speaker === '牛頓' && (
+      <img className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" />
     )}
-    <p className="mt-2 tracking-wide min-h-[60px]">
-      <TypewriterText text={text} isTypingDone={isTypingDone} onComplete={onTypingComplete} />
-    </p>
-    <div className="story-dialog__tap font-bold tracking-widest flex items-center gap-1">
-      <span>▼</span> TAP
+    <div className="story-dialog shadow-2xl">
+      {speaker && (
+        <div className="story-dialog__speaker font-black" data-speaker={speaker === '系統' ? 'system' : 'agent'}>
+          {speaker}
+        </div>
+      )}
+      <p className="mt-2 tracking-wide min-h-[60px]">
+        <TypewriterText text={text} isTypingDone={isTypingDone} onComplete={onTypingComplete} />
+      </p>
+      <div className="story-dialog__tap font-bold tracking-widest flex items-center gap-1">
+        <span>▼</span> TAP
+      </div>
     </div>
   </div>
 );
