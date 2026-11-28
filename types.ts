@@ -52,6 +52,7 @@ export interface Effect {
   isRing?: boolean;
   abilityPulse?: { kind: AbilityPulseKind; heading: number };
   crystal?: { kind: 'hit' | 'weak' | 'break'; heading: number; boss: boolean };
+  energyShard?: boolean;
 }
 
 export interface WeakPoint {

@@ -37,8 +37,8 @@ export const renderGame = (
   const crowded = ballsRef.current.length > 5 || bulletsRef.current.length > 18;
   const quiet = reduceMotion || crowded;
   const shake = reduceMotion ? 0 : screenShake.current;
-  const shakeX = shake > 0 ? (Math.random() - 0.5) * shake : 0;
-  const shakeY = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+  const shakeX = Math.sin(time * 0.165) * shake * 0.39;
+  const shakeY = Math.cos(time * 0.122) * shake * 0.52;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -102,7 +102,9 @@ export const renderGame = (
     } else if (eff.isRing) {
       Renderer.drawRingEffect(ctx, eff, quiet);
     } else if (eff.color === '#00f2ff') {
-      Renderer.drawQuantumShockwave(ctx, eff, quiet);
+      Renderer.drawQuantumShockwave(ctx, eff, reduceMotion);
+    } else if (eff.energyShard) {
+      Renderer.drawEnergyShard(ctx, eff, reduceMotion);
     } else if (eff.text) {
       ctx.save();
       ctx.fillStyle = eff.color;

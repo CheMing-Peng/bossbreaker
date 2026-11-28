@@ -18,11 +18,11 @@ export function emitCrystalEffect(
     position.x += dx * distance;
     position.y += dy * distance;
   }
-  const life = kind === 'break' ? (boss ? 1.55 : 0.78) : kind === 'weak' ? 0.63 : 0.33;
-  const size = kind === 'break' ? (boss ? Math.min(target.radius ?? 70, 84) : target.radius ?? 18) : kind === 'weak' ? 21 : 12;
+  const life = kind === 'break' ? (boss ? 1.74 : 0.85) : kind === 'weak' ? 0.71 : 0.40;
+  const size = kind === 'break' ? (boss ? Math.min(target.radius ?? 70, 84) : (target.radius ?? 18) * 1.22) : kind === 'weak' ? 29 : 16;
   effects.push({
     pos: position, vel: { x: 0, y: 0 }, size, life, initialLife: life,
-    color: kind === 'weak' ? '#ffc477' : '#a88bff',
+    color: kind === 'weak' ? '#ffad30' : '#9560ff',
     crystal: { kind, heading, boss },
   });
 }
@@ -34,7 +34,7 @@ export function drawCrystalEffect(
   if (!crystal || !effect.initialLife) return;
   const remaining = Math.min(1, effect.life / effect.initialLife);
   const progress = 1 - remaining;
-  const travel = reduceMotion ? 0.26 : 1 - remaining ** 2;
+  const travel = reduceMotion ? 0.4 : 1 - remaining ** 4;
   const breaking = crystal.kind === 'break';
   const weak = crystal.kind === 'weak';
   const size = effect.size;
@@ -42,31 +42,46 @@ export function drawCrystalEffect(
 
   ctx.save();
   ctx.translate(effect.pos.x, effect.pos.y);
-  const glowRadius = size * (breaking ? 0.7 + travel * 0.6 : 0.95);
+  const glowRadius = size * (breaking ? 0.75 + travel * 0.92 : 1.2);
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
-  light.addColorStop(0, coreColor + 'd0');
-  light.addColorStop(0.26, effect.color + '83');
+  light.addColorStop(0, '#ffffff');
+  light.addColorStop(0.24, coreColor + 'df');
+  light.addColorStop(0.48, effect.color + 'a7');
   light.addColorStop(1, effect.color + '00');
-  ctx.globalAlpha = remaining ** (breaking ? 2.6 : 1.2);
+  ctx.globalAlpha = remaining ** (breaking ? 2.8 : 1.1);
   ctx.fillStyle = light;
   ctx.fillRect(-glowRadius, -glowRadius, glowRadius * 2, glowRadius * 2);
 
   const sparse = reduceMotion || crowded;
-  const count = breaking ? (crystal.boss ? (sparse ? 9 : 16) : (sparse ? 4 : 8)) : weak ? 5 : (sparse ? 2 : 4);
+  const count = breaking ? (crystal.boss ? (sparse ? 12 : 26) : (sparse ? 6 : 12)) : weak ? 8 : (sparse ? 3 : 5);
+  if (breaking || weak) {
+    // 裂波分段開展，與連續的傷害範圍圈區分。
+    const arcs = crystal.boss ? 7 : 4;
+    ctx.strokeStyle = weak ? '#ffe5a1' : '#a8c8ff';
+    ctx.lineWidth = (crystal.boss ? 3.1 : 2.2) * (0.4 + remaining * 0.6);
+    ctx.globalAlpha = remaining ** 2 * 0.95;
+    for (let index = 0; index < arcs; index++) {
+      const start = index * Math.PI * 2 / arcs + index % 3 * 0.14;
+      const radius = size * ((index % 2 ? 0.28 : 0.47) + travel * (crystal.boss ? 1.55 : 1.08));
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, start, start + Math.PI / (arcs + 1));
+      ctx.stroke();
+    }
+  }
   for (let index = 0; index < count; index++) {
     const variation = (index * 7 % 11) / 10;
     const angle = breaking || weak
       ? index * Math.PI * 2 / count + variation * 0.27
       : crystal.heading + (index / (count - 1) - 0.5) * 1.7;
-    const distance = size * (breaking ? 0.25 + variation * 0.36 + travel * (0.48 + variation * 0.55) : 0.16 + travel * 0.73);
-    const length = size * (breaking ? 0.11 + variation * 0.25 : 0.18 + variation * 0.29);
+    const distance = size * (breaking ? 0.18 + variation * 0.29 + travel * (0.82 + variation * 0.88) : 0.16 + travel * 0.8);
+    const length = size * (breaking ? 0.12 + variation * 0.25 : 0.26 + variation * 0.32);
     const width = Math.max(0.7, length * 0.24);
     ctx.save();
     ctx.rotate(angle);
     ctx.translate(distance, 0);
     ctx.rotate((variation - 0.5) * (reduceMotion ? 0.4 : 0.4 + progress * 1.5));
-    ctx.globalAlpha = remaining * (0.46 + variation * 0.48);
-    ctx.fillStyle = index % 3 === 1 ? (weak ? '#e68e49' : '#6dcfff') : effect.color;
+    ctx.globalAlpha = remaining * (0.68 + variation * 0.32);
+    ctx.fillStyle = index % 3 === 1 ? (weak ? '#ff7c27' : '#41d5ff') : effect.color;
     ctx.beginPath();
     ctx.moveTo(-length * 0.52, width * 0.36);
     ctx.lineTo(length, 0);
@@ -74,7 +89,7 @@ export function drawCrystalEffect(
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = coreColor;
-    ctx.lineWidth = 0.7;
+    ctx.lineWidth = crystal.boss ? 1.4 : 1;
     ctx.beginPath();
     ctx.moveTo(length, 0);
     ctx.lineTo(-length * 0.18, -width);

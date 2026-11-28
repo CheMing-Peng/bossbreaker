@@ -143,7 +143,7 @@ export const checkBallCollisions = (
             
             m.hp! -= p.attrs.attack * (1 + (ball.bounceCount || 0) * 0.25); 
             emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', ball.pos);
-            screenShake.current = 4;
+            screenShake.current = Math.max(screenShake.current, m.hp! <= 0 ? 19 : 11);
             if (m.hp! <= 0) {
               minions.splice(mIdx, 1);
               tools.updateScore(m.isTemporary ? 25 : 10);
@@ -191,7 +191,7 @@ export const checkBallCollisions = (
 
       if (hit || weakHit) {
         hasHitThisFrame = true;
-        screenShake.current = weakHit ? 15 : 6;
+        screenShake.current = Math.max(screenShake.current, weakHit ? 32 : 17);
         const comboMultiplier = 1 + (ball.bounceCount || 0) * 0.25; const finalDamage = p.attrs.attack * comboMultiplier * (weakHit ? 2.5 : 1);
         b.hp -= finalDamage; tools.updateScore(Math.floor((weakHit ? 100 : 20) * comboMultiplier));
         emitCrystalEffect(effectsRef.current, b, weakHit ? 'weak' : 'hit', ball.pos);
@@ -231,7 +231,7 @@ export const checkBallCollisions = (
         if (!isTutorial && !ball.isTemporary && canRecharge) {
           p.ballCooldowns.push(p.attrs.rechargeTime);
         }
-        screenShake.current = 10; 
+        screenShake.current = Math.max(screenShake.current, 10);
         const partner = pairId && balls.find(b => b && b.pairId === pairId);
         if (partner) { partner.isEntangled = false; partner.pairId = undefined; }
       }
@@ -346,6 +346,7 @@ export const checkBulletCollisions = (
         if (Math.hypot(bul.pos.x - boss.pos.x, bul.pos.y - boss.pos.y) < boss.radius! + bul.radius!) {
           boss.hp -= p.attrs.attack * 0.5;
           emitCrystalEffect(effectsRef.current, boss, 'hit', bul.pos);
+          screenShake.current = Math.max(screenShake.current, 14);
           bullets.splice(idx, 1);
           if (boss.hp <= 0 && !isTutorial) tools.onBossDefeat();
           continue;
@@ -355,6 +356,7 @@ export const checkBulletCollisions = (
         if (m && Math.hypot(bul.pos.x - m.pos.x, bul.pos.y - m.pos.y) < m.radius! + bul.radius!) {
           m.hp! -= p.attrs.attack;
           emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', bul.pos);
+          screenShake.current = Math.max(screenShake.current, m.hp! <= 0 ? 16 : 9);
           if (m.hp! <= 0) minions.splice(mIdx, 1);
           bullets.splice(idx, 1);
         }
@@ -377,7 +379,7 @@ export const checkBulletCollisions = (
             break;
           }
         }
-        screenShake.current = 15; bullets.splice(idx, 1); continue;
+        screenShake.current = Math.max(screenShake.current, 23); bullets.splice(idx, 1); continue;
       }
       if (bul.pos.y > canvasHeight) bullets.splice(idx, 1);
     }

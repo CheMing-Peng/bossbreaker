@@ -649,30 +649,62 @@ export const drawRingEffect = (ctx: CanvasRenderingContext2D, eff: Effect, quiet
   ctx.restore();
 };
 
-export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, eff: Effect, quiet = false) => {
+export const drawEnergyShard = (ctx: CanvasRenderingContext2D, effect: Effect, reduced: boolean) => {
+  const width = effect.size * 0.38;
+  const length = effect.size * (reduced ? 0.8 : 1.5);
   ctx.save();
-  const progress = quiet ? 1 : 1 - Math.min(1, Math.max(0, eff.life));
-  const currentRadius = eff.size * (0.2 + 0.8 * Math.pow(progress, 0.5));
-  
+  ctx.translate(effect.pos.x, effect.pos.y);
+  ctx.rotate(Math.atan2(effect.vel.y, effect.vel.x));
+  ctx.globalAlpha = Math.min(1, effect.life);
+  ctx.fillStyle = effect.color;
   ctx.beginPath();
-  ctx.arc(eff.pos.x, eff.pos.y, currentRadius * 0.3, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(255, 255, 255, ${eff.life * (quiet ? 0.12 : 0.55)})`;
+  ctx.moveTo(length * 0.55, 0);
+  ctx.lineTo(-length * 0.1, -width);
+  ctx.lineTo(-length, 0);
+  ctx.lineTo(-length * 0.14, width * 0.72);
+  ctx.closePath();
   ctx.fill();
-  
+  ctx.strokeStyle = '#fff3ff';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(eff.pos.x, eff.pos.y, currentRadius, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(0, 242, 255, ${eff.life})`;
-  ctx.lineWidth = quiet ? 1.2 : Math.max(0.5, 3 * eff.life);
+  ctx.moveTo(length * 0.55, 0);
+  ctx.lineTo(-length * 0.1, -width);
+  ctx.stroke();
+  ctx.restore();
+};
+
+export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, effect: Effect, reduced = false) => {
+  const remaining = Math.max(0, Math.min(1, effect.life));
+  const currentRadius = effect.size * (reduced ? 1 : 1 - 0.78 * remaining ** 3);
+  const { x, y } = effect.pos;
+  const flash = ctx.createRadialGradient(x, y, 0, x, y, currentRadius);
+  flash.addColorStop(0, '#ffffff');
+  flash.addColorStop(0.24, '#7cffff');
+  flash.addColorStop(0.55, '#25a4ff9e');
+  flash.addColorStop(1, '#1c63ff00');
+  ctx.save();
+  ctx.globalAlpha = remaining ** 2 * (reduced ? 0.28 : 0.88);
+  ctx.fillStyle = flash;
+  ctx.fillRect(x - currentRadius, y - currentRadius, currentRadius * 2, currentRadius * 2);
+
+  ctx.globalAlpha = remaining;
+  ctx.strokeStyle = '#58eaff';
+  ctx.lineWidth = reduced ? 2.4 : 1.2 + remaining * 4.4;
+  ctx.beginPath();
+  ctx.arc(x, y, currentRadius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#efffff';
+  ctx.lineWidth *= 0.38;
   ctx.stroke();
 
-  for(let i=0; !quiet && i<3; i++) {
-    const ang = progress * 10 + i * (Math.PI*2/3);
+  ctx.strokeStyle = '#80aaff';
+  const segments = reduced ? 4 : 12;
+  for (let index = 0; index < segments; index++) {
+    const start = index * Math.PI * 2 / segments;
     ctx.beginPath();
-    ctx.arc(eff.pos.x + Math.cos(ang)*currentRadius, eff.pos.y + Math.sin(ang)*currentRadius, 3 * eff.life, 0, Math.PI*2);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fill();
+    ctx.arc(x, y, currentRadius * (0.82 + index % 3 * 0.045), start, start + 0.7 * Math.PI / segments);
+    ctx.stroke();
   }
-  
   ctx.restore();
 };
 

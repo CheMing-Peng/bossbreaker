@@ -270,6 +270,9 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       });
     };
 
+    if (defeated || !freezeTime) {
+      screenShake.current = Math.max(0, screenShake.current * 0.87 - 0.22);
+    }
     if (defeated) {
       effectsRef.current = effectsRef.current.filter(effect => {
         effect.pos.x += effect.vel.x;
@@ -291,7 +294,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
         const readyActions = scheduledActions.current.filter(action => action.time <= time);
         scheduledActions.current = scheduledActions.current.filter(action => action.time > time);
         readyActions.forEach(action => action.run());
-        if (screenShake.current > 0) screenShake.current -= 0.6;
         if (p.healFlashTimer > 0) p.healFlashTimer -= deltaTime;
 
         for (let idx = effectsRef.current.length - 1; idx >= 0; idx--) {
@@ -353,7 +355,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
               ballsRef.current = [];
               pendingExplosionsRef.current = [];
               burstTimerRef.current = 0;
-              screenShake.current = 0;
+              screenShake.current = 42;
               p.invincibilityTimer = 0;
               methods.current.createDeathEffect(p.pos.x, p.pos.y, '#fb7185');
             }

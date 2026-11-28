@@ -44,7 +44,7 @@ export const UpgradeCard: React.FC<{
 }> = ({ pu, count, index, locked, selected, onSelect }) => (
   <button type="button" onClick={onSelect} className="battle-upgrade-card"
     data-rarity={pu.rarity} data-upgrade={pu.id} data-selected={selected}
-    aria-disabled={locked} style={{ '--upgrade-entry-delay': `${index * 125}ms` } as React.CSSProperties}>
+    aria-disabled={locked} style={{ '--upgrade-entry-delay': `${index * 95}ms` } as React.CSSProperties}>
     <span className="battle-upgrade-card-art" aria-hidden="true" />
     <span className="battle-upgrade-card-header">
       <span className="battle-upgrade-name">{pu.name}</span>

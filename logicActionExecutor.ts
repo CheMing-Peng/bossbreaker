@@ -9,7 +9,7 @@ export const createAnnihilationEffect = (effects: Effect[], x: number, y: number
     effects.push({
       pos: { x, y },
       vel: { x: (Math.random() - 0.5) * 15, y: (Math.random() - 0.5) * 15 },
-      life: 0.8,
+      life: 0.8, energyShard: true,
       color: '#a855f7',
       size: 3 + Math.random() * 5
     });
@@ -19,8 +19,8 @@ export const createAnnihilationEffect = (effects: Effect[], x: number, y: number
 export const createDeathEffect = (effects: Effect[], x: number, y: number, color: string) => {
   for (let i = 0; i < 20; i++) {
     effects.push({
-      pos: { x, y }, vel: { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 },
-      life: 1.0, color, size: 3 + Math.random() * 5
+      pos: { x, y }, vel: { x: (Math.random() - 0.5) * 19, y: (Math.random() - 0.5) * 16 },
+      life: 1.0, color, size: 4 + Math.random() * 5, energyShard: true
     });
   }
 };
@@ -29,7 +29,7 @@ export const createBulletShatter = (effects: Effect[], x: number, y: number, col
   for (let i = 0; i < 8; i++) {
     effects.push({
       pos: { x, y }, vel: { x: (Math.random() - 0.5) * 10, y: (Math.random() - 0.5) * 10 },
-      life: 0.8, color, size: 2 + Math.random() * 3
+      life: 0.8, color, size: 2 + Math.random() * 3, energyShard: true
     });
   }
 };
@@ -58,7 +58,7 @@ export const performQuantumExplosion = (
   effectsRef.current.push({
     pos: { ...pos }, vel: { x: 0, y: 0 }, life: 1.0, color: '#00f2ff', size: radius, isRing: false 
   });
-  screenShake.current = Math.max(screenShake.current, 15);
+  screenShake.current = Math.max(screenShake.current, 27);
 
   const minions = minionsRef.current;
   for (let i = minions.length - 1; i >= 0; i--) {
@@ -89,7 +89,7 @@ export const performQuantumExplosion = (
       boss.hp -= damage;
       emitCrystalEffect(effectsRef.current, boss, weakHit ? 'weak' : 'hit', pos);
       if (weakHit) {
-        screenShake.current = 30;
+        screenShake.current = Math.max(screenShake.current, 36);
       }
       tools.updateScore(Math.floor(damage));
       if (boss.hp <= 0) tools.onBossDefeat();
@@ -113,7 +113,7 @@ export const handleBossDefeat = (
   const b = bossRef.current;
   if (!b) return;
   isBossDefeatedRef.current = true;
-  screenShake.current = 50;
+  screenShake.current = 60;
   emitCrystalEffect(effectsRef.current, b, 'break');
   tools.restoreAttrs();
   tools.schedule(() => { tools.onWin(tools.playerRef.current); }, 2000);
@@ -165,7 +165,7 @@ export const triggerBurst = (
     p.invincibilityTimer = duration;
     burstTimerRef.current = duration;
     burstDurationRef.current = duration;
-    screenShake.current = 25; 
+    screenShake.current = Math.max(screenShake.current, 35);
     originalAttrsRef.current = { ...p.attrs };
 
     character.abilities?.onBurstStart?.(p, ballsRef.current);
@@ -183,8 +183,8 @@ export const triggerBurst = (
 
     for(let i=0; i<30; i++) {
         effectsRef.current.push({
-            pos: { x: p.pos.x, y: p.pos.y }, vel: { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 },
-            life: 1.5, color: '#22d3ee', size: 8
+            pos: { x: p.pos.x, y: p.pos.y }, vel: { x: (Math.random()-0.5)*22, y: (Math.random()-0.5)*21 },
+            life: 1.05, color: '#22d3ee', size: 7, energyShard: true
         });
     }
   }

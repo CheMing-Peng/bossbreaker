@@ -14,8 +14,8 @@ interface GachaSystemProps {
 }
 
 const GACHA_CHARGE_TIME = 1000; // 1秒蓄力
-const FLIGHT_TIME = 540;
-const IMPACT_TIME = 740;
+const FLIGHT_TIME = 350;
+const IMPACT_TIME = { R: 650, SR: 790, SSR: 980 };
 const STATIC_IMPACT_TIME = 300;
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
@@ -29,7 +29,6 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const [state, setState] = useState<GachaState>(GachaState.IDLE);
   const [resultsQueue, setResultsQueue] = useState<Character[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isGlitching, setIsGlitching] = useState(false);
   
   // 活動池輪播相關
   const [upCharIdx, setUpCharIdx] = useState(0);
@@ -49,7 +48,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     if (resultsQueue.some(r => r.rarity === 'SR')) return 'SR';
     return 'R';
   }, [resultsQueue]);
-  const impactDuration = maxRarityInPull === 'SSR' ? 980 : IMPACT_TIME;
+  const impactDuration = IMPACT_TIME[maxRarityInPull];
 
   // 通知狀態變化
   useEffect(() => {
@@ -107,10 +106,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       return;
     }
     setCurrentIndex(prev => prev + 1);
-    setIsGlitching(!reduceMotion.matches);
     transitionTimer.current = window.setTimeout(() => {
       transitionTimer.current = null;
-      setIsGlitching(false);
     }, reduceMotion.matches ? 80 : 250);
   }, [state, currentIndex, resultsQueue.length, finish, reduceMotion]);
   const handlePointerDown = () => {
@@ -248,10 +245,10 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       )}
 
       {state === GachaState.SHOWCASE && currentChar && (
-        <div className="summon-reveal" data-transition={isGlitching} data-rarity={currentChar.rarity}>
+        <div className="summon-reveal" data-rarity={currentChar.rarity}>
           <div className="summon-reveal-art">
             <span aria-hidden="true">{currentChar.emoji}</span>
-            {currentChar.fullArt && <img key={currentChar.id} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
+            {currentChar.fullArt && <img key={currentIndex} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
           </div>
           <div className="summon-portrait-footer allow-scroll-y">
             <div className="summon-portrait-copy" aria-live="polite">
