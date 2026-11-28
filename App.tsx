@@ -592,7 +592,7 @@ const App: React.FC = () => {
           </div></div>
         )}
         {isGMMode && hasCompletedTutorial && !showTutorial && (
-          <div inert={menuOverlay !== null || showConfirmMenu || status === GameStatus.SELECTING_POWERUP || status === GameStatus.GAMEOVER}>
+          <div inert={menuOverlay !== null} hidden={showConfirmMenu || status === GameStatus.SELECTING_POWERUP || status === GameStatus.GAMEOVER}>
             <GMPanel
               gameRef={gameRef}
               isSessionActive={status === GameStatus.PLAYING && !showConfirmMenu}
