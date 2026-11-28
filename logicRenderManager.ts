@@ -4,11 +4,8 @@ import { Player, Entity, Boss, LevelPhase, Effect } from './types';
 import * as Renderer from './engineRenderer';
 import { drawAbilityPulse, drawExplosionWarning, drawGravityCue } from './battleAbilityArt';
 import { drawCrystalEffect } from './battleCrystalEffects';
-import paddleCracksSource from './img/story-paddle-cracks.png';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-const paddleCracksArt = new Image();
-paddleCracksArt.src = paddleCracksSource;
 
 export const renderGame = (
   ctx: CanvasRenderingContext2D,
@@ -157,14 +154,7 @@ export const renderGame = (
 
   // 玩家擋板與狀態
   if (!defeated && (!isTutorial || flags.paddle)) {
-    Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
-    if (paddleCracked && paddleCracksArt.naturalWidth) {
-      const { naturalWidth, naturalHeight } = paddleCracksArt;
-      const width = p.attrs.paddleWidth * 0.84;
-      // Trim the transparent margins and fit the fissures inside the existing rail.
-      ctx.drawImage(paddleCracksArt, naturalWidth * 0.12, naturalHeight * 0.27, naturalWidth * 0.76, naturalHeight * 0.48,
-        p.pos.x - width / 2, p.pos.y - 6, width, 12);
-    }
+    Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion, paddleCracked);
     if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {
       Renderer.drawLaunchPreview(ctx, p);
     }

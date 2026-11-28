@@ -18,6 +18,7 @@ const paddleArt = {
   middle: loadArt(new URL('./img/battle-paddle-edge.png', import.meta.url)),
   end: loadArt(new URL('./img/battle-paddle-end.png', import.meta.url)),
 };
+const crackedPaddleCore = loadArt(new URL('./img/story-paddle-cracked-core.png', import.meta.url));
 const healthFrame = loadArt(new URL('./img/battle-hp-frame.png', import.meta.url));
 
 const intrusionArt = {
@@ -199,7 +200,8 @@ export const drawPlayerPaddle = (
   player: Player,
   burstRemaining: number,
   time: number,
-  reduceMotion: boolean
+  reduceMotion: boolean,
+  cracked = false
 ) => {
   const { pos, attrs, invincibilityTimer } = player;
   const { hitboxWidth } = attrs;
@@ -210,7 +212,15 @@ export const drawPlayerPaddle = (
   const coreGlow = (isBurst ? 13 : isProtected ? 12 : 0) * pulse;
 
   drawPaddleProjection(ctx, player, isBurst, pulse);
-  drawPaddleCore(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
+  if (cracked && isArtReady(crackedPaddleCore)) {
+    // Fit only the metal body to the hitbox, leaving the surrounding orange glow intact.
+    const scaleX = hitboxWidth / 1492;
+    const scaleY = paddleCoreHeight / 234;
+    ctx.drawImage(crackedPaddleCore, pos.x - 912 * scaleX, pos.y - 357 * scaleY,
+      crackedPaddleCore.naturalWidth * scaleX, crackedPaddleCore.naturalHeight * scaleY);
+  } else {
+    drawPaddleCore(ctx, pos.x - hitboxWidth / 2, pos.y - paddleCoreHeight / 2, hitboxWidth, paddleCoreHeight, coreTone, coreGlow);
+  }
 };
 
 const statusTrackPath = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) => {
