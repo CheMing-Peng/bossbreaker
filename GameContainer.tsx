@@ -6,6 +6,7 @@ import { Character } from './registryCharacters';
 import { useEntityManager } from './useEntityManager';
 import { useInputManager } from './useInputManager';
 import { useGameLoop } from './useGameLoop';
+import { emitPaddleDestruction } from './battleCrystalEffects';
 
 // 導入分拆後的邏輯模組
 import * as ActionExecutor from './logicActionExecutor';
@@ -88,9 +89,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
   methods.current.createAnnihilationEffect = (x: number, y: number) => 
     ActionExecutor.createAnnihilationEffect(effectsRef.current, x, y);
-
-  methods.current.createDeathEffect = (x: number, y: number, color: string) => 
-    ActionExecutor.createDeathEffect(effectsRef.current, x, y, color);
 
   methods.current.createBulletShatter = (x: number, y: number, color: string) => 
     ActionExecutor.createBulletShatter(effectsRef.current, x, y, color);
@@ -357,7 +355,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
               burstTimerRef.current = 0;
               screenShake.current = 42;
               p.invincibilityTimer = 0;
-              methods.current.createDeathEffect(p.pos.x, p.pos.y, '#fb7185');
+              emitPaddleDestruction(effectsRef.current, p.pos, p.attrs.paddleWidth);
             }
             callbacks.current.onGameOver();
           },

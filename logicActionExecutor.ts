@@ -16,15 +16,6 @@ export const createAnnihilationEffect = (effects: Effect[], x: number, y: number
   }
 };
 
-export const createDeathEffect = (effects: Effect[], x: number, y: number, color: string) => {
-  for (let i = 0; i < 20; i++) {
-    effects.push({
-      pos: { x, y }, vel: { x: (Math.random() - 0.5) * 19, y: (Math.random() - 0.5) * 16 },
-      life: 1.0, color, size: 4 + Math.random() * 5, energyShard: true
-    });
-  }
-};
-
 export const createBulletShatter = (effects: Effect[], x: number, y: number, color: string) => {
   for (let i = 0; i < 8; i++) {
     effects.push({

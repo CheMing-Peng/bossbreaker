@@ -51,7 +51,7 @@ export interface Effect {
   text?: string;
   isRing?: boolean;
   abilityPulse?: { kind: AbilityPulseKind; heading: number };
-  crystal?: { kind: 'hit' | 'weak' | 'break'; heading: number; boss: boolean };
+  crystal?: { kind: 'hit' | 'weak' | 'break' | 'player-break'; heading: number; boss: boolean };
   energyShard?: boolean;
 }
 
