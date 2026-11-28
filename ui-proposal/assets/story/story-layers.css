@@ -6,11 +6,16 @@
   pointer-events: none;
 }
 .story-dialog-portrait {
+  --portrait-size: min(112vw, 400px, 62svh);
   position: absolute;
-  left: 0;
-  bottom: calc(100% - 52px);
-  width: min(76%, 270px, 48svh);
+  left: calc(var(--portrait-size) * -0.32);
+  bottom: calc(100% - min(108px, 18svh));
+  width: var(--portrait-size);
   height: auto;
+  visibility: hidden;
+}
+.story-dialog-scene[data-speaker="牛頓"] .story-dialog-portrait {
+  visibility: visible;
 }
 .story-dialog {
   position: relative;

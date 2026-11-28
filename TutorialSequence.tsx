@@ -209,10 +209,6 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
 ];
 
 const AVGDialog: React.FC<{ speaker: string, text: string, isTypingDone: boolean, onTypingComplete: () => void }> = ({ speaker, text, isTypingDone, onTypingComplete }) => (
-  <div className="story-dialog-scene z-[300]">
-    {speaker === '牛頓' && (
-      <img className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" />
-    )}
     <div className="story-dialog shadow-2xl">
       {speaker && (
         <div className="story-dialog__speaker font-black" data-speaker={speaker === '系統' ? 'system' : 'agent'}>
@@ -226,7 +222,6 @@ const AVGDialog: React.FC<{ speaker: string, text: string, isTypingDone: boolean
         <span>▼</span> TAP
       </div>
     </div>
-  </div>
 );
 
 export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: () => void, onSetBgMode: (mode: BackgroundMode) => void }> = ({ bgMode, onComplete, onSetBgMode }) => {
@@ -424,7 +419,9 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           )}
         </div>
 
-        {currentStep.view === 'DIALOG' && currentStep.text && (
+        <div className="story-dialog-scene z-[300]" data-speaker={currentStep.view === 'DIALOG' ? currentStep.speaker : undefined}>
+          <img className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" decoding="sync" />
+          {currentStep.view === 'DIALOG' && currentStep.text && (
           <AVGDialog 
             key={stepIndex} 
             speaker={currentStep.speaker || ''} 
@@ -432,7 +429,8 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
             isTypingDone={isTypingDone}
             onTypingComplete={() => { isTypingRef.current = false; }}
           />
-        )}
+          )}
+        </div>
 
         {showSwipePrompt && (
           <div 

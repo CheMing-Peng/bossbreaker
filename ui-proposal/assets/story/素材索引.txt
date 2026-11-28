@@ -7,7 +7,7 @@ world-overlap-background.png
 ../../../img/story-newton-portrait.png
 來源為 art-archive/newton/替換前-2026-11-26/newton-ssr-new-composition.png。
 內建 ImageGen 依舊稿移除天空、建築與髮束間背景，保留神情、藍紫馬尾與金邊服裝，裁成透明上半身。
-僅在牛頓具名對話時顯示，靠對話框左緣等比縮放，下緣壓在框後 52 CSS px。頭部及臉部留在框上方，尺寸隨窄屏和短屏縮放。
+進入劇情時即載入，僅在牛頓具名對話時顯示。以臉部為構圖焦點，左側髮尾可超出畫幅，對話框覆蓋下半部。
 
 story-layers.css
 劇情對話框、說話者標籤與 TAP 的 CSS 母稿，由 index.css 匯入，執行時由 AVGDialog 接入。
