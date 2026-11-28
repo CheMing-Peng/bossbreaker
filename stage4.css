@@ -66,7 +66,6 @@
 }
 
 .archive-scroll,
-.archive-detail-scroll,
 .summon-idle,
 .summon-result-scroll {
   overflow: auto;
@@ -167,6 +166,7 @@
   z-index: 3;
   inset: 0;
   background: linear-gradient(#071427bb, #061122e8), url("./img/agent-archive.webp") center / cover;
+  touch-action: pinch-zoom;
 }
 
 .archive-close--fixed {
@@ -176,13 +176,12 @@
   right: var(--panel-inline);
 }
 
-.archive-detail-scroll {
+.archive-data-body {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4em;
+  overflow: clip;
 }
-
-.archive-detail-scroll > * { flex-shrink: 0; }
 
 .archive-detail-backdrop {
   position: absolute;
@@ -192,15 +191,16 @@
 
 .archive-detail-backdrop .agent-portrait img { object-position: center 22%; }
 .archive-data {
+  --archive-side: min(4vw, 1rem);
   position: absolute;
-  inset: auto var(--panel-inline) 0;
-  width: min(calc(100% - 2 * var(--panel-inline)), 24rem);
-  max-height: 57%;
+  inset: auto var(--archive-side) 0;
+  width: min(calc(100% - 2 * var(--archive-side)), 24rem);
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.45rem 0.5rem var(--bottom-space);
+  gap: 0.45em;
+  padding: 0.35em 0.55em max(0.65em, env(safe-area-inset-bottom));
+  font-size: min(1rem, 4.8vw, 3.6dvh);
   background: linear-gradient(#061226e8, #030a1bef);
   border: 1px solid #7899bc87;
   border-radius: 10px 10px 0 0;
@@ -222,8 +222,7 @@
 }
 
 .archive-portrait-hint,
-.archive-data-title,
-.archive-end {
+.archive-data-title {
   color: #e2f4ff;
   text-shadow: 0 1px 4px #020614, 0 0 9px #020614;
 }
@@ -238,45 +237,41 @@
   touch-action: none;
 }
 
-.archive-data .archive-identity-copy,
-.archive-data .archive-sync,
-.archive-data .archive-metrics > div {
-  padding: 0.4em 0.65em;
-}
-
 .archive-identity-copy,
-.archive-sync,
-.archive-metrics > .menu-frame {
-  padding: clamp(0.65rem, 4vw, 1.25rem);
+.archive-sync {
+  padding: 0.5em 0.65em;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .archive-identity-copy h3 {
-  font-size: clamp(1.2rem, 7vw, 2rem);
+  font-size: 1.3em;
   font-weight: 900;
   overflow-wrap: anywhere;
 }
 
 .archive-rarity { color: var(--rarity-light, #b6ddff); font-weight: 800; }
+.archive-data .archive-data-title { font-size: 1.05em; }
 .archive-metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35em;
   margin: 0;
 }
 
-.archive-metrics dt { font-size: 0.85em; color: #bad4ed; }
-.archive-metrics dd { color: #b0e9ff; font-weight: 800; font-size: 1.2em; overflow-wrap: anywhere; }
-.archive-sync { display: grid; gap: 0.75rem; }
-.archive-sync h4 { font-weight: 800; color: #a6e9ff; }
+.archive-metrics dt { font-size: 0.8em; color: #bad4ed; }
+.archive-metrics dd { color: #b0e9ff; font-weight: 800; font-size: 1.08em; overflow-wrap: anywhere; }
+.archive-sync { display: grid; gap: 0.4em; }
+.archive-potential { font-size: 0.9em; }
+.archive-potential strong { color: #a6e9ff; }
 .archive-sync[data-upgrading="true"] { filter: brightness(1.25); }
 .archive-sync-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
 .archive-stars { display: flex; gap: 0.35em; }
 .archive-stars i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #2a435f; border: 1px solid #a1bdd1; }
 .archive-stars i[data-lit="true"] { background: #ffdfa3; box-shadow: 0 0 0.5rem #f0af65; }
 .archive-max { color: #9be6ce; text-align: center; font-weight: 800; }
-.archive-end { margin: auto 0 0; padding-top: 0.75rem; text-align: center; color: #bad4ed; font-size: 0.8em; }
 .archive-action.menu-control { width: 100%; min-height: 44px; height: auto; padding: 0.65em 0.75em; overflow-wrap: anywhere; }
+.archive-data .archive-action.menu-control { --button-art-overhang: 34%; font-size: 1em; padding-block: 0.35em; }
 .archive-card:focus-visible,
 .summon-pools button:focus-visible { outline: 2px solid #b3f4ff; outline-offset: 1px; }
 
@@ -495,7 +490,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .archive-detail-scroll { scroll-behavior: auto; }
   .archive-data { transition: none; }
   .summon-reveal { animation: none; }
   .summon-reveal[data-transition="true"] .summon-reveal-art { opacity: 1; }

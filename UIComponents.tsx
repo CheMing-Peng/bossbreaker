@@ -162,8 +162,7 @@ export const RosterOverlay: React.FC<{
   const timer = useRef<number | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const closeDetail = useRef<HTMLButtonElement>(null);
-  const infoScroll = useRef<HTMLDivElement>(null);
-  const dragStart = useRef<{ x: number; y: number; canHide: boolean } | null>(null);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const wheelSettleUntil = useRef(0);
 
@@ -195,9 +194,9 @@ export const RosterOverlay: React.FC<{
     if (hide) closeDetail.current?.focus({ preventScroll: true });
   };
 
-  const startDrag = (x: number, y: number, target: EventTarget) => {
+  const startDrag = (x: number, y: number) => {
     suppressClick.current = false;
-    dragStart.current = { x, y, canHide: !(target instanceof Node && infoScroll.current?.contains(target) && infoScroll.current.scrollTop > 1) };
+    dragStart.current = { x, y };
   };
 
   const finishDrag = (x: number, y: number) => {
@@ -207,7 +206,7 @@ export const RosterOverlay: React.FC<{
     if (!start || !owned) return;
     const delta = y - start.y;
     if (Math.abs(delta) < 22 || Math.abs(delta) <= Math.abs(x - start.x)) return;
-    if ((delta > 0 && !infoHidden && start.canHide) || (delta < 0 && infoHidden)) {
+    if ((delta > 0 && !infoHidden) || (delta < 0 && infoHidden)) {
       suppressClick.current = true;
       settleInfo(delta > 0);
     }
@@ -219,7 +218,7 @@ export const RosterOverlay: React.FC<{
     const delta = y - start.y;
     if (Math.abs(delta) <= Math.abs(x - start.x)) return;
     if (infoHidden && delta < 0) setDragOffset(delta);
-    else if (!infoHidden && start.canHide && delta > 0) setDragOffset(delta);
+    else if (!infoHidden && delta > 0) setDragOffset(delta);
     else setDragOffset(0);
   };
 
@@ -279,12 +278,12 @@ export const RosterOverlay: React.FC<{
         <div className="archive-detail" role="region" aria-label={selected.name}
           onTouchStart={event => {
             if (event.touches.length !== 1) { cancelDrag(); return; }
-            startDrag(event.touches[0].clientX, event.touches[0].clientY, event.target);
+            startDrag(event.touches[0].clientX, event.touches[0].clientY);
           }}
           onTouchMove={event => { if (event.touches.length === 1) moveDrag(event.touches[0].clientX, event.touches[0].clientY); }}
           onTouchEnd={event => { if (event.changedTouches[0]) finishDrag(event.changedTouches[0].clientX, event.changedTouches[0].clientY); }}
           onTouchCancel={cancelDrag}
-          onPointerDown={event => { if (event.pointerType === 'mouse' && event.button === 0) startDrag(event.clientX, event.clientY, event.target); }}
+          onPointerDown={event => { if (event.pointerType === 'mouse' && event.button === 0) startDrag(event.clientX, event.clientY); }}
           onPointerMove={event => { if (event.pointerType === 'mouse' && (event.buttons & 1)) moveDrag(event.clientX, event.clientY); }}
           onPointerUp={event => { if (event.pointerType === 'mouse') finishDrag(event.clientX, event.clientY); }}
           onPointerCancel={cancelDrag}
@@ -297,7 +296,7 @@ export const RosterOverlay: React.FC<{
           onWheel={event => {
             if (!owned || event.ctrlKey || Math.abs(event.deltaY) < 4) return;
             if (performance.now() < wheelSettleUntil.current) return;
-            if (!infoHidden && (event.deltaY > 0 || (infoScroll.current?.contains(event.target as Node) && infoScroll.current.scrollTop > 1))) return;
+            if (!infoHidden && event.deltaY > 0) return;
             if (infoHidden && event.deltaY < 0) return;
             wheelSettleUntil.current = performance.now() + 400;
             settleInfo(!infoHidden);
@@ -319,7 +318,7 @@ export const RosterOverlay: React.FC<{
             style={{ '--archive-drag-offset': `${dragOffset}px` } as React.CSSProperties}
             aria-label="角色資訊與數據檔案">
             {owned > 0 && <button type="button" className="archive-portrait-hint" onClick={() => settleInfo(true)}>⌄ 下滑收起資訊</button>}
-            <div className="archive-detail-scroll allow-scroll-y" ref={infoScroll} tabIndex={0} aria-label="角色資訊">
+            <div className="archive-data-body">
               <header className="archive-identity-copy menu-frame" data-rarity={selected.rarity}>
                 <span className="archive-rarity">{selected.rarity}</span>
                 <h3>{selected.name}</h3>
@@ -328,21 +327,18 @@ export const RosterOverlay: React.FC<{
               <h4 className="archive-data-title">數據檔案</h4>
               {owned ? (
                 <>
-                  <dl className="archive-metrics">
-                    <div className="menu-frame"><dt>最高關卡</dt><dd>LV.{record?.highLevel || 0}</dd></div>
-                    <div className="menu-frame"><dt>最高分</dt><dd>{(record?.highScore || 0).toLocaleString()}</dd></div>
-                  </dl>
                   <div className="archive-sync menu-frame" data-upgrading={upgrading}>
+                    <dl className="archive-metrics">
+                      <div><dt>最高關卡</dt><dd>LV.{record?.highLevel || 0}</dd></div>
+                      <div><dt>最高分</dt><dd>{(record?.highScore || 0).toLocaleString()}</dd></div>
+                      <div><dt>攻擊係數</dt><dd>+{(1 + stars) * 20}%</dd></div>
+                      <div><dt>防禦係數</dt><dd>+{(1 + stars) * 10}%</dd></div>
+                    </dl>
                     <div className="archive-sync-status">
                       <span>同步點</span>
                       <span className="archive-stars" aria-label={stars + ' 星'}>{[1, 2, 3].map(rank => <i key={rank} data-lit={rank <= stars} />)}</span>
                     </div>
-                    <dl className="archive-metrics">
-                      <div><dt>攻擊係數</dt><dd>+{(1 + stars) * 20}%</dd></div>
-                      <div><dt>防禦係數</dt><dd>+{(1 + stars) * 10}%</dd></div>
-                    </dl>
-                    <h4>潛能</h4>
-                    <p>{stars >= 3 ? '已達極限：量子潛能完全釋放。' : specialPotential + potential}</p>
+                    <p className="archive-potential"><strong>潛能</strong> {stars >= 3 ? '已達極限：量子潛能完全釋放。' : specialPotential + potential}</p>
                   </div>
                   {stars >= 3 && !upgrading ? <p className="archive-max">已達三星</p> : (
                     <button type="button" className="archive-action menu-raster-control menu-control menu-secondary"
@@ -357,7 +353,6 @@ export const RosterOverlay: React.FC<{
                   <button type="button" className="archive-action menu-raster-control menu-control menu-secondary" disabled>突破未開放</button>
                 </>
               )}
-              <p className="archive-end">檔案末端</p>
             </div>
           </section>
         </div>
