@@ -1,4 +1,17 @@
 /* 開場劇情樣式母稿，接入時由 AVGDialog 與劇本狀態套用。 */
+@media (prefers-reduced-motion: no-preference) {
+  .story-game-layer[data-crack-impact="true"] {
+    animation: story-paddle-crack-impact 200ms ease-out;
+  }
+
+  @keyframes story-paddle-crack-impact {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-5px, 2px); }
+    35% { transform: translate(4px, -2px); }
+    55% { transform: translate(-2px, 1px); }
+    75% { transform: translate(1px, 0); }
+  }
+}
 .story-closing-backdrop {
   opacity: 0;
   transition: opacity 700ms ease;

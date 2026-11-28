@@ -385,7 +385,10 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           </div>
         )}
         
-        <div className={`absolute inset-0 z-10 transition-opacity duration-1000 ${gameLayerOpacity === 0 ? 'opacity-0 pointer-events-none motion-reduce:transition-none' : 'opacity-100'}`}>
+        <div
+          className={`story-game-layer absolute inset-0 z-10 transition-opacity duration-1000 ${gameLayerOpacity === 0 ? 'opacity-0 pointer-events-none motion-reduce:transition-none' : 'opacity-100'}`}
+          data-crack-impact={currentStep.actions?.includes('CRACK_PADDLE')}
+        >
           <GameContainer 
             ref={gameRef}
             level={1}
