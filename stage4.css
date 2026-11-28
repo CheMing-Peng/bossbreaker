@@ -396,25 +396,12 @@
 .summon-result-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .summon-reveal-art img,
 .summon-result-backdrop {
-  animation: summon-portrait-impact 320ms cubic-bezier(.12,.66,.24,1) both;
-  --summon-reveal-light: 1.2;
-  --summon-reveal-scale: 1.018;
-}
-.summon-reveal-art img {
   animation: summon-portrait-zoom 5s ease-out both;
   transform-origin: center 22%;
 }
 @keyframes summon-portrait-zoom {
   from { transform: scale(1); }
   to { transform: scale(1.05); }
-}
-[data-rarity="SR"] :is(.summon-reveal-art img, .summon-result-backdrop) {
-  --summon-reveal-light: 1.45;
-  --summon-reveal-scale: 1.035;
-}
-[data-rarity="SSR"] :is(.summon-reveal-art img, .summon-result-backdrop) {
-  --summon-reveal-light: 1.8;
-  --summon-reveal-scale: 1.06;
 }
 .summon-portrait-footer {
   position: absolute;
@@ -532,14 +519,6 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes summon-portrait-impact {
-  from {
-    filter: brightness(var(--summon-reveal-light)) saturate(1.32);
-    transform: scale(var(--summon-reveal-scale));
-  }
-  to { filter: none; transform: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .archive-data { transition: none; }
   .summon-reveal { animation: none; }
