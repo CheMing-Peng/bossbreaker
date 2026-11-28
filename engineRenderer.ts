@@ -863,7 +863,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   }
 
   if (ball.isEntangled) drawEntangledMarks(ctx, ball, radius);
-  if (tier > 0 && !crowded) {
+  if (tier > 0) {
     drawElectronOrbit(ctx, x, y, radius + 4, 0, Math.min(2, tier),
       reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5);
     for (let index = 0; index < tier - 2; index++) {
