@@ -2,6 +2,8 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { GachaState, Vector2D, Rarity, Effect, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
+import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
+import { drawBall } from './engineRenderer';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => Character[] | undefined;
@@ -19,6 +21,12 @@ const WAVE_COLORS = {
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const transitionTimer = useRef<number | null>(null);
+  const pullStarted = useRef(false);
+  const finished = useRef(false);
+  const revealPressed = useRef(false);
+  const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
   const [state, setState] = useState<GachaState>(GachaState.IDLE);
   const [resultsQueue, setResultsQueue] = useState<Character[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -73,6 +81,16 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     return () => clearInterval(timer);
   }, [state, activePool, upCharacters.length]);
 
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+  }, []);
+
+  useEffect(() => {
+    if (state === GachaState.READY || state === GachaState.SHOWCASE) {
+      stageRef.current?.focus({ preventScroll: true });
+    }
+  }, [state]);
+
   const createParticles = (x: number, y: number, color: string, count: number, speed: number) => {
     for (let i = 0; i < count; i++) {
       effectsRef.current.push({
@@ -90,15 +108,15 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     setState(GachaState.HIT);
     barRef.current.frozen = true;
     barRef.current.flash = 1.0;
-    barRef.current.shakeIntensity = 1.0;
+    barRef.current.shakeIntensity = reduceMotion.matches ? 0 : 1;
     barRef.current.hitRarity = maxRarityInPull;
 
     const hitX = ballRef.current.pos.x;
     const hitY = barRef.current.y + barRef.current.height / 2;
     const impactColor = maxRarityInPull === 'SSR' ? '#fbbf24' : maxRarityInPull === 'SR' ? '#a855f7' : '#3b82f6';
     
-    createParticles(hitX, hitY, '#fff', 40, 30);
-    createParticles(hitX, hitY, impactColor, 60, 25);
+    createParticles(hitX, hitY, '#fff', reduceMotion.matches ? 4 : 40, 30);
+    createParticles(hitX, hitY, impactColor, reduceMotion.matches ? 6 : 60, 25);
     ballRef.current.active = false;
 
     if (maxRarityInPull === 'SSR') {
@@ -109,13 +127,12 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       effectsRef.current.push({ pos: { x: hitX, y: hitY }, vel: { x: 0, y: 0 }, life: 1.0, initialLife: 1.0, color: '#3b82f6', size: 60, isRing: true });
     }
 
-    setTimeout(() => {
+    transitionTimer.current = window.setTimeout(() => {
+      transitionTimer.current = null;
       setState(GachaState.SHOWCASE);
       setCurrentIndex(0);
-      setIsGlitching(true);
-      setTimeout(() => setIsGlitching(false), 300);
-    }, 1200);
-  }, [maxRarityInPull]);
+    }, reduceMotion.matches ? 360 : 1200);
+  }, [maxRarityInPull, reduceMotion]);
 
   const fireBall = useCallback(() => {
     const canvas = canvasRef.current;
@@ -130,24 +147,30 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     setState(GachaState.IN_FLIGHT);
   }, []);
 
-  const handleShowcaseNext = useCallback(() => {
-    if (state !== GachaState.SHOWCASE || isGlitching) return;
-    if (currentIndex + 1 < resultsQueue.length) {
-      setCurrentIndex(prev => prev + 1);
-      setIsGlitching(true);
-      setTimeout(() => setIsGlitching(false), 300);
-    } else {
-      onFinish(resultsQueue);
-      setState(GachaState.IDLE);
-    }
-  }, [state, currentIndex, resultsQueue, isGlitching, onFinish]);
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    onFinish(resultsQueue);
+  }, [onFinish, resultsQueue]);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
+  const handleShowcaseNext = useCallback(() => {
+    if (state !== GachaState.SHOWCASE || transitionTimer.current !== null || finished.current) return;
+    if (currentIndex + 1 >= resultsQueue.length) {
+      finish();
+      return;
+    }
+    setCurrentIndex(prev => prev + 1);
+    setIsGlitching(!reduceMotion.matches);
+    transitionTimer.current = window.setTimeout(() => {
+      transitionTimer.current = null;
+      setIsGlitching(false);
+    }, reduceMotion.matches ? 80 : 250);
+  }, [state, currentIndex, resultsQueue.length, finish, reduceMotion]);
+  const handlePointerDown = () => {
+    revealPressed.current = state === GachaState.SHOWCASE;
     if (state === GachaState.READY) {
       setIsCharging(true);
       chargeStartRef.current = performance.now();
-    } else if (state === GachaState.SHOWCASE) {
-      handleShowcaseNext();
     }
   };
 
@@ -159,14 +182,24 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   };
 
   useEffect(() => {
+    if (state === GachaState.IDLE || state === GachaState.SHOWCASE) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+      const width = canvas.offsetWidth;
+      const height = canvas.offsetHeight;
+      if (!width || !height) return;
+      if (ballRef.current.active && canvas.height) {
+        ballRef.current.pos.x = width / 2;
+        ballRef.current.pos.y *= height / canvas.height;
+      }
+      canvas.width = width;
+      canvas.height = height;
       barRef.current.width = canvas.width;
+      barRef.current.y = Math.round(canvas.height / 6) - barRef.current.height / 2;
     };
-    window.addEventListener('resize', resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
     resize();
 
     const update = (time: number) => {
@@ -174,6 +207,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const centerX = canvas.width / 2;
+      const motionTime = reduceMotion.matches ? 0 : time;
 
       let chargeProgress = 0;
       if (isCharging && state === GachaState.READY && chargeStartRef.current) {
@@ -210,15 +244,15 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
           ctx.strokeStyle = color; ctx.lineWidth = 3 + Math.random() * 3 * shakeIntensity;
           if (flash > 0) { ctx.shadowBlur = 60 * flash; ctx.shadowColor = color; }
         } else {
-          const h = (j % 2 === 0 ? WAVE_COLORS.blue.h : WAVE_COLORS.purple.h) + Math.sin(time * 0.0004 + j) * 15;
-          const s = 80 + Math.sin(time * 0.0012 + j) * 15;
+          const h = (j % 2 === 0 ? WAVE_COLORS.blue.h : WAVE_COLORS.purple.h) + Math.sin(motionTime * 0.0004 + j) * 15;
+          const s = 80 + Math.sin(motionTime * 0.0012 + j) * 15;
           ctx.strokeStyle = `hsl(${h}, ${s}%, 60%)`; ctx.lineWidth = 1.2 + j * 0.4;
-          ctx.globalAlpha = 0.3 + Math.sin(time * 0.001 + j) * 0.2;
+          ctx.globalAlpha = 0.3 + Math.sin(motionTime * 0.001 + j) * 0.2;
         }
         for (let i = 0; i <= width; i += 6) {
           let waveY = frozen 
             ? y + height / 2 + (Math.random() - 0.5) * 16 * shakeIntensity
-            : y + height / 2 + Math.sin(i * (0.008 + j * 0.005) + (j * 0.7 + time * 0.0025)) * ((12 + j * 10) * (0.7 + Math.sin(time * 0.0006 + j * 1.5) * 0.5));
+            : y + height / 2 + Math.sin(i * (0.008 + j * 0.005) + (j * 0.7 + motionTime * 0.0025)) * ((6 + j * 4) * (0.7 + Math.sin(motionTime * 0.0006 + j * 1.5) * 0.5));
           if (i === 0) ctx.moveTo(xStart + i, waveY); else ctx.lineTo(xStart + i, waveY);
         }
         ctx.stroke();
@@ -230,18 +264,19 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       if (ballRef.current.active) {
         const ball = ballRef.current;
         ball.pos.x += ball.vel.x; ball.pos.y += ball.vel.y;
-        if (state === GachaState.IN_FLIGHT && ball.pos.y <= y + height) handleHit();
-        ctx.save(); ctx.shadowBlur = 30; ctx.shadowColor = '#fff'; ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(ball.pos.x, ball.pos.y, 11, 0, Math.PI * 2); ctx.fill();
-        createParticles(ball.pos.x, ball.pos.y, 'rgba(255,255,255,0.4)', 1, 5);
-        ctx.restore();
-      } else if (state === GachaState.READY || state === GachaState.IDLE) {
-        if (state === GachaState.READY) {
-          ctx.save(); const baseSize = 11; const chargeExtra = chargeProgress * 15; const currentRadius = baseSize + chargeExtra;
-          ctx.shadowBlur = 20 + chargeProgress * 30; ctx.shadowColor = '#3b82f6';
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.7 + chargeProgress * 0.3})`;
-          ctx.beginPath(); ctx.arc(centerX, canvas.height - 100, currentRadius, 0, Math.PI * 2); ctx.fill();
-          if (isCharging) { ctx.strokeStyle = `rgba(255, 255, 255, ${0.4 + chargeProgress * 0.6})`; ctx.lineWidth = 2; ctx.stroke(); }
+        if (state === GachaState.IN_FLIGHT && ball.pos.y <= y + height / 2) handleHit();
+        else drawBall(ctx, { pos: ball.pos, vel: ball.vel, radius: 11 }, time, reduceMotion.matches);
+        if (!reduceMotion.matches) createParticles(ball.pos.x, ball.pos.y, 'rgba(255,255,255,0.4)', 1, 5);
+      } else if (state === GachaState.READY) {
+        const pos = { x: centerX, y: canvas.height - 100 };
+        drawBall(ctx, { pos, vel: { x: 0, y: 0 }, radius: 11 }, time, reduceMotion.matches);
+        if (isCharging) {
+          ctx.save();
+          ctx.strokeStyle = '#a7e9ff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 19, -Math.PI / 2, -Math.PI / 2 + chargeProgress * Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
         }
       }
@@ -250,12 +285,15 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     requestRef.current = requestAnimationFrame(update);
     return () => {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
-      window.removeEventListener('resize', resize);
+      observer.disconnect();
     };
-  }, [state, resultsQueue, currentIndex, handleHit, maxRarityInPull, isCharging, fireBall]);
+  }, [state, handleHit, isCharging, fireBall, reduceMotion]);
 
   const startSummon = (count: number) => {
+    if (pullStarted.current) return;
+    pullStarted.current = true;
     const res = onSummonTrigger(count);
+    if (!res) pullStarted.current = false;
     if (res) {
       res.forEach(char => {
         if (char.fullArt && !preloadedImages.current[char.id]) {
@@ -272,186 +310,78 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   };
 
   const currentChar = resultsQueue[currentIndex];
-  const isSSR = currentChar?.rarity === 'SSR';
-  const hasFullArt = currentChar?.fullArt && preloadedImages.current[currentChar.id]?.complete;
+  const featured = upCharacters[upCharIdx];
+  const eventPool = activePool === PoolType.EVENT;
 
   return (
-    <div className="absolute inset-0 flex flex-col pointer-events-none" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp} style={{ touchAction: 'none' }}>
-      
-      <canvas ref={canvasRef} className="flex-1 w-full h-full pointer-events-auto" />
+    <div className="summon-engine" data-state={state} ref={stageRef} tabIndex={state === GachaState.IDLE ? undefined : 0}
+      aria-label={state === GachaState.SHOWCASE ? '按 Enter 或空白鍵繼續揭曉' : '長按空白鍵啟動量子觀測'}
+      onPointerDown={handlePointerDown} onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp} onPointerLeave={handlePointerUp}
+      onClick={() => {
+        if (revealPressed.current) handleShowcaseNext();
+        revealPressed.current = false;
+      }}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget || (event.key !== ' ' && event.key !== 'Enter')) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (state === GachaState.READY) {
+          setIsCharging(true);
+          chargeStartRef.current = performance.now();
+        } else {
+          handleShowcaseNext();
+        }
+      }}
+      onKeyUp={event => { if (event.target === event.currentTarget && (event.key === ' ' || event.key === 'Enter')) handlePointerUp(); }}
+      onBlur={handlePointerUp}>
+      <canvas ref={canvasRef} className="summon-canvas" aria-hidden="true" />
 
       {state === GachaState.IDLE && (
-        <div className="absolute inset-0 z-10 flex flex-col pointer-events-none">
-           <div className="flex-1 flex flex-col items-center justify-center px-8 relative overflow-hidden">
-             {/* 橫幅動態展示 */}
-             <div className={`absolute inset-0 z-0 transition-all duration-1000 ${activePool === PoolType.EVENT ? 'bg-[#1a0b2e]' : 'bg-slate-900/40'}`}>
-                {activePool === PoolType.EVENT && (
-                    <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_center,_#4a1d96_0%,_transparent_70%)]"></div>
-                )}
-                
-                {/* UP 角色輪播 */}
-                {activePool === PoolType.EVENT && (
-                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                      {upCharacters.map((char, i) => (
-                        <div key={char.id} className={`absolute inset-0 flex items-center justify-center transition-opacity duration-1000 ${i === upCharIdx ? 'opacity-80' : 'opacity-0'}`}>
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent z-10"></div>
-                            <img 
-                              src={char.fullArt} 
-                              className="w-full h-full object-contain md:object-cover scale-110 animate-ken-burns blur-[2px]" 
-                              alt="" 
-                            />
-                            <div className="absolute bottom-40 left-0 right-0 z-20 flex flex-col items-center">
-                               <div className="bg-amber-500 text-white px-4 py-0.5 rounded-sm font-black text-[9px] mb-1 shadow-lg shadow-amber-500/20">EVENT UP</div>
-                               <h4 className="text-white font-black text-4xl uppercase tracking-tighter italic drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">{char.name}</h4>
-                            </div>
-                        </div>
-                      ))}
-                   </div>
-                )}
-
-                {activePool === PoolType.STANDARD && (
-                   <div className="absolute inset-0 flex flex-col items-center justify-center opacity-30">
-                      <span className="text-9xl">🌀</span>
-                      <p className="mt-4 text-cyan-400 font-mono text-[9px] uppercase tracking-[1em] font-black">STANDARD_POOL</p>
-                   </div>
-                )}
-             </div>
-
-             <div className="relative z-20 flex flex-col items-center text-center">
-                <h2 className="text-5xl font-black text-transparent bg-clip-text bg-[linear-gradient(110deg,#00f2ff,45%,#fff,55%,#00f2ff)] bg-[length:200%_100%] animate-shimmer mb-1 uppercase tracking-tighter italic px-2 py-1 overflow-visible whitespace-nowrap">
-                  {activePool === PoolType.EVENT ? '量子坍縮：特異點觀測' : '全域觀測'}
-                </h2>
-                <div className={`${activePool === PoolType.EVENT ? 'text-purple-400/80' : 'text-blue-500/60'} text-[9px] font-black uppercase tracking-[0.5em] mono mb-8`}>
-                   {activePool === PoolType.EVENT ? 'SINGULARITY_OBSERVATION_PROJECT' : 'QUANTUM_OBSERVATION_TERMINAL_v1.0'}
-                </div>
-                
-                {activePool === PoolType.EVENT && (
-                   <div className="bg-slate-950/60 backdrop-blur-md p-4 scifi-border scifi-clip mb-4 max-w-[320px]">
-                      <p className="text-white text-[11px] font-bold tracking-wider leading-relaxed">觀測目標：量子實體 A, B, C</p>
-                      <div className="h-px bg-slate-700 w-full my-2"></div>
-                      <p className="text-amber-400 text-[10px] font-black uppercase tracking-widest animate-pulse">1.5% 獲取率大幅提升</p>
-                   </div>
-                )}
-             </div>
-           </div>
-
-           <div className="h-64 flex flex-col items-center gap-4 px-12 pointer-events-auto bg-slate-950/80 backdrop-blur-xl border-t border-slate-800/60 pt-6 pb-12">
-              <button 
-                disabled={diamonds < 100}
-                onClick={(e) => { e.stopPropagation(); startSummon(1); }} 
-                className="w-full py-4 bg-slate-900/80 scifi-clip scifi-border text-white font-black transition-all active:scale-95 shadow-xl group relative overflow-hidden disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
-              >
-                 <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-0 group-hover:opacity-100"></div>
-                 單次觀測 (💎 100)
-              </button>
-              <button 
-                disabled={diamonds < 1000}
-                onClick={(e) => { e.stopPropagation(); startSummon(10); }} 
-                className={`w-full py-4 scifi-clip scifi-border text-white font-black transition-all shadow-2xl active:scale-95 group relative overflow-hidden disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed ${
-                  activePool === PoolType.EVENT ? 'bg-purple-600/80' : 'bg-indigo-600/80'
-                }`}
-              >
-                 <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.4),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-30"></div>
-                 十連觀測 (💎 1000)
-              </button>
-              <div className="text-[8px] font-mono text-slate-500 uppercase tracking-widest text-center mt-1">
-                {diamonds < 100 ? '// CRITICAL_ERROR: INSUFFICIENT_ENERGY' : '// CAUTION: OBSERVATION MAY COLLAPSE STABLE REALITY'}
+        <div className="summon-idle allow-scroll-y">
+          <div className="summon-idle-scene">
+            {eventPool && featured.fullArt && <img key={featured.id} className="summon-featured-art" src={featured.fullArt} alt="" />}
+            <h2>{eventPool ? '特異點觀測' : '全域觀測'}</h2>
+            {eventPool && (
+              <div className="summon-featured-copy">
+                <span>UP</span>
+                <strong>{featured.name}</strong>
+                <small>一般抽位每位 UP SSR 機率 1.5%</small>
               </div>
-           </div>
-        </div>
-      )}
-
-      {state === GachaState.READY && (
-        <div className={`absolute inset-x-0 bottom-32 flex flex-col items-center transition-opacity duration-300 pointer-events-none ${isCharging ? 'opacity-0' : 'opacity-100'}`}>
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-1 h-12 bg-gradient-to-b from-transparent via-cyan-500 to-transparent animate-pulse"></div>
-            <p className="text-blue-400 font-black tracking-[0.4em] uppercase text-[10px] drop-shadow-[0_0_10px_#00f2ff]">長按畫面啟動量子觀測</p>
+            )}
+          </div>
+          <div className="summon-actions">
+            <button type="button" disabled={diamonds < SUMMON_COST_SINGLE}
+              className="archive-action menu-raster-control menu-control menu-secondary"
+              onClick={() => startSummon(1)}>單次觀測 <span>💎 {SUMMON_COST_SINGLE.toLocaleString()}</span></button>
+            <button type="button" disabled={diamonds < SUMMON_COST_TEN}
+              className="archive-action menu-raster-control menu-control menu-secondary"
+              onClick={() => startSummon(10)}>十連觀測 <span>💎 {SUMMON_COST_TEN.toLocaleString()}</span></button>
+            {diamonds < SUMMON_COST_SINGLE && <p>鑽石不足</p>}
           </div>
         </div>
       )}
 
+      {state === GachaState.READY && !isCharging && (
+        <p className="summon-hold">長按畫面啟動量子觀測</p>
+      )}
+
       {state === GachaState.SHOWCASE && currentChar && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none bg-slate-950/95 animate-in fade-in duration-500 overflow-hidden scanline-overlay">
-           
-           {/* 背景裝飾層 (最底層) */}
-           <div className="absolute inset-0 pointer-events-none">
-              <div className={`absolute inset-0 opacity-40 blur-3xl ${
-                currentChar.rarity === 'SSR' ? 'bg-amber-900/40' :
-                currentChar.rarity === 'SR' ? 'bg-purple-900/40' : 'bg-blue-900/40'
-              }`} />
-              
-              {/* Scrolling Matrix Decor */}
-              <div className="absolute inset-0 opacity-10 font-mono text-[8px] text-cyan-500 flex flex-wrap gap-4 p-4 overflow-hidden">
-                {Array.from({length: 40}).map((_, i) => (
-                    <div key={i} className="animate-pulse" style={{ animationDelay: `${i*100}ms` }}>
-                        {Math.random().toString(16).substring(2, 10).toUpperCase()}
-                    </div>
-                ))}
-              </div>
-
-              {isSSR && (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] aspect-square bg-[conic-gradient(from_0deg,transparent_0deg,#fbbf2415_20deg,transparent_40deg)] animate-rotate-slow"></div>
-              )}
-           </div>
-
-           {/* 立繪層 (中間層) */}
-           <div className={`absolute inset-0 z-0 flex items-center justify-center transition-all duration-700 ${isGlitching ? 'scale-110 opacity-40 blur-lg' : 'scale-100 opacity-100'}`}>
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#020617_90%)] z-10"></div>
-              {hasFullArt ? (
-                <img 
-                  src={currentChar.fullArt} 
-                  alt={currentChar.name}
-                  className="w-full h-full object-contain md:object-cover scale-100 animate-ken-burns drop-shadow-[0_0_80px_rgba(0,0,0,0.9)] opacity-80"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-8">
-                  <span className="text-[120px] drop-shadow-[0_0_60px_rgba(255,255,255,0.7)] animate-bounce">{currentChar.emoji}</span>
-                  <div className="w-64 h-1 bg-cyan-500/20 relative overflow-hidden">
-                     <div className="absolute inset-0 bg-cyan-500/60 animate-shimmer"></div>
-                  </div>
-                </div>
-              )}
-           </div>
-
-           {/* 文字資訊與 UI (最前端) */}
-           <div className={`relative z-20 w-full h-full flex flex-col items-center justify-end pb-32 transition-all duration-500 ${isGlitching ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-              <div className="flex flex-col items-center gap-4 text-center px-6">
-                <div className={`px-8 py-2 scifi-clip scifi-border text-[11px] font-black text-white uppercase tracking-[0.5em] shadow-2xl animate-in slide-in-from-bottom duration-700 delay-100 overflow-hidden relative ${
-                  currentChar.rarity === 'SSR' ? 'bg-amber-600/40 border-amber-500' :
-                  currentChar.rarity === 'SR' ? 'bg-purple-600/40 border-purple-500' : 'bg-blue-600/40'
-                }`}>
-                  <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.6),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-40"></div>
-                  {currentChar.rarity} CLASS
-                </div>
-                
-                <h2 className={`text-6xl font-black text-white tracking-tighter italic uppercase drop-shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in slide-in-from-bottom duration-700 delay-200 ${isSSR ? 'text-amber-400' : ''}`}>
-                  {currentChar.name}
-                </h2>
-
-                <div className="mt-8 flex flex-col items-center gap-2 animate-in fade-in duration-1000 delay-500">
-                   <div className="w-1 h-12 bg-gradient-to-b from-cyan-500/50 to-transparent"></div>
-                   <p className="text-cyan-400/80 text-[10px] font-black uppercase tracking-[0.6em] animate-pulse mono">OBSERVATION_CONTINUE_READY</p>
-                </div>
-              </div>
-           </div>
-           
-           {/* 底部操作與進度資訊 */}
-           <div className="absolute bottom-10 inset-x-0 z-30 flex flex-col items-center gap-4 px-8">
-              <div className="w-full flex items-center justify-between mb-2">
-                <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-cyan-500/30"></div>
-                <span className="text-[9px] font-mono text-slate-500 uppercase tracking-[0.5em] font-black mx-4">
-                  DATA_FRAGMENT {currentIndex + 1} / {resultsQueue.length}
-                </span>
-                <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-cyan-500/30"></div>
-              </div>
-              
-              <button 
-                onClick={(e) => { e.stopPropagation(); onFinish(resultsQueue); }}
-                className="pointer-events-auto px-8 py-2 bg-white/5 hover:bg-white/10 text-slate-500 hover:text-white text-[9px] font-black rounded-sm scifi-border uppercase tracking-widest transition-all active:scale-95 backdrop-blur-sm mono"
-              >
-                // TERMINATE_OBSERVATION_SKIP
-              </button>
-           </div>
+        <div className="summon-reveal allow-scroll-y" data-rarity={currentChar.rarity} data-transition={isGlitching}>
+          <div className="summon-reveal-art">
+            <span aria-hidden="true">{currentChar.emoji}</span>
+            {currentChar.fullArt && <img key={currentChar.id} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
+          </div>
+          <div className="summon-reveal-copy">
+            <span className="archive-rarity">{currentChar.rarity}</span>
+            <h2>{currentChar.name}</h2>
+            <p>點擊畫面繼續</p>
+          </div>
+          <div className="summon-reveal-actions">
+            <p>{currentIndex + 1} / {resultsQueue.length}</p>
+            <button type="button" className="archive-action menu-raster-control menu-control menu-secondary"
+              onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
+          </div>
         </div>
       )}
     </div>

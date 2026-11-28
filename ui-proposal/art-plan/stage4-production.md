@@ -1,0 +1,27 @@
+# 階段四實裝素材與驗收
+
+| 使用頁 | 正式素材 | 母稿與掛接 |
+| --- | --- | --- |
+| 角色檔案庫 | img/agent-archive.webp，850 × 1838 | [檔案庫母稿](../concepts/observatory-roster-text-only/archive-background-master.png)。中心等比滿版裁切，冷藍廊道的邊緣可裁，中央保留低對比。 |
+| 召喚觀測站 | img/summon-observatory.webp，850 × 1842 | [觀測站母稿](../concepts/observatory-summon-text-only/summon-background-master.png)。中心等比滿版裁切。事件池保留紫光，標準池轉冷藍。 |
+| 列表與結果卡 | registryCharacters.ts 的 fullArt | 同一正式立繪。檔案庫三欄近方卡，十連為兩欄橫卡，由上方臉部焦點裁切。單次結果與全像採等比完整展示，圖檔載入失敗回退角色圖示。 |
+| 詳情與操作 | 既有共用框與藍色三段按鈕 | 資料框可跟隨文字延伸，操作目標至少 44 CSS px，狀態與浮層由程式控制。 |
+| 觀測演出 | 戰鬥程式共用球芯 | 波形中心在 Canvas 高度約六分之一，球由底部起飛，命中疊加最高稀有度的顏色及脈衝。低動態減少震動和粒子。 |
+
+參考檔案庫 v2、薛丁格 SSR 身分與數據定格圖、標準與活動待機稿，以及正式立繪的單次和十連結果稿。隱藏卡以同一正式立繪灰階顯示限閱。詳情進場定位身分中心，已解鎖 SSR 往上可看完整立繪，往下看資料與突破。觀測中的頂部餘額、切池與關閉控制會退場。付款和結果由 App 管理，池別在確認結果後保留。
+
+## ImageGen 提示詞
+
+### 檔案庫
+
+Create one finished full-bleed portrait game environment background asset, aspect ratio 390:844. Scene: a cold navy orbital intelligence archive, symmetrical understated data wall geometry, vertical metallic wall ribs, small blue edge lights, soft center depth. Use the reference as palette and scene direction only. Deep navy low contrast, smoked glass, restrained highlights near edges, clean central reading area behind dynamically overlaid UI. No text, logos, portraits, characters, cards, labels, buttons, billboards or any drawn UI. No phone border. An empty background for the original sci-fi game Dimensional War.
+
+### 召喚站
+
+Create one finished full-bleed portrait game environment background asset, aspect ratio 390:844. Scene: a deep indigo and violet orbital quantum observatory, restrained purple halo over a circular observation platform in lower third, dark quiet center and corners. Use the reference as palette and scene direction only. Deep navy low contrast, smoked glass, restrained highlights near edges, clean central reading area behind dynamically overlaid UI. No text, logos, portraits, characters, cards, labels, buttons, billboards or any drawn UI. No phone border. An empty background for the original sci-fi game Dimensional War.
+
+## 本機驗收
+
+- 390 × 844 配合測試存檔確認十五張列表立繪、SSR 身分中心與完整全像、限閱、長分數和零星潛能。一星升至三星時同步點與係數更新，三星為唯讀。詳情關閉後焦點回原卡。
+- 390 × 844 走標準池單抽正常揭曉及十連跳過。360 × 640 與 500 × 700 走活動池單抽跳過及十連逐張揭曉。確認回原池、短按不發射、滿持有重複退鑽，以及餘額不足停用十連。
+- 320 × 568、200% 字級、低動態及瀏覽器觸控模擬通過缺圖備援、詳情焦點循環、長按發射、跳過及結果末張可達。

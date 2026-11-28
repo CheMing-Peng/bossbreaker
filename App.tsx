@@ -263,7 +263,6 @@ const App: React.FC = () => {
   const handleSummon = (count: number, poolType: PoolType = PoolType.STANDARD) => {
     const cost = count === 1 ? SUMMON_COST_SINGLE : SUMMON_COST_TEN;
     if (diamonds < cost) return;
-    setDiamonds(prev => prev - cost);
     const results: Character[] = [];
     let refundTotal = 0;
 
@@ -301,15 +300,13 @@ const App: React.FC = () => {
       results.push(character);
     }
 
-    setCollection(prev => {
-      const next = { ...prev };
-      results.forEach(char => {
-        if (next[char.id] >= MAX_BREAKTHROUGH_CARDS) refundTotal += DUPLICATE_REFUND_DIAMONDS;
-        else next[char.id] = (next[char.id] || 0) + 1;
-      });
-      return next;
+    const next = { ...collection };
+    results.forEach(char => {
+      if (next[char.id] >= MAX_BREAKTHROUGH_CARDS) refundTotal += DUPLICATE_REFUND_DIAMONDS;
+      else next[char.id] = (next[char.id] || 0) + 1;
     });
-    if (refundTotal > 0) setDiamonds(prev => prev + refundTotal);
+    setCollection(next);
+    setDiamonds(prev => prev - cost + refundTotal);
     return results;
   };
 
@@ -389,7 +386,7 @@ const App: React.FC = () => {
     if (event.key === 'Escape' && menuOverlay === 'review') closeMenuOverlay();
     if (event.key !== 'Tab') return;
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), [href], [tabindex="0"]')]
-      .filter(element => element.getClientRects().length > 0);
+      .filter(element => !element.closest('[inert]') && element.getClientRects().length > 0);
     const first = controls[0];
     const last = controls.at(-1);
     if (!first || !last) {

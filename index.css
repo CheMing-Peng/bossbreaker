@@ -1,5 +1,6 @@
 @import './ui-proposal/assets/story/story-layers.css';
 @import './menu-art.css';
+@import './stage4.css';
 
 :root {
   --ui-panel-surface: rgb(15 23 42 / 88%);

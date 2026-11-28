@@ -524,7 +524,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tr><th scope="row">逐張揭曉與跳過<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">人像居中，底部固定進度及跳過；文字另行排版，進度唯讀。</td><td data-label="新母稿或沿用項目">沿用正式立繪、程式稀有度標籤與低遮擋漸層。</td><td data-label="程式銜接">GachaSystem.tsx 維持點畫面逐張推進、末張進總覽、跳過直達整批。</td><td data-label="驗收">測 1/1、1/10、10/10、短暫轉場及跳過</td></tr>
 <tr><th scope="row">結果卡與清單<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">單次一欄；十連兩欄；只捲中段，固定確認按鈕。</td><td data-label="新母稿或沿用項目">卡片使用已登錄立繪等比裁切滿版，沿用共用框，姓名疊在底部漸層，右上顯示稀有度。角色圖示保留缺圖備援。<a href="../concepts/observatory-summon-states/05-ten-results-portraits-v2.png">十連滿版立繪概念</a> · <a href="../concepts/observatory-summon-states/06-single-result-portrait-v1.png">單次滿版立繪概念</a></td><td data-label="程式銜接">SummonOverlay 依抽出順序渲染。單次採一張寬卡及獨立裁切焦點，十連復用同框兩欄。兩種結果只讓中段捲動，確認返回原池。</td><td data-label="驗收">單次驗證整張立繪、長名及缺圖備援；十連驗證重複角色和短屏末列。兩種結果卡均為唯讀，確認鍵固定可達。</td></tr>
 </tbody></table></section>
-<section id="summon-steps"><h2>召喚頁修改計畫</h2>
+<section id="summon-steps"><h2>召喚頁修改計畫</h2><p>正式遊戲已接觀測站場景、池別、觀測球及立繪結果卡。<a href="stage4-production.md">母稿、裁切和實裝紀錄</a></p>
 <ol class="steps">
 <li><h3>定稿待機版型</h3><p>先以 390×844 對齊頂部資訊、兩個分頁、中段主標和角色名、底部兩個付費按鈕。處理窄版主標裁切及短螢幕說明遮住角色名。以活動池 100 鑽和標準池 1,000 鑽的樣張驗證，另以同一餘額切池核對可用性，再拆背景與框母稿。</p></li>
 <li><h3>接入待機與輪播</h3><p>UIComponents.tsx 處理固定資訊與池切換，GachaSystem.tsx 處理場景、輪播和觀測按鈕。App.tsx 與 constants.ts 為費用及抽取規則的依據。活動頁現行 1.5% 文案待確認計算單位的表述，通常抽位為每位 UP SSR 1.5%，三位合計 4.5%。</p></li>
@@ -564,7 +564,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tr><th scope="row">加密遮罩<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">未持有卡仍可點開，卡面顯示 Encrypted 與 DATA_LOST。</td><td data-label="新母稿或沿用項目">同一立繪用灰階與低亮度遮罩，文字放在遮罩前。保留可點的框線。</td><td data-label="程式銜接">依持有量切換，點擊沿用限閱詳情。</td><td data-label="驗收">五張解鎖、十張加密，控制可辨的臉部細節，開啟加密卡不露出完整檔案。</td></tr>
 <tr><th scope="row">突破星級與提示<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">卡片右上，跟隨卡片捲動；兩組提示可同時出現。</td><td data-label="新母稿或沿用項目">沿用程式星級點和可突破提示，分開對位。</td><td data-label="程式銜接">沿用 stars 與 canBT；已持有、持有數大於星級加一且低於三星才顯示提示。</td><td data-label="驗收">測零星、一至三星、可突破與已有星級同時出現，不遮卡名或肖像。</td></tr>
 </tbody></table></section>
-<section id="roster-steps"><h2>角色檔案列表修改計畫</h2><ol class="steps">
+<section id="roster-steps"><h2>角色檔案列表修改計畫</h2><p>正式遊戲已接檔案庫背景、三欄立繪與限閱。<a href="stage4-production.md">母稿、裁切和實裝紀錄</a></p><ol class="steps">
 <li><h3>鎖定版型與拆件</h3><p>先用 390×844 對照 v2 的頁首、三欄方卡及五張彩色／十張加密的初始狀態。製作乾淨背景，確認卡面焦點、底部讀數和遮罩強度。</p></li>
 <li><h3>接入正式立繪及既有狀態</h3><p>依登錄順序接入 15 張圖，保留圖示備援。用同一張圖做彩色與加密狀態，補上獨立星級及可突破提示。固定頁首，只讓卡列捲動。</p></li>
 <li><h3>驗收列表與詳情往返</h3><p>在 360／390／500 CSS px 及短螢幕測首末列、手勢、載圖備援與已解鎖／加密卡點擊。確認加密卡開限閱詳情、關閉詳情回列表、關閉列表回主選單。角色詳情依下方身分中心、數據檔案、全像立繪及限閱規格驗收。</p></li>
