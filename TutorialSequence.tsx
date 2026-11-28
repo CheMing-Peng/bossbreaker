@@ -34,6 +34,8 @@ interface ScriptStep {
   actions?: TutorialAction[];       
   waitFor: TutorialWait;            
   delay?: number;                   
+  fadeOpeningToBlack?: boolean;
+  holdOpeningBlack?: boolean;
 }
 
 // ==========================================
@@ -133,8 +135,9 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'LORE', text: "威脅，來自太陽系之外。\n一群正在逼近的，<c:text-amber-500>二維世界意識體</c>。", waitFor: 'TAP' },
   { view: 'LORE', text: "當它們的存在，\n與我們的世界發生重疊時，\n世界本身，就會被迫向更低的維度收縮。", waitFor: 'TAP' },
   { view: 'LORE', text: "降維，並不是攻擊。\n而是一種結果。", waitFor: 'TAP' },
-  { view: 'LORE', text: "人類無法進入二維世界。\n因此，人類選擇了另一條道路。", waitFor: 'TAP' },
-  { view: 'LORE', actions: ['SET_BG_IDLE'], waitFor: 'DELAY', delay: 1500 },
+  { view: 'LORE', text: "人類無法進入二維世界。\n因此，人類選擇了另一條道路。", waitFor: 'TAP', fadeOpeningToBlack: true },
+  { view: 'NONE', waitFor: 'DELAY', delay: 400, holdOpeningBlack: true },
+  { view: 'NONE', actions: ['SET_BG_IDLE'], waitFor: 'DELAY', delay: 1100 },
   { view: 'LORE', text: "作為人類聯盟選出的菁英科學家之一，\n你，被派遣前往太陽系邊緣。\n並在那裡，執行一項前所未有的計畫——", waitFor: 'TAP' },
   { view: 'LORE', text: "<c:text-amber-500>「代理人計畫」</c>", waitFor: 'TAP' },
   { view: 'LORE', text: "「代理人」，\n是透過量子坍縮技術，\n在二維空間中生成的「人格投影」。", waitFor: 'TAP' },
@@ -193,8 +196,7 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'DIALOG', speaker: '牛頓', text: '...請帶領人類，贏得這場勝利吧。', waitFor: 'TAP' },
   { view: 'DIALOG', speaker: '牛頓', text: '希望能在未來，重新與你相見。', waitFor: 'TAP' },
   { view: 'DIALOG', speaker: '牛頓', text: '也願...', waitFor: 'TAP' },
-  { view: 'NONE', waitFor: 'AUTO', delay: 1000 },
-  { view: 'NONE', actions: ['HIDE_GAME_LAYER'], waitFor: 'AUTO'},
+  { view: 'NONE', actions: ['HIDE_GAME_LAYER'], waitFor: 'DELAY', delay: 1000 },
   { view: 'DIALOG', speaker: '牛頓', text: '人類永存。', waitFor: 'TAP' },
   { view: 'NONE', actions: ['SET_BG_IDLE'], waitFor: 'AUTO', delay: 1000 },
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
@@ -235,7 +237,6 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
   const [showSwipePrompt, setShowSwipePrompt] = useState(false);
   const [isFadingOut, setIsFadingOut] = useState(false);
   
-  const [displayLoreText, setDisplayLoreText] = useState('');
   const [isTypingDone, setIsTypingDone] = useState(false);
   const isTypingRef = useRef(false);
   
@@ -259,10 +260,16 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
   useEffect(() => {
     setIsTypingDone(false);
     isTypingRef.current = currentStep?.view === 'DIALOG';
-    if (currentStep?.view === 'LORE') {
-      setDisplayLoreText(currentStep.text || '');
-    }
   }, [stepIndex, currentStep]);
+
+  useEffect(() => {
+    if (!isFadingOut || isFinalExiting) return;
+    const timer = window.setTimeout(() => {
+      setStepIndex(step => step + 1);
+      setIsFadingOut(false);
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [isFadingOut, isFinalExiting]);
 
   useEffect(() => {
     if (!currentStep || isFinalExiting) return;
@@ -337,13 +344,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
         }
         setStepIndex(s => s + 1);
       } else if (currentStep.view === 'LORE') {
-        if (!isFadingOut) {
-           setIsFadingOut(true);
-           setTimeout(() => {
-              setStepIndex(s => s + 1);
-              setIsFadingOut(false);
-           }, 500); 
-        }
+        setIsFadingOut(true);
       }
     }
   };
@@ -379,9 +380,14 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
 
   return (
     <div className={`story-sequence relative w-full h-full bg-transparent overflow-hidden flex flex-col transition-opacity duration-1000 ${isFinalExiting ? 'opacity-0' : 'opacity-100'}`}>
-        {currentStep.view === 'LORE' && bgMode === BackgroundMode.NONE && <div className="story-opening absolute inset-0" aria-hidden="true" />}
+        {currentStep.holdOpeningBlack && <div className="absolute inset-0 bg-black" aria-hidden="true" />}
+        {currentStep.view === 'LORE' && bgMode === BackgroundMode.NONE && (
+          <div className="absolute inset-0 bg-black" aria-hidden="true">
+            <div className="story-opening absolute inset-0" data-fading={currentStep.fadeOpeningToBlack && isFadingOut} />
+          </div>
+        )}
         
-        <div className={`absolute inset-0 z-10 transition-opacity duration-1000 ${gameLayerOpacity === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <div className={`absolute inset-0 z-10 transition-opacity duration-1000 ${gameLayerOpacity === 0 ? 'opacity-0 pointer-events-none motion-reduce:transition-none' : 'opacity-100'}`}>
           <GameContainer 
             ref={gameRef}
             level={1}
@@ -407,7 +413,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
         <div className={`story-lore absolute inset-0 flex items-center justify-center z-[210] pointer-events-none transition-opacity ${isFadingOut ? 'duration-500' : 'duration-200'} ${isFadingOut ? 'opacity-0' : 'opacity-100'}`}>
           {currentStep.view === 'LORE' && (
             <p className="text-white text-[17px] leading-[2.2] text-center tracking-[0.2em] drop-shadow-md">
-              {renderText(displayLoreText)}
+              {renderText(currentStep.text || '')}
             </p>
           )}
         </div>

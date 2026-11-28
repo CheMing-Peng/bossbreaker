@@ -224,6 +224,11 @@
 .story-opening {
   background: radial-gradient(ellipse at center, rgb(2 6 15 / 68%), rgb(2 6 15 / 40%) 80%),
     url('./ui-proposal/assets/story/world-overlap-background.png') center / cover;
+  transition: opacity 500ms ease;
+}
+
+.story-opening[data-fading='true'] {
+  opacity: 0;
 }
 
 .story-lore {
@@ -240,6 +245,7 @@
   .menu-scroll *,
   .main-menu.animate-menu-enter,
   .story-sequence,
+  .story-opening,
   .story-lore {
     animation: none !important;
     transition: none !important;
