@@ -513,8 +513,13 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
   const phase = reduceMotion ? Math.PI / 3 : m.pos.x * 0.035 + m.pos.y * 0.022;
   if (art && textured) {
     ctx.drawImage(art, -r, -r, r * 2, r * 2);
+    ctx.save();
+    ctx.clip();
+    outlineCrystal(ctx, 0, 0, r, '#8f72cf', '#ded1ff', 4.6);
+    ctx.restore();
+  } else {
+    outlineCrystal(ctx, 0, 0, r, color, glint, 2.3);
   }
-  if (!textured) outlineCrystal(ctx, 0, 0, r, color, glint, 1.45);
   const remaining = m.lastShootTime;
   if (remaining !== undefined && remaining <= 500 && remaining >= 0) {
     drawCrystalAttackGlint(ctx, r, color, glint, remaining, reduceMotion);

@@ -371,7 +371,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="minion-shells">
-<tr><th scope="row">敵人外殼<small class="qty" data-count="3">新增 3 件</small></th><td data-label="UX 位置與狀態">方形、三角形、圓形，普通／預備發射／受擊</td><td data-label="新母稿或沿用項目">三類小怪各一張透明外殼，保留類別輪廓。</td><td data-label="程式銜接">沿用共用擊破與程式閃光，按轉角與實際半徑繪製。</td><td data-label="驗收">單類關卡辨識一致，混合關卡三類一眼可分。突出的裝飾不暗示命中範圍。</td></tr>
+<tr><th scope="row">敵人外殼<small class="qty" data-count="3">新增 3 件</small></th><td data-label="UX 位置與狀態">方形、三角形、圓形，普通／預備發射／受擊</td><td data-label="新母稿或沿用項目">三類小怪各一張透明外殼，保留類別輪廓。</td><td data-label="程式銜接">沿用共用擊破與程式閃光，按轉角與實際半徑繪製。沿三類輪廓內側疊加約 2.3 px 的淡紫晶體邊，貼齊現有外殼。</td><td data-label="驗收">單類關卡辨識一致，混合關卡三類一眼可分。突出的裝飾不暗示命中範圍。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>每種同以 m.pos 為原點，普通 m.radius=18，守衛 22。方形基本邊長 2r，三角頂 (0,−r)、底 (±r,r)，圓半徑 r。方、三角可繞原點旋轉。</dd></div><div><dt>狀態與資料</dt><dd>碰球採球心圓距 r+球半徑，形狀用於辨識類別。一般命中閃白，進發射窗另有提示。</dd></div><div><dt>圖層與交付限制</dt><dd>方、三角、圓各 1 件透明外殼。對位實體及發光出血，保留可旋轉留邊，強對比的描邊勿延伸成更大的可碰撞肢體。</dd></div><div><dt>必測情境</dt><dd>混合關卡、旋轉、守衛縮放及同幀受擊和蓄能。用碰撞輔助圖檢查方角及三角角落的近似圈差異。</dd></div></dl>
 <p class="source">對照程式　engineMonsters.ts:14–36、106–119 · engineRenderer.ts:53–94 · logicCollisionManager.ts:80–97</p>
