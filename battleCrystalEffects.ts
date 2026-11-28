@@ -42,6 +42,59 @@ const destructionColors = {
   paddle: { primary: '#ff197c', secondary: '#ff921f', spark: '#ff55bb', white: '#fff2dc' },
 };
 
+function drawTumblingShard(
+  ctx: CanvasRenderingContext2D, length: number, width: number,
+  pitch: number, yaw: number, roll: number, color: string, reverse: string,
+  light: string, alpha: number, heavy: boolean,
+) {
+  // Project a thin crystal into the battle plane after rotating it about all three axes.
+  const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const cosZ = Math.cos(roll), sinZ = Math.sin(roll);
+  const project = (x: number, y: number, z = 0) => {
+    const tiltedY = y * cosX - z * sinX;
+    const tiltedZ = y * sinX + z * cosX;
+    const turnedX = x * cosY + tiltedZ * sinY;
+    return [turnedX * cosZ - tiltedY * sinZ, turnedX * sinZ + tiltedY * cosZ] as const;
+  };
+  const tip = project(length, -width * 0.08);
+  const shoulder = project(-length * 0.27, -width);
+  const heel = project(-length * 0.55, width * 0.36);
+  const notch = project(length * 0.02, width * 0.78);
+  const ridge = project(length * 0.10, -width * 0.10, width * 0.28);
+  const facing = cosX * cosY;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = facing >= 0 ? color : reverse;
+  ctx.beginPath();
+  ctx.moveTo(...tip);
+  ctx.lineTo(...shoulder);
+  ctx.lineTo(...heel);
+  ctx.lineTo(...notch);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.globalAlpha = alpha * (0.35 + Math.abs(facing) * 0.38);
+  ctx.fillStyle = facing >= 0 ? reverse : color;
+  ctx.beginPath();
+  ctx.moveTo(...tip);
+  ctx.lineTo(...ridge);
+  ctx.lineTo(...heel);
+  ctx.lineTo(...notch);
+  ctx.closePath();
+  ctx.fill();
+
+  // The glint crosses the ridge during a flip; a blade seen edge-on still catches light.
+  const glint = (1 - Math.abs(Math.abs(facing) - 0.27)) ** 4;
+  ctx.globalAlpha = alpha * (0.48 + glint * 0.52);
+  ctx.strokeStyle = light;
+  ctx.lineWidth = heavy ? 1.5 : 0.95;
+  ctx.beginPath();
+  ctx.moveTo(...tip);
+  ctx.lineTo(...ridge);
+  ctx.lineTo(...(facing >= 0 ? shoulder : notch));
+  ctx.stroke();
+}
+
 function drawDestruction(
   ctx: CanvasRenderingContext2D, effect: Effect, crystal: NonNullable<Effect['crystal']>,
   remaining: number, reduced: boolean, crowded: boolean,
@@ -106,29 +159,30 @@ function drawDestruction(
 
   const sparse = reduced || crowded;
   const count = large ? (sparse ? 15 : 34) : (sparse ? 9 : 17);
+  const seed = effect.pos.x * 0.049 + effect.pos.y * 0.027;
   for (let index = 0; index < count; index++) {
     const variation = (index * 17 % 41) / 40;
-    const angle = index * 2.399963 + variation * 0.23;
-    const reach = size * (0.3 + spread * (0.85 + variation * 1.7));
+    const tumble = reduced ? 0 : progress;
+    const phase = index * 1.83 + seed;
+    const angle = index * 2.399963 + variation * 0.23 + seed;
+    const travel = reduced ? spread : 1 - (1 - progress * 0.94) ** (3 + variation * 4);
+    const reach = size * (0.3 + travel * (0.85 + variation * 1.7));
     const length = size * (0.14 + variation * 0.37);
-    const width = Math.max(1.3, length * 0.22);
+    const width = Math.max(1.3, length * (0.26 + (index % 4) * 0.067));
+    const direction = index % 2 ? -1 : 1;
+    const pitch = phase + tumble * (7.6 + variation * 17) * direction;
+    const yaw = phase * 0.67 - tumble * (6.4 + (index % 5) * 2.4) * direction;
+    const roll = angle + Math.sin(phase) * 0.8 + tumble * (4 + variation * 10) * direction;
+    const drift = Math.sin(phase) * size * tumble ** 1.8 * 0.7;
+    const color = index % 3 === 0 ? palette.secondary : index % 3 === 1 ? palette.primary : palette.spark;
+    const reverse = index % 3 === 0 ? palette.spark : palette.secondary;
     ctx.save();
-    ctx.rotate(angle);
-    ctx.translate(reach, 0);
-    ctx.globalAlpha = remaining ** (1.08 + variation * 0.38);
-    ctx.fillStyle = index % 3 === 0 ? palette.secondary : index % 3 === 1 ? palette.primary : palette.spark;
-    ctx.beginPath();
-    ctx.moveTo(length, 0);
-    ctx.lineTo(-length * 0.42, -width);
-    ctx.lineTo(-length * 0.28, width * 0.72);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = palette.white;
-    ctx.lineWidth = large ? 1.5 : 0.95;
-    ctx.beginPath();
-    ctx.moveTo(length, 0);
-    ctx.lineTo(-length * 0.42, -width);
-    ctx.stroke();
+    ctx.translate(
+      Math.cos(angle) * reach - Math.sin(angle) * drift,
+      Math.sin(angle) * reach + Math.cos(angle) * drift + size * tumble ** 2 * 0.48,
+    );
+    drawTumblingShard(ctx, length, width, pitch, yaw, roll, color, reverse, palette.white,
+      remaining ** (1.08 + variation * 0.38), large);
     ctx.restore();
   }
   ctx.restore();
