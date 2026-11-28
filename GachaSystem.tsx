@@ -19,7 +19,9 @@ const FLIGHT_TIME = 350;
 const IMPACT_TIME = { R: 650, SR: 790, SSR: 980 };
 const STATIC_IMPACT_TIME = 300;
 const FEATURED_DURATION = 6000;
-const featuredAnimation = { animationDuration: `${FEATURED_DURATION}ms` };
+const FEATURED_CROSSFADE = 300;
+const upCharacterIds = ['schrodinger_ssr', 'bohr_ssr', 'heisenberg_ssr'];
+const upCharacters = upCharacterIds.map(id => CHARACTERS.find(character => character.id === id)!);
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -35,9 +37,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const [currentIndex, setCurrentIndex] = useState(0);
   
   // 活動池輪播相關
-  const [upCharIdx, setUpCharIdx] = useState(0);
-  const upCharIds = ['schrodinger_ssr', 'bohr_ssr', 'heisenberg_ssr'];
-  const upCharacters = useMemo(() => upCharIds.map(id => CHARACTERS.find(c => c.id === id)!), []);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [outgoingIndex, setOutgoingIndex] = useState<number | null>(null);
+  const [crossfading, setCrossfading] = useState(false);
 
   const [isCharging, setIsCharging] = useState(false);
   const chargeStartRef = useRef<number | null>(null);
@@ -62,11 +64,19 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   // 活動池輪播定時器
   useEffect(() => {
     if (state !== GachaState.IDLE || activePool !== PoolType.EVENT) return;
-    const timer = setInterval(() => {
-      setUpCharIdx(prev => (prev + 1) % upCharacters.length);
-    }, FEATURED_DURATION);
-    return () => clearInterval(timer);
-  }, [state, activePool, upCharacters.length]);
+    const timer = window.setTimeout(() => {
+      setCrossfading(true);
+      setOutgoingIndex(featuredIndex);
+      setFeaturedIndex((featuredIndex + 1) % upCharacters.length);
+    }, FEATURED_DURATION - FEATURED_CROSSFADE);
+    return () => window.clearTimeout(timer);
+  }, [state, activePool, featuredIndex]);
+
+  useEffect(() => {
+    if (outgoingIndex === null) return;
+    const timer = window.setTimeout(() => setCrossfading(false), FEATURED_CROSSFADE);
+    return () => window.clearTimeout(timer);
+  }, [outgoingIndex]);
 
   useEffect(() => () => {
     if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
@@ -192,7 +202,13 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   };
 
   const currentChar = resultsQueue[currentIndex];
-  const featured = upCharacters[upCharIdx];
+  const nextFeaturedIndex = (featuredIndex + 1) % upCharacters.length;
+  const featuredLayers = upCharacters.flatMap((character, index) => {
+    if (index === featuredIndex) return [{ character, role: 'current' }];
+    if (index === outgoingIndex) return [{ character, role: 'outgoing' }];
+    if (index === nextFeaturedIndex) return [{ character, role: 'next' }];
+    return [];
+  });
   const eventPool = activePool === PoolType.EVENT;
 
   return (
@@ -220,21 +236,33 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       <canvas ref={canvasRef} className="summon-canvas" aria-hidden="true" />
 
       {state === GachaState.IDLE && (
-        <div className="summon-idle allow-scroll-y">
+        <div className="summon-idle allow-scroll-y"
+          style={{ '--featured-crossfade': `${FEATURED_CROSSFADE}ms` } as React.CSSProperties}>
           {eventPool && (
-            <div key={featured.id} className="summon-featured-background" aria-hidden="true"
-              style={featuredAnimation}>
-              {featured.fullArt && <img className="summon-featured-art" src={featured.fullArt} alt="" />}
-              <CharacterMotionVideo id={featured.id} />
+            <div className="summon-featured-background" aria-hidden="true">
+              {featuredLayers.map(({ character, role }) => (
+                <div key={character.id} className="summon-featured-layer" data-role={role}>
+                  {character.fullArt && <img className="summon-featured-art" src={character.fullArt} alt="" />}
+                  {(role !== 'outgoing' || crossfading) && (
+                    <CharacterMotionVideo id={character.id} active={role !== 'next'} bufferBeforeShowing />
+                  )}
+                </div>
+              ))}
             </div>
           )}
           <div className="summon-idle-scene">
             <h2>{eventPool ? '特異點觀測' : '全域觀測'}</h2>
             {eventPool && (
-              <div key={featured.id} className="summon-featured-copy" style={featuredAnimation}>
-                <span>UP</span>
-                <strong>{featured.name}</strong>
-                <p>{featured.description}</p>
+              <div className="summon-featured-copy">
+                <div className="summon-featured-intros">
+                  {featuredLayers.map(({ character, role }) => (
+                    <div key={character.id} className="summon-featured-intro" data-role={role} aria-hidden={role !== 'current'}>
+                      <span>UP</span>
+                      <strong>{character.name}</strong>
+                      <p>{character.description}</p>
+                    </div>
+                  ))}
+                </div>
                 <small>一般抽位每位 UP SSR 機率 1.5%</small>
               </div>
             )}

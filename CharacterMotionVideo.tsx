@@ -1,13 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const videos = import.meta.glob('./img/character-motion/*.mp4', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-export function CharacterMotionVideo({ id, loop = false }: { id: string; loop?: boolean }) {
+export function CharacterMotionVideo({ id, loop = false, active = true, bufferBeforeShowing = false }: {
+  id: string;
+  loop?: boolean;
+  active?: boolean;
+  bufferBeforeShowing?: boolean;
+}) {
   const [reduceMotion, setReduceMotion] = useState(motionPreference.matches);
   const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const update = () => {
       setReduceMotion(motionPreference.matches);
@@ -19,8 +25,27 @@ export function CharacterMotionVideo({ id, loop = false }: { id: string; loop?: 
   }, []);
 
   const src = videos[`./img/character-motion/${id}.mp4`];
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (active) {
+      void video.play().catch(() => { /* The static portrait covers unavailable playback. */ });
+    } else {
+      video.pause();
+      setPlaying(false);
+    }
+  }, [active, reduceMotion, src]);
+
   if (reduceMotion || !src) return null;
-  return <video aria-hidden="true" className="character-motion-video" data-playing={playing}
-    src={src} muted playsInline autoPlay loop={loop}
-    onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} />;
+  return <video ref={videoRef} aria-hidden="true" className="character-motion-video" data-playing={playing}
+    src={src} preload="auto" muted playsInline loop={loop}
+    onPlaying={event => {
+      if (!bufferBeforeShowing || event.currentTarget.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
+        setPlaying(true);
+      }
+    }}
+    onCanPlayThrough={event => {
+      if (bufferBeforeShowing && !event.currentTarget.paused) setPlaying(true);
+    }}
+    onError={() => setPlaying(false)} />;
 }

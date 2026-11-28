@@ -158,11 +158,13 @@ export const RosterOverlay: React.FC<{
 }> = ({ collection, breakthroughs, records, onBreakthrough, onClose }) => {
   const [selected, setSelected] = useState<Character | null>(null);
   const [upgrading, setUpgrading] = useState(false);
+  const [showMotionUnlock, setShowMotionUnlock] = useState(false);
   const [infoHidden, setInfoHidden] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const timer = useRef<number | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const closeDetail = useRef<HTMLButtonElement>(null);
+  const confirmMotionUnlock = useRef<HTMLButtonElement>(null);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const wheelSettleUntil = useRef(0);
@@ -179,7 +181,17 @@ export const RosterOverlay: React.FC<{
     if (selected) closeDetail.current?.focus({ preventScroll: true });
   }, [selected]);
 
+  useLayoutEffect(() => {
+    if (showMotionUnlock) confirmMotionUnlock.current?.focus({ preventScroll: true });
+  }, [showMotionUnlock]);
+
+  const dismissMotionUnlock = () => {
+    setShowMotionUnlock(false);
+    requestAnimationFrame(() => closeDetail.current?.focus({ preventScroll: true }));
+  };
+
   const backToList = () => {
+    if (upgrading && stars >= 3) return;
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
     setUpgrading(false);
@@ -230,10 +242,12 @@ export const RosterOverlay: React.FC<{
 
   const advance = () => {
     if (!selected || timer.current !== null || !onBreakthrough(selected.id)) return;
+    const unlockedMotion = stars === 2;
     setUpgrading(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
       setUpgrading(false);
+      if (unlockedMotion) setShowMotionUnlock(true);
     }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 650);
   };
 
@@ -276,7 +290,7 @@ export const RosterOverlay: React.FC<{
       </div>
 
       {selected && (
-        <div className="archive-detail" role="region" aria-label={selected.name}
+        <div className="archive-detail" role="region" aria-label={selected.name} inert={showMotionUnlock}
           onTouchStart={event => {
             if (event.touches.length !== 1) { cancelDrag(); return; }
             startDrag(event.touches[0].clientX, event.touches[0].clientY);
@@ -312,9 +326,10 @@ export const RosterOverlay: React.FC<{
           }}>
           <div key={selected.id} className="archive-detail-backdrop" aria-hidden="true">
             {owned ? <AgentPortrait character={selected} /> : <span className="archive-restricted-mark">{selected.emoji}</span>}
-            {owned > 0 && stars >= 3 && !upgrading && <CharacterMotionVideo id={selected.id} loop />}
+            {owned > 0 && stars >= 3 && !upgrading && !showMotionUnlock && <CharacterMotionVideo id={selected.id} loop />}
           </div>
           <button type="button" ref={closeDetail} className="archive-close archive-close--fixed menu-control"
+            disabled={upgrading && stars >= 3}
             onClick={backToList} aria-label="返回角色列表">✕</button>
           <section className="archive-data" data-hidden={infoHidden} data-dragging={dragOffset !== 0} inert={infoHidden}
             style={{ '--archive-drag-offset': `${dragOffset}px` } as React.CSSProperties}
@@ -357,6 +372,23 @@ export const RosterOverlay: React.FC<{
               )}
             </div>
           </section>
+        </div>
+      )}
+      {selected && showMotionUnlock && (
+        <div className="archive-motion-unlock allow-scroll-y" role="dialog" aria-modal="true"
+          aria-labelledby="archive-motion-unlock-title" aria-describedby="archive-motion-unlock-copy"
+          onKeyDown={event => {
+            if (event.key === 'Escape') {
+              event.stopPropagation();
+              dismissMotionUnlock();
+            }
+          }}>
+          <div className="archive-motion-unlock-panel menu-frame">
+            <h3 id="archive-motion-unlock-title">潛能已達極限</h3>
+            <p id="archive-motion-unlock-copy">{selected.name} 已達三星，獲得動態立繪。可在角色詳情中觀看。</p>
+            <button type="button" ref={confirmMotionUnlock} onClick={dismissMotionUnlock}
+              className="archive-action menu-raster-control menu-control menu-secondary">確認</button>
+          </div>
         </div>
       )}
     </div>
