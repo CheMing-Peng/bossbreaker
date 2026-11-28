@@ -4,6 +4,8 @@ import GameContainer, { type GMGameControls } from './GameContainer';
 import GMPanel from './GMPanel';
 import SpaceBackground from './SpaceBackground';
 import TutorialSequence from './TutorialSequence';
+import SaveCodePanel from './SaveCodePanel';
+import type { PortableSave } from './saveCode';
 import { GameStatus, Player, PowerUp, SaveData, CharacterCollection, CharacterRecord, BackgroundMode, PoolType } from './types';
 import { CHARACTERS, Character } from './registryCharacters';
 import { ALL_POWERUPS } from './registryPowerups';
@@ -17,12 +19,13 @@ const isGMMode = (import.meta.env.DEV || isMobileTestSite)
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
 const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;
-type MenuOverlay = 'review' | 'roster' | 'summon';
+type MenuOverlay = 'review' | 'roster' | 'summon' | 'save';
 
 const menuOverlayTitles: Record<MenuOverlay, string> = {
   review: '重看初始劇情？',
   roster: '代理人檔案庫',
   summon: '進行召喚',
+  save: '存檔碼',
 };
 
 const App: React.FC = () => {
@@ -387,6 +390,21 @@ const App: React.FC = () => {
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
 
+  const restoreSaveCode = (save: PortableSave) => {
+    const restored: SaveData = { ...save, records };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(restored));
+    setDiamonds(save.diamonds);
+    setCollection(save.collection);
+    setBreakthroughs(save.breakthroughs);
+    setSelectedCharIdx(0);
+    if (scrollRef.current) scrollRef.current.scrollLeft = 0;
+    setHasCompletedTutorial(save.hasCompletedTutorial === true);
+    if (!save.hasCompletedTutorial) {
+      setHasPlayedEnterAnim(false);
+      closeMenuOverlay();
+    }
+  };
+
   const resumeBattle = () => {
     setShowConfirmMenu(false);
     requestAnimationFrame(() => leaveButton.current?.focus());
@@ -394,9 +412,9 @@ const App: React.FC = () => {
 
   const onMenuOverlayKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape' && showConfirmMenu) resumeBattle();
-    if (event.key === 'Escape' && menuOverlay === 'review') closeMenuOverlay();
+    if (event.key === 'Escape' && (menuOverlay === 'review' || menuOverlay === 'save')) closeMenuOverlay();
     if (event.key !== 'Tab') return;
-    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), [href], [tabindex="0"]')]
+    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [href], [tabindex="0"]')]
       .filter(element => !element.closest('[inert]') && element.getClientRects().length > 0);
     const first = controls[0];
     const last = controls.at(-1);
@@ -445,14 +463,26 @@ const App: React.FC = () => {
                 {menuOverlay !== 'summon' && menuOverlay !== 'roster' && (
                   <div className="menu-utility">
                     <div className="menu-diamonds menu-frame" aria-label={`鑽石餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--diamond" aria-hidden="true" />{diamonds.toLocaleString()}</div>
-                    <button
-                      onClick={event => openMenuOverlay('review', event.currentTarget)}
-                      disabled={bgMode === BackgroundMode.WARP}
-                      className="menu-target menu-raster-control menu-control menu-review"
-                    >
-                      <span className="menu-icon menu-icon--film" aria-hidden="true" />
-                      回顧劇情
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={event => openMenuOverlay('review', event.currentTarget)}
+                        disabled={bgMode === BackgroundMode.WARP}
+                        className="menu-target menu-raster-control menu-control menu-review"
+                      >
+                        <span className="menu-icon menu-icon--film" aria-hidden="true" />
+                        回顧劇情
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="存檔碼"
+                        title="存檔碼"
+                        onClick={event => openMenuOverlay('save', event.currentTarget)}
+                        disabled={bgMode === BackgroundMode.WARP}
+                        className="menu-target menu-raster-control menu-control menu-review min-w-[44px]"
+                      >
+                        <span aria-hidden="true">💾</span>
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -534,6 +564,10 @@ const App: React.FC = () => {
                 className="absolute inset-0 z-[110]" onKeyDown={onMenuOverlayKeyDown}>
                 {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay} />}
                 {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} />}
+                {menuOverlay === 'save' && (
+                  <SaveCodePanel save={{ diamonds, collection, breakthroughs, hasCompletedTutorial }}
+                    isGM={isGMMode} onRestore={restoreSaveCode} onClose={closeMenuOverlay} />
+                )}
                 {menuOverlay === 'review' && (
                   <div className="menu-dialog-overlay absolute inset-0 bg-slate-950/80 backdrop-blur-md allow-scroll-y">
                     <div className="menu-frame story-review-panel w-full max-w-[320px] text-center space-y-5">
