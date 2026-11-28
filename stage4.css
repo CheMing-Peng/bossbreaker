@@ -177,9 +177,12 @@
 }
 
 .archive-detail-scroll {
-  position: relative;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
+
+.archive-detail-scroll > * { flex-shrink: 0; }
 
 .archive-detail-backdrop {
   position: absolute;
@@ -188,17 +191,25 @@
 }
 
 .archive-detail-backdrop .agent-portrait img { object-position: center 22%; }
-.archive-portrait-space { height: 100%; pointer-events: none; }
-
 .archive-data {
-  position: relative;
+  position: absolute;
+  inset: auto var(--panel-inline) 0;
+  width: min(calc(100% - 2 * var(--panel-inline)), 24rem);
+  max-height: 57%;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  gap: clamp(0.5rem, 3vw, 1rem);
-  padding: calc(var(--top-space) + 50px) var(--panel-inline) var(--bottom-space);
-  background: linear-gradient(#040e23a8, #040e2338 80%, transparent);
+  gap: 0.5rem;
+  padding: 0.45rem 0.5rem var(--bottom-space);
+  background: linear-gradient(#061226e8, #030a1bef);
+  border: 1px solid #7899bc87;
+  border-radius: 10px 10px 0 0;
+  transform: translateY(var(--archive-drag-offset));
+  transition: transform 280ms ease-out;
 }
+
+.archive-data[data-hidden="true"] { transform: translateY(max(0px, calc(100% + 2px + var(--archive-drag-offset)))); }
+.archive-data[data-dragging="true"] { transition: none; }
 
 .archive-restricted-mark {
   position: absolute;
@@ -217,7 +228,21 @@
   text-shadow: 0 1px 4px #020614, 0 0 9px #020614;
 }
 
-.archive-portrait-hint { font-size: 0.85em; text-align: center; }
+.archive-portrait-hint {
+  flex: none;
+  align-self: center;
+  min-height: 44px;
+  padding-inline: 0.8em;
+  font-size: 0.85em;
+  text-align: center;
+  touch-action: none;
+}
+
+.archive-data .archive-identity-copy,
+.archive-data .archive-sync,
+.archive-data .archive-metrics > div {
+  padding: 0.4em 0.65em;
+}
 
 .archive-identity-copy,
 .archive-sync,
@@ -471,6 +496,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .archive-detail-scroll { scroll-behavior: auto; }
+  .archive-data { transition: none; }
   .summon-reveal { animation: none; }
   .summon-reveal[data-transition="true"] .summon-reveal-art { opacity: 1; }
 }

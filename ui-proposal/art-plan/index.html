@@ -586,7 +586,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tr><th scope="row">潛能說明<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">係數下方的滿寬文字區。</td><td data-label="新母稿或沿用項目">共用框，直段延展，文案可換行。</td><td data-label="程式銜接">依角色、持有與星級顯示潛能、加密或滿星說明。</td><td data-label="驗收">測長文案與短屏，內容可讀且不壓到突破區。</td></tr>
 <tr><th scope="row">突破操作與檔案末端<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">潛能下方全寬；末端為唯讀 END_OF_ARCHIVE，兩者隨內容捲動。</td><td data-label="新母稿或沿用項目">突破按鈕使用三段切片，末端標記維持唯讀。程式區分可用、突破中、持有不足及滿星，再按材質差異決定是否需額外母稿。</td><td data-label="程式銜接">UIComponents.tsx 控制顯示與停用，App.tsx 的 performBreakthrough 決定升星。</td><td data-label="驗收">測持有 1 張／0 星、3 張／1 星、4 張由 1 升 2 星的動畫、4 張／3 星及加密。突破中鎖定按鈕，滿星只顯示唯讀狀態；星級與係數同步更新，短屏能捲到底。</td></tr>
 </tbody></table></section>
-<section id="roster-detail-steps"><h2>角色詳情修改計畫</h2><p>正式版將身分及數據合併為一層，進場預設顯示。已解鎖角色的立繪固定滿版，向下捲動可將資訊滑離畫面。下方原兩屏方案保留為概念出處。</p><ol class="steps">
+<section id="roster-detail-steps"><h2>角色詳情修改計畫</h2><p>正式版將身分及數據合併為一層，進場預設顯示。已解鎖角色的立繪固定滿版。資訊集中在下半部，向下拖放手完全收起，向上拖放手回到原位。下方原兩屏方案保留為概念出處。</p><ol class="steps">
 <li><h3>先接好詳情骨架</h3><p>從列表入詳情，固定右上關閉。沿用 UIComponents.tsx 的 RosterOverlay 及現有吸附，先驗詳情開啟即停於身分中心，再核對已解鎖 SSR 往上捲即看到正式立繪、往下捲回身分中心，及其他稀有度與加密卡無立繪段。</p></li>
 <li><h3>完成身分中心</h3><p>用正式薛丁格立繪定位主角、白貓和雙環，先確保資訊組可讀，再調整背景強度。把角色圖示、全名及短述接回實際資料，確認上下段提示是否依情境正確出現。</p></li>
 <li><h3>完成數據檔案</h3><p>套用共用框並依序接入戰績、同步、係數、潛能、突破與末端。先以一星測例定版，再沿用同一底框與位置驗收持有不足、突破中與滿星。統一由同一份星級值帶入點數、係數、潛能和控制。補測未明存星級的存檔，確認零星潛能文字；驗證突破中不可連按，三星狀態不可操作。</p></li>
