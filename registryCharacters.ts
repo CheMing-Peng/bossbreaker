@@ -167,8 +167,8 @@ export const CHARACTERS: Character[] = [
     } 
   },
   { 
-    id: 'newton', name: '牛頓 (Newton)', emoji: '🍎', rarity: 'SSR', description: '萬有引力。初始多球運作。爆裂召喚額外球。',
-    burstType: 'TEMPORARY_BALLS', startingUpgrades: { 'multi_ball': 1 },
+    id: 'newton', name: '牛頓 (Newton)', emoji: '🍎', rarity: 'SSR', description: '萬有引力。爆裂追加兩顆普通球。落球後，場上球數低於上限時才回補。',
+    burstType: 'EXTRA_BALLS', startingUpgrades: { 'multi_ball': 1 },
     fullArt: new URL('./img/newton.webp', import.meta.url).href,
     burstEyeAnchor: { x: 0.542, y: 0.193 },
     abilities: NewtonSSRLogic,
@@ -176,7 +176,7 @@ export const CHARACTERS: Character[] = [
         p.attrs.maxBalls += (1 + (stars === 3 ? 1 : 0)); 
         p.attrs.attack += stars * ATK_PER_STAR * 1.5;
         p.attrs.defense += stars * DEF_PER_STAR;
-        p.attrs.burstType = 'TEMPORARY_BALLS'; 
+        p.attrs.burstType = 'EXTRA_BALLS';
     } 
   },
   { 

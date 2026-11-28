@@ -228,7 +228,11 @@ export const checkBallCollisions = (
       if (!handledByAbility) {
         const pairId = ball.pairId;
         balls.splice(bIdx, 1); 
-        if (!isTutorial && !ball.isTemporary) p.ballCooldowns.push(p.attrs.rechargeTime); 
+        const canRecharge = character.id !== 'newton' ||
+          balls.length + p.ballCooldowns.length < p.attrs.maxBalls;
+        if (!isTutorial && !ball.isTemporary && canRecharge) {
+          p.ballCooldowns.push(p.attrs.rechargeTime);
+        }
         screenShake.current = 10; 
         const partner = pairId && balls.find(b => b && b.pairId === pairId);
         if (partner) { partner.isEntangled = false; partner.pairId = undefined; }

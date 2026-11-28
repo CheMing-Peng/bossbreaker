@@ -158,10 +158,11 @@ export const NewtonSSRLogic: AbilityHooks = {
         pos: { x: player.pos.x, y: player.pos.y - 20 },
         vel: { x: (Math.random() - 0.5) * 6, y: -player.attrs.ballSpeed },
         radius: player.attrs.ballSize,
-        isTemporary: true,
         gravityCooldown: 400
       });
     }
+    const openSlots = Math.max(0, player.attrs.maxBalls - balls.length);
+    player.ballCooldowns.splice(openSlots);
   }
 };
 

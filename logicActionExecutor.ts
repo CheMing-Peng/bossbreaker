@@ -179,19 +179,7 @@ export const triggerBurst = (
     screenShake.current = 25; 
     originalAttrsRef.current = { ...p.attrs };
 
-    if (character.abilities?.onBurstStart) {
-      character.abilities.onBurstStart(p, ballsRef.current);
-    } else {
-      if (p.attrs.burstType === 'TEMPORARY_BALLS') {
-         for(let i=0; i<2; i++) {
-            ballsRef.current.push({ 
-              pos: { x: p.pos.x, y: p.pos.y - 20 }, 
-              vel: { x: (Math.random() - 0.5) * 6, y: -p.attrs.ballSpeed }, 
-              radius: p.attrs.ballSize, isTemporary: true, gravityCooldown: 400 
-            });
-         }
-      }
-    }
+    character.abilities?.onBurstStart?.(p, ballsRef.current);
 
     switch (p.attrs.burstType) {
       case 'PADDLE_XL': p.attrs.paddleWidth += 100; break;
