@@ -25,7 +25,8 @@ export const renderGame = (
   illustrationImg: MutableRefObject<HTMLImageElement | null>,
   burstEyeAnchor: Readonly<{ x: number; y: number }> | undefined,
   flags: { grid: boolean, paddle: boolean, burst: boolean },
-  isTutorial: boolean
+  isTutorial: boolean,
+  defeated = false
 ) => {
   const p = playerRef.current;
   const isBurstActive = burstTimerRef.current > 0;
@@ -68,7 +69,7 @@ export const renderGame = (
   });
 
   // 爆裂 UI 與立繪
-  if (!isTutorial || flags.burst) {
+  if (!defeated && (!isTutorial || flags.burst)) {
     if (isBurstActive && illustrationImg.current) {
       Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current, burstTimerRef.current / burstDurationRef.current, burstEyeAnchor);
     }
@@ -89,7 +90,7 @@ export const renderGame = (
   ctx.translate(shakeX, shakeY);
 
   // 引力場視覺效果
-  if ((!isTutorial || flags.paddle) && p.attrs.gravityRange > 0) {
+  if (!defeated && (!isTutorial || flags.paddle) && p.attrs.gravityRange > 0) {
     ctx.save();
     const pulse = Math.sin(time * 0.005) * 0.1 + 0.2;
     const grad = ctx.createRadialGradient(p.pos.x, p.pos.y, 0, p.pos.x, p.pos.y, p.attrs.gravityRange);
@@ -135,7 +136,7 @@ export const renderGame = (
   const boss = bossRef.current;
   if ((phaseRef.current === LevelPhase.BOSS || phaseRef.current === LevelPhase.BOSS_INCOMING) && boss && !isBossDefeatedRef.current) {
     Renderer.drawBoss(ctx, boss, time, reduceMotion);
-    if (phaseRef.current === LevelPhase.BOSS && !isTutorial) {
+    if (!defeated && phaseRef.current === LevelPhase.BOSS && !isTutorial) {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(canvas.width / 2 - 120, 50, 240, 10);
       ctx.fillStyle = '#f43f5e';
@@ -144,7 +145,7 @@ export const renderGame = (
   }
 
   // Boss 進場警告文字
-  if (phaseRef.current === LevelPhase.BOSS_INCOMING && !isTutorial) {
+  if (!defeated && phaseRef.current === LevelPhase.BOSS_INCOMING && !isTutorial) {
     ctx.fillStyle = '#f43f5e';
     ctx.font = '900 36px "JetBrains Mono"';
     ctx.textAlign = 'center';
@@ -152,7 +153,7 @@ export const renderGame = (
   }
 
   // 玩家擋板與狀態
-  if (!isTutorial || flags.paddle) {
+  if (!defeated && (!isTutorial || flags.paddle)) {
     Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
 
     if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {

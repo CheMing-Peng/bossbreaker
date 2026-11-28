@@ -357,7 +357,11 @@ export const checkBulletCollisions = (
           p.invincibilityTimer = 500;
         } else {
           p.hp -= dmg; p.invincibilityTimer = p.attrs.invincibilityDuration;
-          if (p.hp <= 0) tools.onGameOver();
+          if (p.hp <= 0) {
+            bullets.splice(idx, 1);
+            tools.onGameOver();
+            break;
+          }
         }
         screenShake.current = 15; bullets.splice(idx, 1); continue;
       }

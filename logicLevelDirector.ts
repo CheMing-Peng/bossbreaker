@@ -67,7 +67,8 @@ export const updateLevelFlow = (
   tools: {
     spawnMinion: () => void,
     onTutorialAction: (a: string) => void
-  }
+  },
+  defeated = false
 ) => {
   const now = time;
   const minions = minionsRef.current;
@@ -79,7 +80,7 @@ export const updateLevelFlow = (
   const minionsOnScreen = minions.filter(m => m && !m.isTemporary).length;
   const waveFinished = minionsOnScreen === 0 && !remainingMinionsTotal;
 
-  if (phaseRef.current === LevelPhase.MINIONS && !isTutorial) {
+  if (phaseRef.current === LevelPhase.MINIONS && !isTutorial && !defeated) {
     if (minionsOnScreen < 9 && remainingMinionsTotal && now - lastSpawnTimeRef.current > 500) {
       tools.spawnMinion();
     }
@@ -90,7 +91,7 @@ export const updateLevelFlow = (
         for(let i=0; i<3; i++) minions.push(Monsters.createBossGuard(boss, i, canvasWidth)); 
       } 
     }
-  } else if (phaseRef.current === LevelPhase.BOSS_INCOMING) {
+  } else if (!defeated && phaseRef.current === LevelPhase.BOSS_INCOMING) {
     if (--phaseTimerRef.current <= 0) phaseRef.current = LevelPhase.BOSS;
   }
 
@@ -120,7 +121,7 @@ export const updateLevelFlow = (
   });
 
   // Boss AI 更新
-  if (phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
+  if ((phaseRef.current === LevelPhase.BOSS || (defeated && phaseRef.current === LevelPhase.BOSS_INCOMING)) && boss && !isBossDefeatedRef.current) {
     const b = boss; b.pos.x += b.vel.x; b.pos.y += b.vel.y; b.pos.y += Math.sin(time * 0.002) * 0.7;
     if (b.pos.y > 180 && b.vel.y > 0) { b.pos.y = 180; b.vel.y = 0; if (isTutorial) screenShake.current = 30; } 
     if (b.pos.y < 0 && !isTutorial) { b.vel.y = Math.abs(b.vel.y); b.pos.y = 0; }

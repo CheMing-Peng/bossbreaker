@@ -130,14 +130,14 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
 export const UpgradeCard: React.FC<{ pu: PowerUp, count: number, onSelect: () => void }> = ({ pu, count, onSelect }) => (
   <button 
     onClick={onSelect}
-    className={`p-4 scifi-clip scifi-border text-left transition-all active:scale-95 hover:brightness-125 relative overflow-hidden group ${
+    className={`battle-upgrade-card menu-frame min-h-11 p-3 text-left transition-all active:scale-95 hover:brightness-125 relative overflow-hidden group ${
     pu.rarity === 'ULTRA' ? 'bg-amber-500/10' :
     pu.rarity === 'RARE' ? 'bg-purple-500/10' :
     pu.rarity === 'UNCOMMON' ? 'bg-blue-500/10' : 'bg-slate-800/60'
     }`}
   >
     <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-0 group-hover:opacity-100 transition-opacity"></div>
-    <div className="flex justify-between items-start mb-1 relative z-10">
+    <div className="flex flex-wrap gap-2 justify-between items-start mb-1 relative z-10">
       <div className="flex flex-col">
         <span className="font-black text-lg leading-none uppercase tracking-wide text-cyan-50">{pu.name}</span>
         {pu.maxSelection && (

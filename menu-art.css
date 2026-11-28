@@ -350,3 +350,48 @@
     margin-top: auto;
   }
 }
+
+.battle-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(4, 9, 19, 0.66);
+  overflow-y: auto;
+}
+
+.battle-dialog--upgrade {
+  background: #081321 url("./img/quantum-upgrade-terminal.png") center / cover no-repeat;
+}
+
+.battle-dialog-panel {
+  width: min(100%, 24rem);
+  flex: none;
+  margin: auto;
+  padding: clamp(0.75rem, 4vw, 1.5rem);
+}
+
+.battle-dialog-action.menu-control {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 0.65rem 1rem;
+}
+
+.battle-upgrade-card:focus-visible {
+  outline: 2px solid #a5f3fc;
+  outline-offset: 3px;
+}
+
+.space-background[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-dialog .animate-shimmer {
+    animation: none;
+  }
+}

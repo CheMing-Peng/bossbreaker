@@ -35,6 +35,11 @@ const App: React.FC = () => {
   const [warpAlpha, setWarpAlpha] = useState(0);
   const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
+  const finalScore = useRef(0);
+  const settled = useRef(false);
+  const upgradeSelected = useRef(false);
+  const [deployment, setDeployment] = useState(0);
+  const leaveButton = useRef<HTMLButtonElement>(null);
   const [playerState, setPlayerState] = useState<Player | null>(null);
   const [powerUpOptions, setPowerUpOptions] = useState<PowerUp[]>([]);
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
@@ -157,7 +162,10 @@ const App: React.FC = () => {
     }, 1200);
 
     const battleTimer = window.setTimeout(() => {
+      finalScore.current = 0;
+      settled.current = false;
       setScore(0);
+      setDeployment(previous => previous + 1);
       setLevel(1);
       const char = unlockedCharacters[selectedCharIdx] || unlockedCharacters[0];
       const initialCounts: Record<string, number> = { ...char.startingUpgrades };
@@ -200,12 +208,17 @@ const App: React.FC = () => {
   }, []);
 
   const handleLevelWin = useCallback((finalPlayer: Player) => {
+    if (settled.current) return;
+    upgradeSelected.current = false;
     setPlayerState(finalPlayer);
     setPowerUpOptions(getRandomPowerUps(powerUpCounts));
     setStatus(GameStatus.SELECTING_POWERUP);
   }, [getRandomPowerUps, powerUpCounts]);
 
   const handleGameOver = useCallback(() => {
+    if (settled.current) return;
+    settled.current = true;
+    const score = finalScore.current;
     const earnedDiamonds = Math.floor(score / DIAMOND_PER_SCORE);
     setDiamonds(prev => prev + earnedDiamonds);
     
@@ -223,10 +236,11 @@ const App: React.FC = () => {
     }
 
     setStatus(GameStatus.GAMEOVER);
-  }, [score, level, currentChar]);
+  }, [level, currentChar]);
 
   const selectPowerUp = (pu: PowerUp) => {
-    if (!playerState) return;
+    if (!playerState || upgradeSelected.current) return;
+    upgradeSelected.current = true;
     const newState = { ...playerState };
     pu.effect(newState);
     setPowerUpCounts(prev => ({ ...prev, [pu.id]: (prev[pu.id] || 0) + 1 }));
@@ -354,7 +368,13 @@ const App: React.FC = () => {
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
 
+  const resumeBattle = () => {
+    setShowConfirmMenu(false);
+    requestAnimationFrame(() => leaveButton.current?.focus());
+  };
+
   const onMenuOverlayKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && showConfirmMenu) resumeBattle();
     if (event.key === 'Escape' && menuOverlay === 'review') closeMenuOverlay();
     if (event.key !== 'Tab') return;
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), [href], [tabindex="0"]')]
@@ -512,9 +532,10 @@ const App: React.FC = () => {
           </div>
         )}
 
-        {hasCompletedTutorial && status === GameStatus.PLAYING && playerState && (
+        {hasCompletedTutorial && (status === GameStatus.PLAYING || status === GameStatus.GAMEOVER) && playerState && (
           <div className="relative z-10 flex flex-col h-full">
             <GameContainer 
+              key={deployment}
               ref={gameRef} 
               level={level} 
               score={score} 
@@ -522,17 +543,22 @@ const App: React.FC = () => {
               character={currentChar}
               onGameOver={handleGameOver} 
               paused={showConfirmMenu}
+              defeated={status === GameStatus.GAMEOVER}
               onWin={handleLevelWin} 
-              updateScore={(s) => setScore(prev => prev + s)} 
+              updateScore={points => {
+                if (settled.current) return;
+                finalScore.current += points;
+                setScore(finalScore.current);
+              }}
             />
-            <button disabled={showConfirmMenu} onClick={() => setShowConfirmMenu(true)} className="absolute top-4 right-4 z-20 bg-slate-800/60 hover:bg-red-600/80 text-white px-4 py-2 rounded-xl text-xs font-black border border-white/10 backdrop-blur-sm transition-all active:scale-90 shadow-lg">✕ 離開</button>
+            {status === GameStatus.PLAYING && <button ref={leaveButton} disabled={showConfirmMenu} onClick={() => setShowConfirmMenu(true)} className="absolute top-4 right-4 z-20 bg-slate-800/60 hover:bg-red-600/80 text-white px-4 py-2 rounded-xl text-xs font-black border border-white/10 backdrop-blur-sm transition-all active:scale-90 shadow-lg">✕ 離開</button>}
             {showConfirmMenu && (
-              <div className="absolute inset-0 z-[110] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-6">
-                <div role="dialog" aria-modal="true" aria-labelledby="interrupt-title" className="bg-slate-900 border border-slate-700 p-8 rounded-3xl w-full max-w-[320px] text-center space-y-6 shadow-2xl scifi-border">
+              <div className="battle-dialog absolute inset-0 z-[110] allow-scroll-y">
+                <div role="dialog" aria-modal="true" aria-labelledby="interrupt-title" onKeyDown={onMenuOverlayKeyDown} className="menu-frame battle-dialog-panel text-center space-y-6">
                   <h3 id="interrupt-title" className="text-xl font-bold text-white uppercase tracking-wider">中斷任務？</h3>
                   <div className="flex flex-col gap-3">
-                    <button onClick={backToMenu} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl scifi-clip">中止並退出</button>
-                    <button autoFocus onClick={() => setShowConfirmMenu(false)} className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl scifi-clip">繼續戰鬥</button>
+                    <button onClick={backToMenu} className="battle-dialog-action menu-raster-control menu-control menu-deploy">中止並退出</button>
+                    <button autoFocus onClick={resumeBattle} className="battle-dialog-action menu-raster-control menu-control menu-secondary">繼續戰鬥</button>
                   </div>
                 </div>
               </div>
@@ -541,32 +567,32 @@ const App: React.FC = () => {
         )}
 
         {hasCompletedTutorial && status === GameStatus.SELECTING_POWERUP && (
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 bg-slate-900/90 backdrop-blur-md overflow-y-auto allow-scroll-y">
-            <h2 className="text-3xl font-black mb-8 text-cyan-400 text-center uppercase tracking-[0.2em] italic text-transparent bg-clip-text bg-[linear-gradient(110deg,#00f2ff,45%,#fff,55%,#00f2ff)] bg-[length:200%_100%] animate-shimmer">量子強化</h2>
+          <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog battle-dialog--upgrade absolute inset-0 z-[110] allow-scroll-y"><div className="menu-frame battle-dialog-panel">
+            <h2 id="upgrade-title" className="text-3xl font-black mb-5 text-cyan-400 text-center uppercase tracking-[0.2em] italic text-transparent bg-clip-text bg-[linear-gradient(110deg,#00f2ff,45%,#fff,55%,#00f2ff)] bg-[length:200%_100%] animate-shimmer">量子強化</h2>
             <div className="grid gap-4 w-full px-2">
                 {powerUpOptions.map(pu => <UpgradeCard key={pu.id} pu={pu} count={powerUpCounts[pu.id] || 0} onSelect={() => selectPowerUp(pu)} />)}
             </div>
-          </div>
+          </div></div>
         )}
 
         {hasCompletedTutorial && status === GameStatus.GAMEOVER && (
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center bg-slate-950/90 backdrop-blur-sm">
-            <h2 className="text-5xl font-black mb-2 text-red-500 italic uppercase">任務失敗</h2>
-            <div className="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 w-full max-w-[300px] mb-8 scifi-border">
+          <div role="dialog" aria-modal="true" aria-labelledby="result-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog absolute inset-0 z-[110] allow-scroll-y"><div className="menu-frame battle-dialog-panel text-center">
+            <h2 id="result-title" className="text-4xl font-black mb-3 text-red-500 italic uppercase">任務失敗</h2>
+            <div className="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 w-full mb-5 scifi-border">
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">最終得分</p>
               <p className="text-white text-3xl font-mono mb-4">{score.toLocaleString()}</p>
               <div className="h-px bg-slate-800 w-full mb-4"></div>
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">獲得獎勵</p>
               <div className="flex items-center justify-center gap-2 text-cyan-400 font-black text-2xl"><span>💎</span><span>+{Math.floor(score / DIAMOND_PER_SCORE)}</span></div>
             </div>
-            <div className="flex flex-col gap-4 w-full max-w-[240px]">
-              <button onClick={startGame} className="w-full py-4 bg-blue-600 hover:bg-blue-500 scifi-clip font-black text-white uppercase tracking-widest shadow-lg shadow-blue-900/30">重新部署</button>
-              <button onClick={backToMenu} className="w-full py-3 bg-slate-800 hover:bg-slate-700 scifi-clip rounded-full font-bold text-slate-400 uppercase tracking-widest">返回指揮中心</button>
+            <div className="flex flex-col gap-3 w-full">
+              <button disabled={bgMode === BackgroundMode.WARP} onClick={startGame} className="battle-dialog-action menu-raster-control menu-control menu-deploy">重新部署</button>
+              <button disabled={bgMode === BackgroundMode.WARP} onClick={backToMenu} className="battle-dialog-action menu-raster-control menu-control menu-secondary">返回指揮中心</button>
             </div>
-          </div>
+          </div></div>
         )}
         {isGMMode && hasCompletedTutorial && !showTutorial && (
-          <div inert={menuOverlay !== null}>
+          <div inert={menuOverlay !== null || showConfirmMenu || status === GameStatus.SELECTING_POWERUP || status === GameStatus.GAMEOVER}>
             <GMPanel
               gameRef={gameRef}
               isSessionActive={status === GameStatus.PLAYING && !showConfirmMenu}

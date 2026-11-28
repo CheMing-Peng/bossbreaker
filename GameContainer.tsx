@@ -24,6 +24,7 @@ interface GameProps {
   isTutorial?: boolean;
   freezeTime?: boolean;
   paused?: boolean;
+  defeated?: boolean;
   onTutorialAction?: (action: string) => void;
   showGrid?: boolean;
   showPaddle?: boolean;
@@ -40,7 +41,7 @@ export interface GMGameControls {
   gmWin: (requireBoss: boolean) => void;
 }
 
-const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, character, onGameOver, onWin, updateScore, score, isTutorial, freezeTime, paused, onTutorialAction, showGrid, showPaddle, showBurstUI }, ref) => {
+const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, character, onGameOver, onWin, updateScore, score, isTutorial, freezeTime, paused, defeated, onTutorialAction, showGrid, showPaddle, showBurstUI }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pauseStartedAt = useRef<number | null>(null);
   const pausedDuration = useRef(0);
@@ -129,7 +130,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       restoreAttrs: () => methods.current.restoreAttributes()
     });
 
-  const { isPressing } = useInputManager(canvasRef, playerRef, !freezeTime && !paused, () => methods.current.triggerBurst());
+  const { isPressing } = useInputManager(canvasRef, playerRef, !freezeTime && !paused && !defeated, () => methods.current.triggerBurst());
 
   useImperativeHandle(ref, () => ({
     getPlayer: () => playerRef.current,
@@ -262,7 +263,24 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       return nearest;
     };
 
-    if (!freezeTime) {
+    if (defeated) {
+      effectsRef.current = effectsRef.current.filter(effect => {
+        effect.pos.x += effect.vel.x;
+        effect.pos.y += effect.vel.y;
+        effect.life -= effect.isRing ? 0.08 : 0.03;
+        return effect.life > 0;
+      });
+      LevelDirector.updateLevelFlow(level, time, deltaTime, canvas.width, playerRef, minionsRef, bulletsRef, bossRef, phaseRef, phaseTimerRef, isBossDefeatedRef, spawnedMinionsCountRef, totalMinionsQuotaRef, lastMinionSpawnTimeRef, screenShake, freqMultiplier, false, {
+        spawnMinion: () => {},
+        onTutorialAction: () => {}
+      }, true);
+      bulletsRef.current = bulletsRef.current.filter(bullet => {
+        bullet.pos.x += bullet.vel.x;
+        bullet.pos.y += bullet.vel.y;
+        return bullet.pos.x >= -20 && bullet.pos.x <= canvas.width + 20
+          && bullet.pos.y >= -20 && bullet.pos.y <= canvas.height + 20;
+      });
+    } else if (!freezeTime) {
         const readyActions = scheduledActions.current.filter(action => action.time <= time);
         scheduledActions.current = scheduledActions.current.filter(action => action.time > time);
         readyActions.forEach(action => action.run());
@@ -322,7 +340,17 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
         CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
           createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
-          onGameOver: () => callbacks.current.onGameOver(),
+          onGameOver: () => {
+            if (!isTutorial) {
+              ballsRef.current = [];
+              pendingExplosionsRef.current = [];
+              burstTimerRef.current = 0;
+              screenShake.current = 0;
+              p.invincibilityTimer = 0;
+              methods.current.createDeathEffect(p.pos.x, p.pos.y, '#fb7185');
+            }
+            callbacks.current.onGameOver();
+          },
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a),
           getNearest: getNearestMonsterPos
         });
@@ -333,23 +361,23 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       ctx, canvas, time, now,
       playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
       phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
-      screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false
+      screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false, defeated || (!isTutorial && p.hp <= 0)
     );
 
-  }, [level, isTutorial, character, freezeTime, paused]);
+  }, [level, isTutorial, character, freezeTime, paused, defeated]);
 
   useGameLoop(gameTick, true);
 
   return (
     <div className="relative w-full h-full flex flex-col">
-      {!isTutorial && (
+      {!isTutorial && !defeated && (
         <div className="battle-level mono">
           <strong>LV.{level}</strong>
           <span>LOOP {Math.floor((level - 1) / 10) + 1}</span>
         </div>
       )}
       <canvas ref={canvasRef} className="relative flex-1 block w-full h-full" />
-      {!isTutorial && (
+      {!isTutorial && !defeated && (
         <div className="battle-score mono">SCORE <strong>{score.toLocaleString()}</strong></div>
       )}
     </div>

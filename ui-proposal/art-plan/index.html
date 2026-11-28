@@ -610,7 +610,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tr><th scope="row">稀有度與卡面讀數<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">卡左上名稱、右上稀有度、有限次才有 LEVEL、下方有效果短述。</td><td data-label="新母稿或沿用項目">同一框以程式著色。對照現行 COMMON 灰、UNCOMMON 藍、RARE 紫、ULTRA 金。</td><td data-label="程式銜接">UpgradeCard 從登錄資料讀文字和上限，LEVEL 讀已選次數。</td><td data-label="驗收">測四階及長文案。首稿的 RARE 藍、ULTRA 紫為概念差異，以一致四階驗收。</td></tr>
 <tr><th scope="row">強化選取與返回戰鬥<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">點擊任一候選立即套用，關卡＋1 並返回戰鬥。</td><td data-label="新母稿或沿用項目">沿用共用按下回饋與正式轉場。強化數字、次數與選項由程式管理。</td><td data-label="程式銜接">沿用 App.tsx 的候選篩選、selectPowerUp 與關卡切換。</td><td data-label="驗收">驗證選一張只套用一次，效果及關卡正確；達上限項目在下一輪候選池排除。</td></tr>
 </tbody></table></section>
-<section id="quantum-upgrade-steps"><h2>量子強化修改計畫</h2><ol class="steps">
+<section id="quantum-upgrade-steps"><h2>量子強化修改計畫</h2><p>正式遊戲已接共用卡框、可捲動彈層及鍵盤焦點。終端採用 ImageGen 產製的<a href="../../img/quantum-upgrade-terminal.png">獨立底圖</a>，中心等比滿版裁切，中央維持低對比。<a href="../concepts/observatory-quantum-upgrade/terminal-background-prompt.txt">生成提示詞</a>沿用首稿的冷藍觀測站。</p><ol class="steps">
 <li><h3>先確認三卡版型</h3><p>用首稿示例驗證 390×844 下的標題與三張完整可點卡。先測最長名稱與說明、有／無 LEVEL 及短屏捲動，再製作不帶文字與卡框的終端底圖。</p></li>
 <li><h3>接回共用卡框與正式資料</h3><p>套用共用框和四階狀態，依 registryPowerups.ts 顯示資料。驗證零級、已有等級、無上限及到達上限。保留現行選一張即套用的方式。</p></li>
 <li><h3>從首領擊破驗收到下一關</h3><p>走正式出擊入口、擊破首領，演出約 2 秒後進強化頁。至多三張候選，達上限項目先排除。點卡回戰鬥。核對選項、次數、效果與關卡變化，並驗證短屏最後一張可選，以及共用框在召喚頁的顯示。</p></li>
