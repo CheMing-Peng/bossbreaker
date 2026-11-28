@@ -567,9 +567,9 @@ const App: React.FC = () => {
         )}
 
         {hasCompletedTutorial && status === GameStatus.SELECTING_POWERUP && (
-          <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog battle-dialog--upgrade absolute inset-0 z-[110] allow-scroll-y"><div className="menu-frame battle-dialog-panel">
-            <h2 id="upgrade-title" className="text-3xl font-black mb-5 text-cyan-400 text-center uppercase tracking-[0.2em] italic text-transparent bg-clip-text bg-[linear-gradient(110deg,#00f2ff,45%,#fff,55%,#00f2ff)] bg-[length:200%_100%] animate-shimmer">量子強化</h2>
-            <div className="grid gap-4 w-full px-2">
+          <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" onKeyDown={onMenuOverlayKeyDown} tabIndex={-1} ref={node => { if (node && !node.contains(document.activeElement)) node.focus(); }} className="battle-dialog battle-dialog--upgrade allow-scroll-y"><div className="battle-dialog-panel battle-upgrade-panel">
+            <h2 id="upgrade-title" className="battle-upgrade-title">量子強化</h2>
+            <div className="battle-upgrade-options">
                 {powerUpOptions.map(pu => <UpgradeCard key={pu.id} pu={pu} count={powerUpCounts[pu.id] || 0} onSelect={() => selectPowerUp(pu)} />)}
             </div>
           </div></div>

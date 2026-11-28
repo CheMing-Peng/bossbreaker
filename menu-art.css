@@ -264,7 +264,6 @@
 }
 
 .menu-raster-control::after {
-  content: '';
   position: absolute;
   z-index: -2;
   inset: 5px 7px;
@@ -380,10 +379,6 @@
   padding: 0.65rem 1rem;
 }
 
-.battle-upgrade-card:focus-visible {
-  outline: 2px solid #a5f3fc;
-  outline-offset: 3px;
-}
 
 .space-background[aria-hidden="true"] {
   pointer-events: none;
@@ -393,5 +388,187 @@
 @media (prefers-reduced-motion: reduce) {
   .battle-dialog .animate-shimmer {
     animation: none;
+  }
+}
+
+.battle-dialog--upgrade {
+  padding-inline: max(0.5rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.battle-upgrade-panel {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 28rem);
+  padding: clamp(1rem, 5vw, 1.75rem);
+  background: rgba(4, 16, 32, 0.91);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+}
+
+.battle-upgrade-panel::before,
+.battle-upgrade-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  border: solid transparent;
+}
+
+.battle-upgrade-panel::before {
+  border-width: 24px;
+  border-image: url("./img/quantum-upgrade-window-frame.webp") 68 stretch;
+}
+
+.battle-upgrade-title {
+  color: #82edff;
+  font-size: min(1.75rem, 10vw);
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+  margin: 0 0 0.85em;
+}
+
+.battle-upgrade-options {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.battle-upgrade-card {
+  --upgrade-accent: #d0e5fa;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.17em;
+  min-height: max(44px, 5.75rem);
+  min-width: 0;
+  padding: 0.75rem;
+  text-align: left;
+  color: #edf4ff;
+  background: transparent;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+
+.battle-upgrade-card::before {
+  border-width: 15px;
+  border-image: url("./img/quantum-upgrade-card-frame.webp") 48 stretch;
+  filter: var(--upgrade-frame-filter, none);
+}
+
+.battle-upgrade-card[data-rarity="UNCOMMON"] {
+  --upgrade-accent: #a6d2ff;
+  --upgrade-frame-filter: sepia(1) saturate(2.4) hue-rotate(165deg);
+}
+
+.battle-upgrade-card[data-rarity="RARE"] {
+  --upgrade-accent: #d9bbff;
+  --upgrade-frame-filter: sepia(1) saturate(2.2) hue-rotate(228deg);
+}
+
+.battle-upgrade-card[data-rarity="ULTRA"] {
+  --upgrade-accent: #ffe0a0;
+  --upgrade-frame-filter: sepia(1) saturate(2);
+}
+
+.battle-upgrade-card:hover .battle-upgrade-card-art {
+  background-color: #14283e;
+}
+
+.battle-upgrade-card:focus-visible {
+  outline: 2px solid #a5f3fc;
+  outline-offset: 2px;
+}
+
+.battle-upgrade-card:active {
+  filter: brightness(1.16);
+}
+
+.battle-upgrade-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.2em 0.55em;
+  width: 100%;
+}
+
+.battle-upgrade-name {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.battle-upgrade-rarity {
+  padding: 0.1em 0.45em;
+  background: #0a1524;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.72em;
+  font-weight: 800;
+  color: var(--upgrade-accent);
+}
+
+.battle-upgrade-level,
+.battle-upgrade-description {
+  font-size: 0.84em;
+  line-height: 1.45;
+}
+
+.battle-upgrade-level {
+  color: var(--upgrade-accent);
+}
+
+.battle-upgrade-description {
+  color: #dbe7f5;
+}
+
+
+.battle-upgrade-card-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  background-color: #0b1728;
+  background-image: linear-gradient(90deg, #0b1728 52%, transparent 82%), var(--upgrade-motif, none);
+  background-size: 100% 100%, min(47%, 10rem) auto;
+  background-position: center, right 0.15rem bottom 0.1rem;
+  background-repeat: no-repeat;
+}
+
+.battle-upgrade-card[data-upgrade="atk_up"] {
+  --upgrade-motif: url("./img/quantum-upgrade-attack.webp");
+}
+
+.battle-upgrade-card[data-upgrade="bounce_zone"] {
+  --upgrade-motif: url("./img/quantum-upgrade-orbit.webp");
+}
+
+.battle-upgrade-card[data-upgrade="multi_ball"] {
+  --upgrade-motif: url("./img/quantum-upgrade-multi.webp");
+}
+
+.battle-upgrade-card[data-upgrade="bounce_zone"] .battle-upgrade-card-art {
+  background-color: #18162e;
+  background-blend-mode: normal, luminosity;
+}
+
+.battle-upgrade-card[data-upgrade="multi_ball"] .battle-upgrade-card-art {
+  background-color: #242019;
+  background-blend-mode: normal, luminosity;
+}
+
+@container (min-width: 15rem) {
+  .battle-upgrade-card:is([data-upgrade="atk_up"], [data-upgrade="bounce_zone"], [data-upgrade="multi_ball"]) .battle-upgrade-description {
+    max-width: 65%;
+  }
+}
+
+@container (max-width: 14.99rem) {
+  .battle-upgrade-card-art {
+    background-image: none;
   }
 }

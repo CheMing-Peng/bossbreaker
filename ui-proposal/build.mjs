@@ -47,6 +47,12 @@ const reviewFiles = [
   'concepts/observatory-v1/battle-charging.png',
   'concepts/observatory-v1/battle-burst-ready.png',
   'concepts/observatory-battle-revised/index.html',
+  'concepts/observatory-quantum-upgrade/art-production-v3.md',
+  'concepts/observatory-quantum-upgrade/quantum-upgrade-art-concept-v3.png',
+  'concepts/observatory-quantum-upgrade/quantum-upgrade-ux.txt',
+  'concepts/observatory-quantum-upgrade/upgrade-effect-masters.png',
+  'concepts/observatory-quantum-upgrade/upgrade-frame-masters.png',
+  'concepts/observatory-quantum-upgrade/terminal-background-prompt.txt',
 ];
 for (const file of reviewFiles) {
   const destination = new URL(file, output);

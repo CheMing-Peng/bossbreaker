@@ -128,31 +128,14 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
 );
 
 export const UpgradeCard: React.FC<{ pu: PowerUp, count: number, onSelect: () => void }> = ({ pu, count, onSelect }) => (
-  <button 
-    onClick={onSelect}
-    className={`battle-upgrade-card menu-frame min-h-11 p-3 text-left transition-all active:scale-95 hover:brightness-125 relative overflow-hidden group ${
-    pu.rarity === 'ULTRA' ? 'bg-amber-500/10' :
-    pu.rarity === 'RARE' ? 'bg-purple-500/10' :
-    pu.rarity === 'UNCOMMON' ? 'bg-blue-500/10' : 'bg-slate-800/60'
-    }`}
-  >
-    <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,45%,rgba(255,255,255,0.1),55%,transparent)] bg-[length:200%_100%] animate-shimmer opacity-0 group-hover:opacity-100 transition-opacity"></div>
-    <div className="flex flex-wrap gap-2 justify-between items-start mb-1 relative z-10">
-      <div className="flex flex-col">
-        <span className="font-black text-lg leading-none uppercase tracking-wide text-cyan-50">{pu.name}</span>
-        {pu.maxSelection && (
-          <span className="text-[9px] text-slate-500 mt-1 uppercase font-bold mono">
-            LEVEL: {count} / {pu.maxSelection}
-          </span>
-        )}
-      </div>
-      <span className={`text-[9px] px-2 py-0.5 rounded-sm font-black mono ${
-          pu.rarity === 'ULTRA' ? 'bg-amber-500 text-white shadow-[0_0_10px_#f59e0b]' :
-          pu.rarity === 'RARE' ? 'bg-purple-500 text-white shadow-[0_0_10px_#a855f7]' :
-          pu.rarity === 'UNCOMMON' ? 'bg-blue-500 text-white shadow-[0_0_10px_#3b82f6]' : 'bg-slate-600 text-slate-300'
-      }`}>{pu.rarity}</span>
-    </div>
-    <p className="text-[11px] text-slate-400 mt-2 relative z-10 font-medium">"{pu.description}"</p>
+  <button type="button" onClick={onSelect} className="battle-upgrade-card" data-rarity={pu.rarity} data-upgrade={pu.id}>
+    <span className="battle-upgrade-card-art" aria-hidden="true" />
+    <span className="battle-upgrade-card-header">
+      <span className="battle-upgrade-name">{pu.name}</span>
+      <span className="battle-upgrade-rarity">{pu.rarity}</span>
+    </span>
+    {pu.maxSelection && <span className="battle-upgrade-level mono">LEVEL {count} / {pu.maxSelection}</span>}
+    <span className="battle-upgrade-description">{pu.description}</span>
   </button>
 );
 
