@@ -23,6 +23,7 @@ export const renderGame = (
   burstDurationRef: MutableRefObject<number>,
   screenShake: MutableRefObject<number>,
   illustrationImg: MutableRefObject<HTMLImageElement | null>,
+  burstEyeAnchor: Readonly<{ x: number; y: number }> | undefined,
   flags: { grid: boolean, paddle: boolean, burst: boolean },
   isTutorial: boolean
 ) => {
@@ -69,7 +70,7 @@ export const renderGame = (
   // 爆裂 UI 與立繪
   if (!isTutorial || flags.burst) {
     if (isBurstActive && illustrationImg.current) {
-      Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current, burstTimerRef.current / burstDurationRef.current);
+      Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current, burstTimerRef.current / burstDurationRef.current, burstEyeAnchor);
     }
     if (!isBurstActive && p.burstEnergy >= 100) {
       const haloPulse = reduceMotion ? 0.5 : 0.5 + Math.sin(time * 0.003) * 0.5;
@@ -128,12 +129,12 @@ export const renderGame = (
   });
 
   // 怪物繪製
-  minionsRef.current.forEach(m => m && Renderer.drawMinion(ctx, m, time));
+  minionsRef.current.forEach(m => m && Renderer.drawMinion(ctx, m, time, reduceMotion));
 
   // Boss 繪製與血條
   const boss = bossRef.current;
   if ((phaseRef.current === LevelPhase.BOSS || phaseRef.current === LevelPhase.BOSS_INCOMING) && boss && !isBossDefeatedRef.current) {
-    Renderer.drawBoss(ctx, boss, time);
+    Renderer.drawBoss(ctx, boss, time, reduceMotion);
     if (phaseRef.current === LevelPhase.BOSS && !isTutorial) {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(canvas.width / 2 - 120, 50, 240, 10);

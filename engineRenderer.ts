@@ -18,6 +18,22 @@ const paddleArt = {
 };
 const healthFrame = loadArt(new URL('./img/battle-hp-frame.png', import.meta.url));
 
+const intrusionArt = {
+  minion: {
+    SQUARE: loadArt(new URL('./img/battle-intrusions/minion-square.png', import.meta.url)),
+    TRIANGLE: loadArt(new URL('./img/battle-intrusions/minion-triangle.png', import.meta.url)),
+    CIRCLE: loadArt(new URL('./img/battle-intrusions/minion-circle.png', import.meta.url)),
+  },
+  boss: {
+    [BossShape.RECTANGLE]: loadArt(new URL('./img/battle-intrusions/boss-rectangle.png', import.meta.url)),
+    [BossShape.TRIANGLE]: loadArt(new URL('./img/battle-intrusions/boss-triangle.png', import.meta.url)),
+    [BossShape.CIRCLE]: loadArt(new URL('./img/battle-intrusions/boss-circle.png', import.meta.url)),
+    [BossShape.PENTAGON]: loadArt(new URL('./img/battle-intrusions/boss-pentagon.png', import.meta.url)),
+  },
+};
+
+const isArtReady = (art: HTMLImageElement) => art.complete && art.naturalWidth > 0;
+
 export const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, isInvinc: boolean) => {
   const gridSize = 50;
   ctx.save();
@@ -332,27 +348,26 @@ export const drawLaunchPreview = (ctx: CanvasRenderingContext2D, player: Player)
   ctx.restore();
 };
 
-export const drawBurstIllustration = (ctx: CanvasRenderingContext2D, width: number, height: number, img: HTMLImageElement, progress: number) => {
-  ctx.save();
-  
-  const targetH = 130;
+export const drawBurstIllustration = (
+  ctx: CanvasRenderingContext2D, width: number, height: number, img: HTMLImageElement,
+  progress: number, eyeAnchor = { x: 0.5, y: 0.23 },
+) => {
+  const imageWidth = img.naturalWidth;
+  const imageHeight = img.naturalHeight;
+  if (!imageWidth || !imageHeight) return;
+
+  const targetH = Math.min(130, height);
   const targetW = width;
-  const targetY = height - targetH; 
-  
-  const sX = 0;
-  const sY = 50;
-  const sW = img.width;
-  const sH = 200; 
+  const targetY = height - targetH;
+  const scale = Math.max(targetW * 1.16 / imageWidth, targetH / (imageHeight * 0.2));
+  const sourceWidth = targetW / scale;
+  const sourceHeight = targetH / scale;
 
-  const scaleX = targetW / sW;
-  const scaleY = targetH / sH;
-  const scale = Math.max(scaleX, scaleY);
-  
-  const drawW = sW * scale;
-  const drawH = sH * scale;
-  const drawX = (targetW - drawW) / 2;
-  const drawY = targetY + (targetH - drawH) / 2;
+  // Keep the eye line clear of the top fade and clamp the crop to the art.
+  const sourceX = Math.max(0, Math.min(imageWidth - sourceWidth, imageWidth * eyeAnchor.x - sourceWidth / 2));
+  const sourceY = Math.max(0, Math.min(imageHeight - sourceHeight, imageHeight * eyeAnchor.y - sourceHeight * 0.54));
 
+  ctx.save();
   const alphaBase = progress > 0.1 ? 0.85 : (progress / 0.1) * 0.85;
   ctx.globalAlpha = alphaBase;
   
@@ -360,10 +375,10 @@ export const drawBurstIllustration = (ctx: CanvasRenderingContext2D, width: numb
   ctx.rect(0, targetY, targetW, targetH);
   ctx.clip(); 
   
-  ctx.drawImage(img, sX, sY, sW, sH, drawX, drawY, drawW, drawH);
+  ctx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight, 0, targetY, targetW, targetH);
 
   ctx.globalCompositeOperation = 'destination-out';
-  const fadeHeight = 45;
+  const fadeHeight = Math.min(36, targetH * 0.28);
   const grad = ctx.createLinearGradient(0, targetY, 0, targetY + fadeHeight);
   grad.addColorStop(0, 'rgba(0,0,0,1)'); 
   grad.addColorStop(1, 'rgba(0,0,0,0)'); 
@@ -373,45 +388,138 @@ export const drawBurstIllustration = (ctx: CanvasRenderingContext2D, width: numb
   ctx.restore();
 };
 
-export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: number) => {
+const paintCrystal = (
+  ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
+  color: string, glint: string, phase: number, round: boolean, rim: number, textured: boolean,
+) => {
   ctx.save();
-  ctx.translate(m.pos.x, m.pos.y);
-  
-  if (m.hitFlashTimer && m.hitFlashTimer > 0) ctx.filter = 'brightness(8)';
-  if (m.lastShootTime && m.lastShootTime < 500) {
-    ctx.filter = 'brightness(3) saturate(0)';
+  ctx.translate(x, y);
+  ctx.clip();
+  if (!textured) {
+    ctx.fillStyle = '#a7b9cb30';
+    ctx.fillRect(-size, -size, size * 2, size * 2);
   }
 
-  let color = '#3b82f6'; 
-  if (m.monsterType === 'TRIANGLE') color = '#f43f5e'; 
-  if (m.monsterType === 'CIRCLE') color = '#10b981'; 
-  
-  ctx.shadowBlur = 15;
-  ctx.shadowColor = color;
+  // A curved lens and a flat prism catch light on different surfaces.
+  const exposure = Math.pow(Math.max(0, Math.cos(phase)), 5);
+  const offset = Math.sin(phase) * size * 0.2;
+  const light = ctx.createLinearGradient(-size, -size, size * 0.4, size * 0.5);
+  light.addColorStop(0, glint + '76');
+  light.addColorStop(1, glint + '00');
+  ctx.fillStyle = light;
+  ctx.globalAlpha = (0.42 + exposure * 0.56) * (textured ? 0.34 : 1);
+  ctx.beginPath();
+  ctx.moveTo(-size, -size * 0.8);
+  ctx.lineTo(size * 0.65, -size * 0.76);
+  if (round) {
+    ctx.quadraticCurveTo(size * 0.36 + offset, -size * 0.05, -size * 0.9, size * 0.52);
+  } else {
+    ctx.lineTo(size * 0.12 + offset, -size * 0.29);
+    ctx.lineTo(-size * 0.9, size * 0.52);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // A short separated color fringe follows the reflected edge.
+  ctx.globalAlpha = (0.15 + exposure * 0.68) * (textured ? 0.5 : 1);
+  ctx.lineWidth = rim;
+  ctx.lineCap = 'round';
   ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.34 + offset, size * 0.22);
+  if (round) {
+    ctx.quadraticCurveTo(size * 0.13 + offset, size * 0.27, size * 0.47 + offset, -size * 0.08);
+  } else {
+    ctx.lineTo(size * 0.25 + offset, -size * 0.17);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = glint;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.34 + offset, size * 0.22 - rim * 1.7);
+  if (round) {
+    ctx.quadraticCurveTo(size * 0.13 + offset, size * 0.27 - rim * 1.7, size * 0.47 + offset, -size * 0.08 - rim * 1.7);
+  } else {
+    ctx.lineTo(size * 0.25 + offset, -size * 0.17 - rim * 1.7);
+  }
+  ctx.stroke();
+  ctx.restore();
+};
+
+const outlineCrystal = (
+  ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
+  color: string, glint: string, rim: number,
+) => {
+  const edge = ctx.createLinearGradient(x - size * 0.72, y - size * 0.45, x + size * 0.72, y + size * 0.45);
+  edge.addColorStop(0, color + 'e6');
+  edge.addColorStop(0.12, glint + 'd4');
+  edge.addColorStop(0.32, color + 'a0');
+  edge.addColorStop(0.7, color + 'a0');
+  edge.addColorStop(0.91, color + 'cf');
+  edge.addColorStop(1, glint + 'dd');
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = rim;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+};
+
+const drawCrystalAttackGlint = (
+  ctx: CanvasRenderingContext2D, radius: number, color: string, glint: string,
+  remaining: number, reduceMotion: boolean,
+) => {
+  const progress = 1 - remaining / 500;
+  const sweep = reduceMotion ? 0 : (progress * 1.6 - 0.8) * radius;
+  const beam = ctx.createLinearGradient(sweep - radius * 0.46, -radius * 0.35, sweep + radius * 0.46, radius * 0.35);
+  beam.addColorStop(0, color + '00');
+  beam.addColorStop(0.27, color + '40');
+  beam.addColorStop(0.49, glint + 'eb');
+  beam.addColorStop(0.58, glint + '36');
+  beam.addColorStop(0.74, color + '90');
+  beam.addColorStop(1, color + '00');
+
+  ctx.save();
+  ctx.clip();
+  ctx.globalAlpha = reduceMotion ? 0.76 : 0.35 + 0.65 * Math.sin(progress * Math.PI / 2);
+  ctx.fillStyle = beam;
+  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+  ctx.restore();
+};
+
+export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: number, reduceMotion = false) => {
+  ctx.save();
+  ctx.translate(m.pos.x, m.pos.y);
+
+  if (m.hitFlashTimer && m.hitFlashTimer > 0) ctx.filter = 'brightness(2.5)';
 
   const r = m.radius || 15;
+  const art = m.monsterType && intrusionArt.minion[m.monsterType];
+  const textured = Boolean(art && isArtReady(art));
+  const [color, glint] = m.monsterType === 'TRIANGLE' ? ['#f45080', '#ffd3dc']
+    : m.monsterType === 'CIRCLE' ? ['#23cb95', '#b0ffe5'] : ['#488dfa', '#b5eaff'];
+  ctx.beginPath();
 
   if (m.monsterType === 'SQUARE') {
-    ctx.rotate(time * 0.001);
-    ctx.strokeRect(-r, -r, r * 2, r * 2);
+    if (!reduceMotion) ctx.rotate(time * 0.001);
+    ctx.rect(-r, -r, r * 2, r * 2);
   } else if (m.monsterType === 'TRIANGLE') {
-    ctx.rotate(time * 0.005);
-    ctx.beginPath();
+    if (!reduceMotion) ctx.rotate(time * 0.005);
     ctx.moveTo(0, -r);
     ctx.lineTo(r, r);
     ctx.lineTo(-r, r);
     ctx.closePath();
-    ctx.stroke();
   } else if (m.monsterType === 'CIRCLE') {
-    ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
+  }
+  const phase = reduceMotion ? Math.PI / 3 : m.pos.x * 0.035 + m.pos.y * 0.022;
+  if (art && textured) {
+    ctx.drawImage(art, -r, -r, r * 2, r * 2);
+  }
+  if (!textured) outlineCrystal(ctx, 0, 0, r, color, glint, 1.45);
+  const remaining = m.lastShootTime;
+  if (remaining !== undefined && remaining <= 500 && remaining >= 0) {
+    drawCrystalAttackGlint(ctx, r, color, glint, remaining, reduceMotion);
+  }
+  if (!textured || !reduceMotion) {
+    paintCrystal(ctx, 0, 0, r, color, glint, phase, m.monsterType === 'CIRCLE', 0.75, textured);
   }
   ctx.restore();
 };
@@ -557,31 +665,32 @@ export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, eff: Effect)
   ctx.restore();
 };
 
-export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number) => {
+export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number, reduceMotion = false) => {
   ctx.save();
-  if (boss.hitFlashTimer && boss.hitFlashTimer > 0) ctx.filter = 'brightness(8)';
+  if (boss.hitFlashTimer && boss.hitFlashTimer > 0) ctx.filter = 'brightness(2.5)';
   
-  let mainColor = '#f43f5e'; 
-  if (boss.shape === BossShape.RECTANGLE) mainColor = '#3b82f6';
-  if (boss.shape === BossShape.CIRCLE) mainColor = '#10b981';
-  if (boss.shape === BossShape.PENTAGON) mainColor = '#a855f7';
-
-  ctx.shadowBlur = 25; 
-  ctx.shadowColor = mainColor; 
-  ctx.fillStyle = `${mainColor}33`; 
-  ctx.strokeStyle = mainColor; 
-  ctx.lineWidth = 5;
-  
+  const [color, glint] = boss.shape === BossShape.RECTANGLE ? ['#488dfa', '#b5eaff']
+    : boss.shape === BossShape.CIRCLE ? ['#23cb95', '#b0ffe5']
+    : boss.shape === BossShape.PENTAGON ? ['#a962ef', '#e9c7ff'] : ['#f45080', '#ffd3dc'];
+  const { x, y } = boss.pos;
+  const art = intrusionArt.boss[boss.shape];
+  const textured = isArtReady(art);
+  const halfWidth = boss.shape === BossShape.RECTANGLE ? boss.width! / 2 : boss.radius!;
+  let bounds = { left: x - halfWidth, top: y - halfWidth, width: halfWidth * 2, height: halfWidth * 2 };
+  ctx.beginPath();
   if (boss.shape === BossShape.RECTANGLE) {
-    ctx.strokeRect(boss.pos.x - boss.width!/2, boss.pos.y - boss.height!/2, boss.width!, boss.height!);
-    ctx.fillRect(boss.pos.x - boss.width!/2, boss.pos.y - boss.height!/2, boss.width!, boss.height!);
+    bounds = { left: x - halfWidth, top: y - boss.height! / 2, width: halfWidth * 2, height: boss.height! };
+    ctx.rect(bounds.left, bounds.top, bounds.width, bounds.height);
   } else if (boss.shape === BossShape.CIRCLE) {
-    ctx.beginPath(); ctx.arc(boss.pos.x, boss.pos.y, boss.radius!, 0, Math.PI*2); ctx.stroke(); ctx.fill();
+    ctx.beginPath(); ctx.arc(boss.pos.x, boss.pos.y, boss.radius!, 0, Math.PI*2);
   } else if (boss.shape === BossShape.TRIANGLE) {
-    ctx.beginPath(); ctx.moveTo(boss.pos.x, boss.pos.y-70); ctx.lineTo(boss.pos.x+70, boss.pos.y+50); ctx.lineTo(boss.pos.x-70, boss.pos.y+50); ctx.closePath(); ctx.stroke(); ctx.fill();
+    bounds = { left: x - 70, top: y - 70, width: 140, height: 120 };
+    ctx.beginPath(); ctx.moveTo(boss.pos.x, boss.pos.y-70); ctx.lineTo(boss.pos.x+70, boss.pos.y+50); ctx.lineTo(boss.pos.x-70, boss.pos.y+50); ctx.closePath();
   } else if (boss.shape === BossShape.PENTAGON) {
     const sides = 5;
     const radius = 75;
+    const extentX = radius * Math.sin(Math.PI * 2 / 5);
+    bounds = { left: x - extentX, top: y - radius, width: extentX * 2, height: radius * (1 + Math.cos(Math.PI / 5)) };
     ctx.beginPath();
     for (let i = 0; i < sides; i++) {
         const angle = (i * 2 * Math.PI) / sides - Math.PI / 2;
@@ -591,25 +700,34 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
         else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.stroke();
-    ctx.fill();
+
   }
   
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  ctx.shadowBlur = 30; ctx.shadowColor = '#fbbf24';
-  const isBursting = boss.burstFireCount && boss.burstFireCount > 0;
-  const pulseSpeed = isBursting ? 0.04 : 0.015;
-  const pulse = 0.5 + Math.sin(time * pulseSpeed) * 0.3;
-  ctx.fillStyle = `rgba(251, 191, 36, ${pulse})`;
-  ctx.beginPath();
-  ctx.arc(boss.pos.x + boss.weakPoint.relPos.x, boss.pos.y + boss.weakPoint.relPos.y, boss.weakPoint.radius, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(boss.pos.x + boss.weakPoint.relPos.x, boss.pos.y + boss.weakPoint.relPos.y, boss.weakPoint.radius * 0.5, 0, Math.PI*2);
-  ctx.fill();
+  const phase = reduceMotion ? Math.PI / 3 : x * 0.022 + y * 0.016;
+  if (textured) {
+    ctx.drawImage(art, bounds.left, bounds.top, bounds.width, bounds.height);
+  }
+  if (!textured) outlineCrystal(ctx, x, y, halfWidth, color, glint, 2.1);
+  if (!textured || !reduceMotion) {
+    paintCrystal(ctx, x, y, halfWidth, color, glint, phase, boss.shape === BossShape.CIRCLE, 1.1, textured);
+  }
   ctx.restore();
+
+  const { radius, relPos } = boss.weakPoint;
+  const weakX = x + relPos.x;
+  const weakY = y + relPos.y;
+  const breath = reduceMotion ? 0.5 : (1 - Math.cos(time * Math.PI * 2 / 1800)) / 2;
+  const glowRadius = radius * (0.56 + breath * 0.21);
+  const glow = ctx.createRadialGradient(weakX, weakY, 0, weakX, weakY, glowRadius);
+  glow.addColorStop(0, '#fff5d6');
+  glow.addColorStop(0.22, '#ffe4a4');
+  glow.addColorStop(0.45, `rgba(255, 177, 106, ${0.30 + breath * 0.3})`);
+  glow.addColorStop(1, '#ffae6600');
+  ctx.save();
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(weakX, weakY, glowRadius, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 };
 

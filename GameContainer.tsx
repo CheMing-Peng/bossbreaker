@@ -73,12 +73,14 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
   const illustrationImg = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    if (character.fullArt) {
-      const img = new Image();
-      img.src = character.fullArt;
-      img.onload = () => { illustrationImg.current = img; };
-    }
-  }, [character]);
+    illustrationImg.current = null;
+    if (!character.fullArt) return;
+
+    const img = new Image();
+    img.onload = () => { illustrationImg.current = img; };
+    img.src = character.fullArt;
+    return () => { img.onload = null; };
+  }, [character.fullArt]);
 
   // --- 穩定方法容器 (Methods Ref) ---
   const methods = useRef<any>({});
@@ -331,7 +333,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       ctx, canvas, time, now,
       playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
       phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
-      screenShake, illustrationImg, renderFlagsRef.current, isTutorial || false
+      screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false
     );
 
   }, [level, isTutorial, character, freezeTime, paused]);
