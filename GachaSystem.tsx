@@ -75,15 +75,22 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     }
   }, [state]);
 
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    onFinish(resultsQueue);
+  }, [onFinish, resultsQueue]);
+
   const handleHit = useCallback((time: number) => {
     if (impactStartedAt.current !== null) return;
     impactStartedAt.current = time;
     setState(GachaState.HIT);
     transitionTimer.current = window.setTimeout(() => {
       transitionTimer.current = null;
-      setState(GachaState.SHOWCASE);
+      if (resultsQueue.length === 1) finish();
+      else setState(GachaState.SHOWCASE);
     }, reduceMotion.matches ? STATIC_IMPACT_TIME : impactDuration);
-  }, [impactDuration, reduceMotion]);
+  }, [finish, impactDuration, reduceMotion, resultsQueue.length]);
 
   const fireBall = useCallback((time: number) => {
     if (flightStartedAt.current !== null) return;
@@ -92,12 +99,6 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     chargeStartRef.current = null;
     setState(GachaState.IN_FLIGHT);
   }, []);
-
-  const finish = useCallback(() => {
-    if (finished.current) return;
-    finished.current = true;
-    onFinish(resultsQueue);
-  }, [onFinish, resultsQueue]);
 
   const handleShowcaseNext = useCallback(() => {
     if (state !== GachaState.SHOWCASE || transitionTimer.current !== null || finished.current) return;
@@ -247,19 +248,16 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       )}
 
       {state === GachaState.SHOWCASE && currentChar && (
-        <div className="summon-reveal allow-scroll-y" data-rarity={currentChar.rarity} data-transition={isGlitching}>
+        <div className="summon-reveal" data-transition={isGlitching}>
           <div className="summon-reveal-art">
             <span aria-hidden="true">{currentChar.emoji}</span>
             {currentChar.fullArt && <img key={currentChar.id} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
           </div>
-          <div className="summon-reveal-copy">
-            <span className="archive-rarity">{currentChar.rarity}</span>
-            <h2>{currentChar.name}</h2>
-            <p>點擊畫面繼續</p>
-          </div>
           <div className="summon-reveal-actions">
-            <p>{currentIndex + 1} / {resultsQueue.length}</p>
-            <button type="button" className="archive-action menu-raster-control menu-control menu-secondary"
+            <p aria-live="polite" aria-label={`${currentChar.rarity} ${currentChar.name}，第 ${currentIndex + 1} 張，共 ${resultsQueue.length} 張`}>
+              {currentIndex + 1} / {resultsQueue.length}
+            </p>
+            <button type="button" className="summon-reveal-skip"
               onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
           </div>
         </div>

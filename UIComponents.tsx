@@ -66,8 +66,7 @@ export const SummonOverlay: React.FC<{
   const poolButton = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
   const idle = !results && stage === GachaState.IDLE;
-  const resultBackdrop = results?.find(character => character.rarity === 'SSR')
-    ?? results?.find(character => character.rarity === 'SR') ?? results?.[0];
+  const singleResult = results?.length === 1 ? results[0] : null;
 
   useLayoutEffect(() => {
     if (results) confirm.current?.focus({ preventScroll: true });
@@ -101,31 +100,28 @@ export const SummonOverlay: React.FC<{
           <GachaSystem key={activePool} activePool={activePool} diamonds={diamonds} onStateChange={setStage}
             onSummonTrigger={count => onSummon(count, activePool)} onFinish={setResults} />
         </div>
-      ) : resultBackdrop && (
-        <div className="summon-results" data-single={results.length === 1} data-rarity={resultBackdrop.rarity}>
-          {resultBackdrop.fullArt && (
-            <img className="summon-result-backdrop" src={resultBackdrop.fullArt} alt=""
+      ) : singleResult ? (
+        <button type="button" ref={confirm} className="summon-single-result"
+          onClick={closeResults} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}>
+          {singleResult.fullArt && (
+            <img className="summon-result-backdrop" src={singleResult.fullArt} alt=""
               onError={event => { event.currentTarget.hidden = true; }} />
           )}
+        </button>
+      ) : (
+        <div className="summon-results">
           <h2>波函數收束</h2>
-          {results.length === 1 ? (
-            <div className="summon-result-identity">
-              <span className="archive-rarity">{resultBackdrop.rarity}</span>
-              <h3>{resultBackdrop.name}</h3>
+          <div className="summon-result-scroll allow-scroll-y">
+            <div className="summon-result-grid">
+              {results.map((character, index) => (
+                <article key={index} className="summon-result-card" data-rarity={character.rarity} aria-label={character.name}>
+                  <AgentPortrait character={character} />
+                  <span className="archive-card-rarity">{character.rarity}</span>
+                  <strong className="summon-result-name">{character.name}</strong>
+                </article>
+              ))}
             </div>
-          ) : (
-            <div className="summon-result-scroll allow-scroll-y">
-              <div className="summon-result-grid">
-                {results.map((character, index) => (
-                  <article key={index} className="summon-result-card" data-rarity={character.rarity} aria-label={character.name}>
-                    <AgentPortrait character={character} />
-                    <span className="archive-card-rarity">{character.rarity}</span>
-                    <strong className="summon-result-name">{character.name}</strong>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
+          </div>
           <button type="button" ref={confirm} onClick={closeResults}
             className="archive-action menu-raster-control menu-control menu-secondary">確認結果</button>
         </div>
