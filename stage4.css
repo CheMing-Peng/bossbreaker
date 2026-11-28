@@ -368,7 +368,7 @@
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.6rem;
   max-height: 47%;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -378,23 +378,50 @@
 }
 .summon-portrait-copy {
   display: grid;
-  gap: 0.15em;
+  justify-items: center;
+  gap: 0.35em;
   color: #e4effc;
   line-height: 1.4;
+  text-align: center;
   overflow-wrap: anywhere;
   text-shadow: 0 1px 5px #020614;
 }
-.summon-portrait-copy strong { color: #fff; font-size: clamp(1em, 5vw, 1.35em); }
-.summon-portrait-copy > span:last-child { font-size: 0.875em; }
-.summon-portrait-confirm {
-  display: grid;
-  min-height: 44px;
-  place-items: center;
-  color: #f2f8ff;
-  background: #0b1c34cb;
-  border: 1px solid #7695bf;
-  border-radius: 6px;
+.summon-portrait-rank {
+  --rank-light: var(--rarity-light, #b6ddff);
+  padding: 0.2em 1.15em;
+  color: var(--rank-light);
+  border-block: 1px solid var(--rank-light);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(110deg, #071123, color-mix(in srgb, var(--rank-light) 28%, #071123), #071123);
+  font: 800 0.72em/1.3 'JetBrains Mono', monospace;
+  letter-spacing: 0.17em;
+}
+.summon-portrait-copy strong {
+  color: #fff;
+  font-size: clamp(1.25rem, 6.6vw, 1.75rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.15;
+  text-shadow: 0 2px 8px #020614, 0 0 0.65em color-mix(in srgb, var(--rarity-light, #b6ddff) 45%, transparent);
+}
+.summon-portrait-description {
+  max-width: 34ch;
+  padding: 0.35em 0.55em;
+  border-block-start: 1px solid #8eb5df67;
+  background: linear-gradient(90deg, transparent, #051127b8 18% 82%, transparent);
+  font-size: 0.88em;
+}
+.summon-portrait-description > span {
+  margin-inline-end: 0.18em;
+  color: var(--rarity-light, #b6ddff);
   font-weight: 800;
+}
+.summon-portrait-confirm.menu-control,
+.summon-reveal-skip.menu-control {
+  min-height: 44px;
+  height: auto;
+  padding-block: 0.5em;
+  overflow-wrap: anywhere;
 }
 .summon-reveal-actions {
   display: flex;
@@ -404,9 +431,14 @@
   color: #e8f3ff;
   font-size: 0.85em;
 }
-.summon-reveal-actions p,
-.summon-reveal-skip { margin: 0; padding: 0.3em 0.65em; border-radius: 6px; background: #061022dd; }
-.summon-reveal-skip { min-height: 44px; text-align: center; }
+.summon-reveal-actions p {
+  margin: 0;
+  padding: 0.28em 0.7em;
+  border-inline-start: 2px solid var(--rarity-light, #b6ddff);
+  background: #061022dd;
+  font: 700 0.95em/1.4 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
 .summon-results {
   display: flex;
   flex: 1;

@@ -110,11 +110,13 @@ export const SummonOverlay: React.FC<{
           )}
           <span className="summon-portrait-footer allow-scroll-y">
             <span className="summon-portrait-copy">
-              <span className="archive-rarity">{singleResult.rarity}</span>
+              <span className="summon-portrait-rank">{singleResult.rarity} CLASS</span>
               <strong>{singleResult.name}</strong>
-              <span id="summon-single-description">{singleResult.description}</span>
+              <span className="summon-portrait-description" id="summon-single-description">
+                <span>能力</span> {singleResult.description}
+              </span>
             </span>
-            <span className="summon-portrait-confirm" aria-hidden="true">確認結果</span>
+            <span className="summon-portrait-confirm menu-raster-control menu-control menu-secondary" aria-hidden="true">確認結果</span>
           </span>
         </button>
       ) : (

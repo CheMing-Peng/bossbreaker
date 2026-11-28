@@ -255,13 +255,13 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
           </div>
           <div className="summon-portrait-footer allow-scroll-y">
             <div className="summon-portrait-copy" aria-live="polite">
-              <span className="archive-rarity">{currentChar.rarity}</span>
+              <span className="summon-portrait-rank">{currentChar.rarity} CLASS</span>
               <strong>{currentChar.name}</strong>
-              <span>{currentChar.description}</span>
+              <span className="summon-portrait-description"><span>能力</span> {currentChar.description}</span>
             </div>
             <div className="summon-reveal-actions">
               <p>{currentIndex + 1} / {resultsQueue.length}</p>
-              <button type="button" className="summon-reveal-skip"
+              <button type="button" className="summon-reveal-skip menu-raster-control menu-control menu-secondary"
                 onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
             </div>
           </div>
