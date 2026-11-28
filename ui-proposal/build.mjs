@@ -51,6 +51,10 @@ const reviewFiles = [
   'concepts/observatory-quantum-upgrade/quantum-upgrade-art-concept-v3.png',
   'concepts/observatory-quantum-upgrade/quantum-upgrade-ux.txt',
   'concepts/observatory-quantum-upgrade/upgrade-effect-masters.png',
+  'concepts/observatory-quantum-upgrade/upgrade-effect-masters-a.png',
+  'concepts/observatory-quantum-upgrade/upgrade-effect-masters-b.png',
+  'concepts/observatory-quantum-upgrade/upgrade-attack-impact-master.png',
+  'concepts/observatory-quantum-upgrade/upgrade-effects-prompts.txt',
   'concepts/observatory-quantum-upgrade/upgrade-frame-masters.png',
   'concepts/observatory-quantum-upgrade/terminal-background-prompt.txt',
 ];

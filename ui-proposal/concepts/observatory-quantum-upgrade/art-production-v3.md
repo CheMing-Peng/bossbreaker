@@ -1,17 +1,27 @@
 # 量子強化 v3 實裝素材
 
-以核可的 v3 卡片作為參考。遊戲畫面呈現獨立標題和卡片。底圖沿用原觀測站。文字、稀有度、目前等級和上限由正式資料帶入，整張卡可點。
+卡框沿用核可的斜角設計，直接疊在觀測站背景。文字、稀有度、目前等級和上限由遊戲資料帶入，整張卡可點。選取時只提亮原有卡面與框邊。一般動態有一次短暫泛光，低動態用固定亮度，兩者都接續原本的強化套用流程。
 
-| 正式檔案 | 尺寸 | 掛接 |
+卡框使用 quantum-upgrade-card-frame.webp，960 × 180。四邊各切 48 px，畫面端件 15 CSS px。四角外側與中央透明，直段沿兩軸伸縮。先前的外視窗框、攻擊加速球與反射軌道保留在母稿作美術參考。
+
+## 能力與插畫
+
+對照 registryPowerups.ts 的實際數值。正式 WebP 置於專案 img，插畫右下對齊，最大占卡寬 47%。本批新件裁切並置中於 320 × 180 透明畫布。窄內容區收起插畫，讓文字完整換行。
+
+| 卡片 | 正式檔案 | 畫面對應 |
 | --- | --- | --- |
-| quantum-upgrade-window-frame.webp | 960 × 284 | 先前實裝的外視窗框，保留為美術參考 |
-| quantum-upgrade-card-frame.webp | 960 × 180 | 四邊各切 48 px，畫面端件 15 CSS px |
-| quantum-upgrade-attack.webp | 320 × 193 | 攻擊強化，右下 |
-| quantum-upgrade-orbit.webp | 320 × 159 | 反射擴張，右下 |
-| quantum-upgrade-multi.webp | 320 × 179 | 並行運算，右下 |
+| 攻擊強化 | quantum-upgrade-attack.webp | 小球命中三角首領時的碎光 |
+| 防禦強化 | quantum-upgrade-defense.webp | 盾面擋下三枚來彈 |
+| 快速蓄能 | quantum-upgrade-charge.webp | 分段蓄力條與快進符號 |
+| 冷卻縮減 | quantum-upgrade-recharge.webp | 球與回轉時鐘，表示重生等待縮短 |
+| 相位偏移 | quantum-upgrade-invincibility.webp | 相位疊影護盾與時鐘，表示保護延長 |
+| 反射擴張 | quantum-upgrade-paddle-width.webp | 擋板兩端箭頭向外，表示擊球外翼加寬 |
+| 核心縮小 | quantum-upgrade-core-width.webp | 箭頭向中央受擊核心收攏，外翼維持 |
+| 重型球體 | quantum-upgrade-ball-size.webp | 放大的單球與外側直徑標線 |
+| 超量提升 | quantum-upgrade-burst.webp | 幾次短反彈後亮起爆裂星芒 |
+| 緊急修復 | quantum-upgrade-heal.webp | 醫療十字與滿生命條 |
+| 並行運算 | quantum-upgrade-multi.webp | 三顆同時在場的球，沿用原圖 |
 
-正式素材位於專案 img 目錄。框的中央與四角外側保留透明，兩軸各自伸縮。卡片沿用同一銀灰母稿，依稀有度著色。插畫最多占卡寬 47%，較窄的內容區收起插畫供文字換行。九宮格邊緣與插畫均以卡片邊界為錨點。
+使用內建 ImageGen 產製[效果母稿 A](upgrade-effect-masters-a.png)、[效果母稿 B](upgrade-effect-masters-b.png)與[首領命中母稿](upgrade-attack-impact-master.png)。A 採用防禦、蓄能、冷卻、相位與擴張。B 採用核心、球徑、爆裂與生命。並行運算沿用[第一批效果母稿](upgrade-effect-masters.png)。另保留[框線母稿](upgrade-frame-masters.png)和[生成提示詞](upgrade-effects-prompts.txt)。
 
-內建 ImageGen 以核可 v3 為改作參考。框線 [透明母稿](upgrade-frame-masters.png) 要求兩個正面斜角框，上列冷藍視窗、下列中性銀灰卡框。保留連續金屬斜角、低調邊光、透明中心與外側，去除螺絲、文字和背景。效果 [透明母稿](upgrade-effect-masters.png) 將參考稿右側三個物理圖樣分成三欄，依序為加速器與單球、雙軌繞行單球、環繞三顆球。各欄保留透明間隔與低彩冷藍母色。正式檔由各母稿裁切透明邊後縮成 WebP。
-
-驗收從出擊進入戰鬥，以 GM 開啟量子強化。390 × 844 用示例三張卡核對斜角、材質、稀有度和插畫。320 × 568、200% 字級及低動態下檢查鍵盤焦點、垂直捲動及末張可選，選取後進第二關。概念稿以零級靜態示意，正式讀數反映目前角色的強化等級。
+驗收由正式出擊入口進戰鬥，再以 GM 開啟量子強化。390 × 844 分組核對 11 項卡片圖樣，另以 320 × 568、200% 字級及低動態檢查選取回饋與進入下一關。
