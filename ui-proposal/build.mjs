@@ -23,6 +23,7 @@ for (const file of readdirSync(sourceAssets)) {
 const reviewFiles = [
   'art-plan/index.html',
   'art-plan/stage4-production.md',
+  'art-plan/stage5-production.md',
   'concepts/observatory-roster-text-only/archive-background-master.png',
   'concepts/observatory-summon-text-only/summon-background-master.png',
   'DESIGN-SYSTEM.md',

@@ -412,7 +412,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 <p class="source">對照程式　logicRenderManager.ts:124–141 · logicLevelDirector.ts:82–93</p>
 </details></td></tr>
 </tbody></table><p class="source">對照來源　logicRenderManager.ts:44–141 · engineRenderer.ts:12、261–274 · logicLevelDirector.ts:81–139 · logicCollisionManager.ts:80–142</p></section>
-<section id="characters"><h2>15 位角色的效果差異</h2><p>以共用底材和 15 張既有立繪為起點，按技能的實際事件拆出需要補畫的部分。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
+<section id="characters"><h2>15 位角色的效果差異</h2><p><a href="stage5-production.md">階段 5 實裝與驗收</a>記錄程式繪製、既有戰鬥圖層及各能力的觸發座標。</p><p>以共用底材和 15 張既有立繪為起點，按技能的實際事件拆出需要補畫的部分。</p><table aria-label="元件素材規劃"><thead><tr><th scope="col">元件</th><th scope="col">UX 位置與狀態</th><th scope="col">新母稿或沿用項目</th><th scope="col">程式銜接</th><th scope="col">驗收</th></tr></thead>
 <tbody class="spec-item" id="r-defense-power">
 <tr><th scope="row">焦耳／赫茲／多普勒<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">攻擊、防禦或受傷後保護時效不同</td><td data-label="新母稿或沿用項目">沿用受傷反應、短暫無敵與共用爆裂。</td><td data-label="程式銜接">把數值與保護時效留在程式，依實際事件播演出。</td><td data-label="驗收">不同防禦、無敵時間下，生命反應和保護結束可讀。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
@@ -442,14 +442,14 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="newton-temporary-ball">
-<tr><th scope="row">牛頓 SSR 臨時球<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">爆裂生成兩顆額外球，普通槽位仍各自顯示</td><td data-label="新母稿或沿用項目">臨時球辨識覆層 ×1，輪廓能和正式球區分。</td><td data-label="程式銜接">重用球芯與消散。臨時球可跨爆裂結束存活，掉落時只清除本身。</td><td data-label="驗收">同場兩顆臨時球與四個普通槽仍能對應，掉球事件不誤判。</td></tr>
+<tr><th scope="row">牛頓 SSR 臨時球<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">爆裂生成兩顆額外球，普通槽位仍各自顯示</td><td data-label="新母稿或沿用項目">使用斷開的內環與空心輪廓辨識臨時球。</td><td data-label="程式銜接">重用球芯與消散。臨時球可跨爆裂結束存活，掉落時只清除本身。</td><td data-label="驗收">同場兩顆臨時球與四個普通槽仍能對應，掉球事件不誤判。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>兩顆從 (cx,cy−20) 送出，半徑等於當下 ballSize。標識對齊各自球心。</dd></div><div><dt>狀態與資料</dt><dd>3 秒爆裂啟用時一次生成 2 顆。常規槽初始 2、三星 3，預先記 1 級並行運算，可再獲 1 槽成 3／4。臨時球跟自己實體的存續，可能跨爆裂。</dd></div><div><dt>圖層與交付限制</dt><dd>透明區別覆層 ×1，雙環、缺口等形狀附著於同一實體圓。尺寸跟球，發射與落底不改槽位數或回補。</dd></div><div><dt>必測情境</dt><dd>2 普通＋2 臨時、1 冷卻和 1 可發使用四槽。臨時球落底及爆裂終止時按物件存續獨立處理。</dd></div></dl>
 <p class="source">對照程式　registryCharacters.ts:157–166 · logicCharacterAbilities.ts:157–171 · App.tsx:111–133 · logicCollisionManager.ts:163–175</p>
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="schrodinger-entanglement">
-<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">糾纏球辨識覆層 ×1。沿用共用消散和衝擊波。</td><td data-label="程式銜接">接球形成糾纏對。平時命中小怪或首領時全場坍縮，命中球優先保留，並計入球槽總上限，存留球全部恢復普通形態。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
+<tr><th scope="row">薛丁格 SSR 糾纏<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">綁定球對、坍縮、爆裂期間共存和結束清理</td><td data-label="新母稿或沿用項目">依配對 ID 繪製同角度短刻記。沿用共用消散和衝擊波。</td><td data-label="程式銜接">接球形成糾纏對。平時命中小怪或首領時全場坍縮，命中球優先保留，並計入球槽總上限，存留球全部恢復普通形態。</td><td data-label="驗收">多對同場可跟住任一球，坍縮後看得到存留球，特效不被當作額外球。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>對位各自球心，分身生於原球位置並繼承半徑與連擊。標識依 pairId 和球實體分配。</dd></div><div><dt>狀態與資料</dt><dd>碰板產對，平時分身占用球槽，爆裂分身為臨時球。平時命中敵人會立即坍縮。5 秒爆裂內分身可累積並繼續命中，坍縮暫停。同幀多顆碰到敵人時，第一顆判定命中的球立即觸發坍縮並計入總上限。此幀結束球的碰撞處理，其餘名額優先留非臨時球，倖存球從下一幀繼續判定。爆裂結束依球槽上限留球，保留球全部恢復普通形態。零至二星的超額球只湮滅，三星的超額球另觸發爆炸。三星平時坍縮的淘汰球也會引爆。</dd></div><div><dt>圖層與交付限制</dt><dd>透明球對覆層 ×1。共用湮滅與衝擊波。揮發原點用消失球位置，標誌跟各自球心，避免連線引入假球路。</dd></div><div><dt>必測情境</dt><dd>兩球同時撞、只有一顆撞、落球解除、爆裂結束選留。非爆裂的非臨時分身可使槽全占用，槽列不增格。</dd></div></dl>
 <p class="source">對照程式　logicCharacterAbilities.ts:82–142 · logicCollisionManager.ts:147–228 · registryCharacters.ts:120–129</p>
@@ -463,7 +463,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="heisenberg-warp">
-<tr><th scope="row">海森堡 SSR 重生／跳躍<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">落球後若機率判定成功，球在場中央重生。爆裂中跳至最近敵人附近。</td><td data-label="新母稿或沿用項目">共用重生或位移的短躍遷脈衝 ×1。</td><td data-label="程式銜接">依事件畫起點、終點與方向。同一顆球保留連擊及槽位。</td><td data-label="驗收">球的出射方向和中央爆裂提示同時可讀，殘影沒有第二顆實球的感覺。</td></tr>
+<tr><th scope="row">海森堡 SSR 重生／跳躍<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">落球後若機率判定成功，球在場中央重生。爆裂中跳至最近敵人附近。</td><td data-label="新母稿或沿用項目">由程式繪製方向化短躍遷脈衝。</td><td data-label="程式銜接">依事件畫起點、終點與方向。同一顆球保留連擊及槽位。</td><td data-label="驗收">球的出射方向和中央爆裂提示同時可讀，殘影沒有第二顆實球的感覺。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>落底影錨在 (原 x,H−20)，重生錨在 (W/2,H/2)，速度朝正上 ±30°。爆裂跳躍目的地距當下最近敵人 20，接著朝敵人前進。</dd></div><div><dt>狀態與資料</dt><dd>落底成功重生保留原球、連擊、半徑及槽位。機率按星等 20%／35%／50%／80%。5 秒爆裂每約 500 ms 更新跳躍，無目標時略過。</dd></div><div><dt>圖層與交付限制</dt><dd>重生／跳躍環母片 ×1，標中心與透明外暈。同一母片可分別用在起點、終點，尾跡接該球已走過的方向。</dd></div><div><dt>必測情境</dt><dd>重生成功／失敗、中央與就緒 V 同框、首領警告及多球瞬移。畫面可追蹤唯一在場的原球。</dd></div></dl>
 <p class="source">對照程式　logicCharacterAbilities.ts:9–79 · registryCharacters.ts:143–153 · logicCollisionManager.ts:163–175</p>
@@ -477,7 +477,7 @@ tbody.spec-item .spec-row>td::before{display:none}
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="einstein-reflection">
-<tr><th scope="row">愛因斯坦 SSR 反射彈<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">接球回血，爆裂時敵彈轉成我方追蹤彈</td><td data-label="新母稿或沿用項目">反射後的我方彈體識別外層 ×1，保留實際球芯尺寸。</td><td data-label="程式銜接">沿用修復環，陣營切換、方向、牆邊反彈依程式。</td><td data-label="驗收">有球、敵彈與反射彈同場時，三者可利用形狀和短尾辨認。</td></tr>
+<tr><th scope="row">愛因斯坦 SSR 反射彈<small class="qty" data-count="0">沿用／程式</small></th><td data-label="UX 位置與狀態">接球回血，爆裂時敵彈轉成我方追蹤彈</td><td data-label="新母稿或沿用項目">沿用友方箭鏃，在陣營切換時繪製金色箭角脈衝。</td><td data-label="程式銜接">沿用修復環，陣營切換、方向、牆邊反彈依程式。</td><td data-label="驗收">有球、敵彈與反射彈同場時，三者可利用形狀和短尾辨認。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
 <dl><div><dt>尺寸與錨點</dt><dd>保持原敵彈的中心和實體 r，轉向後沿自身速度畫方向標誌。擋板回饋獨立掛玩家中心。</dd></div><div><dt>狀態與資料</dt><dd>5 秒爆裂。碰整個外板時把同一彈轉友方，向上速度量級乘 1.5，之後會追蹤；側壁 x&lt;5 或 &gt;W−5 反彈，向上出界或累計達 3 次即移除。</dd></div><div><dt>圖層與交付限制</dt><dd>透明友方識別覆層 ×1，缺口或方向可辨，亮核沿用實際半徑。轉換不重複生成玩家球；回血共用環。</dd></div><div><dt>必測情境</dt><dd>子彈轉向瞬間、追蹤、三次反彈及三種球彈同場。擊首領和球的弱點判定各用實際程式事件。</dd></div></dl>
 <p class="source">對照程式　logicCollisionManager.ts:62–76、258–307 · registryCharacters.ts:181–191</p>

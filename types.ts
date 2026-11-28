@@ -38,6 +38,8 @@ export interface Vector2D {
   y: number;
 }
 
+export type AbilityPulseKind = 'warp-out' | 'warp-in' | 'reflection';
+
 export interface Effect {
   isContactSpark?: boolean;
   pos: Vector2D;
@@ -48,6 +50,7 @@ export interface Effect {
   size: number;
   text?: string;
   isRing?: boolean;
+  abilityPulse?: { kind: AbilityPulseKind; heading: number };
 }
 
 export interface WeakPoint {
@@ -79,6 +82,7 @@ export interface Entity {
   // 量子糾纏相關屬性
   isEntangled?: boolean;
   pairId?: string;
+  gravityCue?: Vector2D;
 }
 
 export interface Boss extends Entity {
@@ -124,13 +128,15 @@ export interface Player {
 
 // 核心能力插件介面
 export interface AbilityHooks {
-  onUpdate?: (player: Player, balls: Entity[], isBurst: boolean, getNearestMonster: (pos: Vector2D) => Vector2D | null) => void;
+  onUpdate?: (player: Player, balls: Entity[], isBurst: boolean, getNearestMonster: (pos: Vector2D) => Vector2D | null, emitPulse: EmitAbilityPulse) => void;
   onPaddleCollision?: (ball: Entity, player: Player, balls: Entity[], isBurst: boolean, scheduleExplosion: (ball: Entity, combo: number) => void) => void;
   onTargetCollision?: (ball: Entity, target: Entity, player: Player, balls: Entity[], isBurst: boolean, createAnnihilationEffect: (x: number, y: number) => void, performQuantumExplosion: (pos: Vector2D, combo: number, dmgMult: number) => void) => void;
   onBurstStart?: (player: Player, balls: Entity[]) => void;
   onBurstEnd?: (player: Player, balls: Entity[], createAnnihilationEffect: (x: number, y: number) => void, performQuantumExplosion: (pos: Vector2D, combo: number, dmgMult: number) => void) => void;
-  onBallDeath?: (ball: Entity, player: Player, balls: Entity[], createEffect: (x: number, y: number, color: string) => void, canvasWidth: number, canvasHeight: number) => boolean; // 新增：死亡判定鉤子
+  onBallDeath?: (ball: Entity, player: Player, balls: Entity[], emitPulse: EmitAbilityPulse, canvasWidth: number, canvasHeight: number) => boolean;
 }
+
+export type EmitAbilityPulse = (pos: Vector2D, velocity: Vector2D, kind: AbilityPulseKind, radius: number) => void;
 
 export interface PowerUp {
   id: string;

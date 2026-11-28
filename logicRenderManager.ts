@@ -2,6 +2,7 @@
 import { MutableRefObject } from 'react';
 import { Player, Entity, Boss, LevelPhase, Effect } from './types';
 import * as Renderer from './engineRenderer';
+import { drawAbilityPulse, drawExplosionWarning, drawGravityCue } from './battleAbilityArt';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -32,6 +33,8 @@ export const renderGame = (
   const isBurstActive = burstTimerRef.current > 0;
   const showField = !isTutorial || flags.grid;
   const reduceMotion = motionPreference.matches;
+  const crowded = ballsRef.current.length > 5 || bulletsRef.current.length > 18;
+  const quiet = reduceMotion || crowded;
   const shake = reduceMotion ? 0 : screenShake.current;
   const shakeX = shake > 0 ? (Math.random() - 0.5) * shake : 0;
   const shakeY = shake > 0 ? (Math.random() - 0.5) * shake : 0;
@@ -45,28 +48,6 @@ export const renderGame = (
 
   ctx.save();
   ctx.translate(shakeX, shakeY);
-
-  // 量子爆炸預警圈
-  pendingExplosionsRef.current.forEach(exp => {
-    if (!exp || !exp.ball) return;
-    const remaining = exp.time - now;
-    if (remaining > 0) {
-      ctx.save();
-      const ratio = remaining / 1000;
-      const currentPos = ballsRef.current.includes(exp.ball) ? exp.ball.pos : exp.lastPos;
-      ctx.beginPath();
-      ctx.arc(currentPos.x, currentPos.y, (40 + exp.combo * 5) * ratio, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(0, 242, 255, ${0.8 - ratio * 0.4})`;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([5, 5]);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(currentPos.x, currentPos.y, 10 * (1 - ratio), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + (1 - ratio) * 0.5})`;
-      ctx.fill();
-      ctx.restore();
-    }
-  });
 
   // 爆裂 UI 與立繪
   if (!defeated && (!isTutorial || flags.burst)) {
@@ -89,10 +70,17 @@ export const renderGame = (
   ctx.save();
   ctx.translate(shakeX, shakeY);
 
+  pendingExplosionsRef.current.forEach(exp => {
+    if (!exp || !exp.ball || exp.time <= now) return;
+    const center = ballsRef.current.includes(exp.ball) ? exp.ball.pos : exp.lastPos;
+    drawExplosionWarning(ctx, center, 40 + exp.combo * 5, exp.time - now, quiet);
+  });
+
+  const targetGravity = isBurstActive && p.attrs.burstType === 'BLACK_HOLE';
   // 引力場視覺效果
-  if (!defeated && (!isTutorial || flags.paddle) && p.attrs.gravityRange > 0) {
+  if (!defeated && !targetGravity && (!isTutorial || flags.paddle) && p.attrs.gravityRange > 0) {
     ctx.save();
-    const pulse = Math.sin(time * 0.005) * 0.1 + 0.2;
+    const pulse = quiet ? 0.2 : Math.sin(time * 0.005) * 0.1 + 0.2;
     const grad = ctx.createRadialGradient(p.pos.x, p.pos.y, 0, p.pos.x, p.pos.y, p.attrs.gravityRange);
     grad.addColorStop(0, `rgba(6, 182, 212, 0)`);
     grad.addColorStop(0.7, `rgba(6, 182, 212, ${pulse * 0.2})`);
@@ -107,11 +95,13 @@ export const renderGame = (
 
   // 所有特效繪製
   effectsRef.current.forEach(eff => {
-    if (!eff || (reduceMotion && eff.isContactSpark)) return;
-    if (eff.isRing) {
-      Renderer.drawRingEffect(ctx, eff);
+    if (!eff || (quiet && eff.isContactSpark)) return;
+    if (eff.abilityPulse) {
+      drawAbilityPulse(ctx, eff, quiet);
+    } else if (eff.isRing) {
+      Renderer.drawRingEffect(ctx, eff, quiet);
     } else if (eff.color === '#00f2ff') {
-      Renderer.drawQuantumShockwave(ctx, eff);
+      Renderer.drawQuantumShockwave(ctx, eff, quiet);
     } else if (eff.text) {
       ctx.save();
       ctx.fillStyle = eff.color;
@@ -165,11 +155,15 @@ export const renderGame = (
     Renderer.drawPlayerBallSlots(ctx, p, activeNormalBalls);
 
     // 球體繪製
-    ballsRef.current.forEach(ball => ball && Renderer.drawBall(ctx, ball, time, reduceMotion));
+    ballsRef.current.forEach(ball => {
+      if (!ball) return;
+      if (targetGravity) drawGravityCue(ctx, ball);
+      Renderer.drawBall(ctx, ball, time, reduceMotion, crowded);
+    });
   }
 
   // 彈幕繪製
-  bulletsRef.current.forEach(bullet => bullet && Renderer.drawProjectile(ctx, bullet, reduceMotion));
+  bulletsRef.current.forEach(bullet => bullet && Renderer.drawProjectile(ctx, bullet, quiet));
 
   ctx.restore();
 };

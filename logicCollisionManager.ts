@@ -1,6 +1,6 @@
 
 import { MutableRefObject } from 'react';
-import { Vector2D, Player, Entity, LevelPhase, Boss, BossShape, Effect } from './types';
+import { Vector2D, Player, Entity, LevelPhase, Boss, BossShape, Effect, EmitAbilityPulse } from './types';
 import * as Physics from './enginePhysics';
 import { Character } from './registryCharacters';
 import { BURST_ENERGY_REWARD } from './constants';
@@ -38,6 +38,7 @@ export const checkBallCollisions = (
     updateScore: (s: number) => void,
     onBossDefeat: () => void,
     createDeath: (x: number, y: number, color: string) => void,
+    emitPulse: EmitAbilityPulse,
     onTutorialAction: (action: string) => void
   }
 ) => {
@@ -222,7 +223,7 @@ export const checkBallCollisions = (
     // --- 死亡邏輯判定 ---
     if (ball.pos.y > canvasHeight) { 
       const handledByAbility = character.abilities?.onBallDeath && 
-          character.abilities.onBallDeath(ball, p, balls, tools.createDeath, canvasWidth, canvasHeight);
+          character.abilities.onBallDeath(ball, p, balls, tools.emitPulse, canvasWidth, canvasHeight);
       
       if (!handledByAbility) {
         const pairId = ball.pairId;
@@ -304,6 +305,7 @@ export const checkBulletCollisions = (
   isTutorial: boolean,
   tools: {
     createShatter: (x: number, y: number, color: string) => void,
+    emitPulse: EmitAbilityPulse,
     onGameOver: () => void,
     onTutorialAction: (action: string) => void,
     getNearest: (pos: Vector2D) => Vector2D | null
@@ -323,7 +325,11 @@ export const checkBulletCollisions = (
     
     if (isBurstActive && hitPaddle && !bul.isPlayerBullet) {
       if (p.attrs.burstType === 'TIME_RELATIVITY') {
-        bul.isPlayerBullet = true; bul.vel.y = -Math.abs(bul.vel.y) * 1.5; bul.bounceCount = 0; continue;
+        bul.isPlayerBullet = true;
+        bul.vel.y = -Math.abs(bul.vel.y) * 1.5;
+        bul.bounceCount = 0;
+        tools.emitPulse(bul.pos, bul.vel, 'reflection', bul.radius || 5);
+        continue;
       } else {
         tools.createShatter(bul.pos.x, bul.pos.y, '#fbbf24'); bullets.splice(idx, 1); continue;
       }

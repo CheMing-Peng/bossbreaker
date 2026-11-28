@@ -1,6 +1,6 @@
 
 import { useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from 'react';
-import { Boss, BossShape, Player, Entity, LevelPhase, Vector2D } from './types';
+import { Boss, BossShape, Player, Entity, LevelPhase, Vector2D, EmitAbilityPulse } from './types';
 import { LEVEL_FREQUENCY_SCALING } from './constants';
 import { Character } from './registryCharacters';
 import { useEntityManager } from './useEntityManager';
@@ -262,6 +262,14 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       });
       return nearest;
     };
+    const emitPulse: EmitAbilityPulse = (pos, velocity, kind, radius) => {
+      effectsRef.current.push({
+        pos: { ...pos }, vel: { x: 0, y: 0 }, size: radius,
+        color: kind === 'reflection' ? '#ffd187' : kind === 'warp-in' ? '#86eeff' : '#c1a4ff',
+        life: 0.72, initialLife: 0.72,
+        abilityPulse: { kind, heading: Math.atan2(velocity.y, velocity.x) }
+      });
+    };
 
     if (defeated) {
       effectsRef.current = effectsRef.current.filter(effect => {
@@ -321,7 +329,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
         } else { p.chargeLevel = Math.max(0, p.chargeLevel - deltaTime * 4); }
 
         const isBurstActive = burstTimerRef.current > 0;
-        if (character.abilities?.onUpdate) character.abilities.onUpdate(p, ballsRef.current, isBurstActive, (pos) => getNearestMonsterPos(pos));
+        character.abilities?.onUpdate?.(p, ballsRef.current, isBurstActive, getNearestMonsterPos, emitPulse);
 
         // 物理與 AI 更新
         CollisionManager.checkBallCollisions(ballsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, pendingExplosionsRef, screenShake, character, isBurstActive, canvas.width, canvas.height, deltaTime, now, isTutorial || false, {
@@ -330,6 +338,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           updateScore: (s) => callbacks.current.updateScore(s),
           onBossDefeat: () => methods.current.handleBossDefeat(),
           createDeath: (x, y, c) => methods.current.createDeathEffect(x, y, c),
+          emitPulse,
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
         });
 
@@ -340,6 +349,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
         CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
           createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
+          emitPulse,
           onGameOver: () => {
             if (!isTutorial) {
               ballsRef.current = [];

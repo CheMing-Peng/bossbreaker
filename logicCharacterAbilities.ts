@@ -7,7 +7,7 @@ import * as Physics from './enginePhysics';
  * 核心：球死亡時機率重生於中心。爆裂時球體不斷閃爍至敵人身邊。
  */
 export const HeisenbergSSRLogic: AbilityHooks = {
-  onBallDeath: (ball, player, balls, createEffect, canvasWidth, canvasHeight) => {
+  onBallDeath: (ball, player, balls, emitPulse, canvasWidth, canvasHeight) => {
     const level = player.attrs.uncertaintyLevel || 0;
     if (level <= 0) return false;
 
@@ -16,7 +16,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
     
     if (Math.random() < chance) {
       // 觸發重生動畫 (在原本死亡位置與中心位置同時產生特效)
-      createEffect(ball.pos.x, canvasHeight - 20, '#a855f7');
+      emitPulse({ x: ball.pos.x, y: canvasHeight - 20 }, ball.vel, 'warp-out', ball.radius || 8);
       
       // 重置位置至畫面中心
       ball.pos.x = canvasWidth / 2;
@@ -33,7 +33,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
       
       // 保留連擊 (bounceCount 不重置)
       // 產生重生特效
-      createEffect(ball.pos.x, ball.pos.y, '#00f2ff');
+      emitPulse(ball.pos, ball.vel, 'warp-in', ball.radius || 8);
       
       return true; // 告知系統球已重生，不要移除
     }
@@ -41,7 +41,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
     return false;
   },
 
-  onUpdate: (player, balls, isBurst, getNearestMonster) => {
+  onUpdate: (player, balls, isBurst, getNearestMonster, emitPulse) => {
     if (!isBurst || player.attrs.burstType !== 'QUANTUM_BLINK') return;
 
     // 處理爆裂閃爍計時
@@ -58,7 +58,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
           const offsetAngle = Math.random() * Math.PI * 2;
           const targetX = enemyPos.x + Math.cos(offsetAngle) * 20;
           const targetY = enemyPos.y + Math.sin(offsetAngle) * 20;
-          
+          emitPulse(ball.pos, ball.vel, 'warp-out', ball.radius || 8);
           ball.pos.x = targetX;
           ball.pos.y = targetY;
           
@@ -70,6 +70,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
             ball.vel.x = (dx / dist) * player.attrs.ballSpeed;
             ball.vel.y = (dy / dist) * player.attrs.ballSpeed;
           }
+          emitPulse(ball.pos, ball.vel, 'warp-in', ball.radius || 8);
         }
       });
     }
@@ -173,8 +174,15 @@ export const HawkingSSRLogic: AbilityHooks = {
     if (isBurst) {
       balls.forEach(ball => {
         if (!ball) return;
+        ball.gravityCue = undefined;
         const nearestMonster = getNearestMonster(ball.pos);
         if (nearestMonster) {
+          const dx = nearestMonster.x - ball.pos.x;
+          const dy = nearestMonster.y - ball.pos.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 0 && distance < player.attrs.gravityRange && !(ball.gravityCooldown && ball.gravityCooldown > 0)) {
+            ball.gravityCue = { x: dx / distance, y: dy / distance };
+          }
           Physics.applyGravity(ball, nearestMonster, player.attrs.gravityRange, player.attrs.gravityStrength, player.attrs.ballSpeed);
         }
       });

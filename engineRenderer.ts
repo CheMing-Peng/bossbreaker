@@ -1,5 +1,6 @@
 
 import { Boss, BossShape, Player, Entity, Effect } from './types';
+import { drawEntangledMarks } from './battleAbilityArt';
 
 const paddleHeight = 16;
 const paddleCoreHeight = 12;
@@ -624,37 +625,38 @@ export const drawBurstBar = (
   ctx.restore();
 };
 
-export const drawRingEffect = (ctx: CanvasRenderingContext2D, eff: Effect) => {
+export const drawRingEffect = (ctx: CanvasRenderingContext2D, eff: Effect, quiet = false) => {
   ctx.save();
-  const expansionFactor = Math.pow(1 - eff.life, 0.7); 
+  const opacity = Math.min(1, Math.max(0, eff.life));
+  const expansionFactor = quiet ? 0.66 : Math.pow(1 - opacity, 0.7);
   const currentSize = expansionFactor * eff.size;
   
   ctx.beginPath();
   ctx.arc(eff.pos.x, eff.pos.y, currentSize, 0, Math.PI * 2);
   ctx.strokeStyle = eff.color;
   ctx.lineWidth = 2; 
-  ctx.globalAlpha = eff.life;
+  ctx.globalAlpha = opacity * (quiet ? 0.65 : 1);
   ctx.stroke();
   ctx.restore();
 };
 
-export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, eff: Effect) => {
+export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, eff: Effect, quiet = false) => {
   ctx.save();
-  const progress = 1 - eff.life;
+  const progress = quiet ? 1 : 1 - Math.min(1, Math.max(0, eff.life));
   const currentRadius = eff.size * (0.2 + 0.8 * Math.pow(progress, 0.5));
   
   ctx.beginPath();
   ctx.arc(eff.pos.x, eff.pos.y, currentRadius * 0.3, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(255, 255, 255, ${eff.life * 0.8})`;
+  ctx.fillStyle = `rgba(255, 255, 255, ${eff.life * (quiet ? 0.12 : 0.55)})`;
   ctx.fill();
   
   ctx.beginPath();
   ctx.arc(eff.pos.x, eff.pos.y, currentRadius, 0, Math.PI * 2);
   ctx.strokeStyle = `rgba(0, 242, 255, ${eff.life})`;
-  ctx.lineWidth = 4 * eff.life;
+  ctx.lineWidth = quiet ? 1.2 : Math.max(0.5, 3 * eff.life);
   ctx.stroke();
 
-  for(let i=0; i<3; i++) {
+  for(let i=0; !quiet && i<3; i++) {
     const ang = progress * 10 + i * (Math.PI*2/3);
     ctx.beginPath();
     ctx.arc(eff.pos.x + Math.cos(ang)*currentRadius, eff.pos.y + Math.sin(ang)*currentRadius, 3 * eff.life, 0, Math.PI*2);
@@ -785,7 +787,7 @@ const comboEnergy = ['36 182 255', '46 194 255', '53 207 255', '62 224 255', '10
 const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', '206 143 255', '221 159 255', '255 136 221'];
 const comboGlow = new WeakMap<Entity, { count: number; startedAt: number | null }>();
 
-export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean) => {
+export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: number, reduceMotion: boolean, crowded = false) => {
   const radius = ball.radius ?? 0;
   if (!Number.isFinite(radius) || radius <= 0) return;
 
@@ -795,7 +797,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
   const energy = (ball.isEntangled ? entangledComboEnergy : comboEnergy)[tier];
   const rim = ball.isEntangled ? '#ead5ff' : combo >= 5 ? '#fff0ae' : '#c8f7ff';
   ctx.save();
-  if (!reduceMotion) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
+  if (!reduceMotion && !crowded) drawFlightTrail(ctx, ball, radius, energy, Math.min(radius * 2.8, 24));
 
   const glow = comboGlow.get(ball) ?? { count: combo, startedAt: null };
   if (combo !== glow.count) {
@@ -815,7 +817,7 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.fill();
   }
 
-  if (!reduceMotion && glow.startedAt !== null) {
+  if (!reduceMotion && !crowded && glow.startedAt !== null) {
     const progress = (time - glow.startedAt) / (tier === 5 ? 260 : 170);
     if (progress >= 0 && progress < 1) {
       const spread = tier === 5 ? 11 : 5 + tier;
@@ -840,7 +842,9 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.shadowBlur = 0;
     ctx.strokeStyle = `rgb(${energy} / 0.95)`;
     ctx.beginPath();
-    ctx.arc(x, y, radius * 0.58, 0, Math.PI * 2);
+    ctx.arc(x, y, radius * 0.58, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.moveTo(x + Math.cos(Math.PI * 1.15) * radius * 0.58, y + Math.sin(Math.PI * 1.15) * radius * 0.58);
+    ctx.arc(x, y, radius * 0.58, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
   } else {
     const glass = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -858,7 +862,8 @@ export const drawBall = (ctx: CanvasRenderingContext2D, ball: Entity, time: numb
     ctx.stroke();
   }
 
-  if (tier > 0) {
+  if (ball.isEntangled) drawEntangledMarks(ctx, ball, radius);
+  if (tier > 0 && !crowded) {
     drawElectronOrbit(ctx, x, y, radius + 4, 0, Math.min(2, tier),
       reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5);
     for (let index = 0; index < tier - 2; index++) {
