@@ -39,8 +39,7 @@ export const createSingleMinion = (level: number, canvasWidth: number, index: nu
     targetPos: { x: startX, y: 50 + Math.random() * 100 },
     aiState: mType === 'TRIANGLE' ? 1000 + Math.random() * 2000 : 0,
     phaseOffset: index * 0.6, 
-    lastShootTime: 1500 + Math.random() * 2500,
-    hitFlashTimer: 0
+    lastShootTime: 1500 + Math.random() * 2500
   };
 };
 
@@ -79,7 +78,6 @@ export const createBoss = (level: number, canvasWidth: number): Boss => {
     lastShootTime: 0,
     type: 'boss',
     phaseOffset: 0,
-    hitFlashTimer: 0,
     weakPoint: {
       relPos: { x: 0, y: 0 },
       radius: 28
@@ -115,8 +113,7 @@ export const createBossGuard = (boss: Boss, index: number, canvasWidth: number):
     targetPos: { x: boss.pos.x, y: boss.pos.y + 100 },
     aiState: mType === 'TRIANGLE' ? 2000 : index, 
     phaseOffset: index * 0.8,
-    lastShootTime: 1500 + Math.random() * 2000,
-    hitFlashTimer: 0
+    lastShootTime: 1500 + Math.random() * 2000
   };
 };
 

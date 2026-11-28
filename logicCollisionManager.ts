@@ -4,6 +4,7 @@ import { Vector2D, Player, Entity, LevelPhase, Boss, BossShape, Effect, EmitAbil
 import * as Physics from './enginePhysics';
 import { Character } from './registryCharacters';
 import { BURST_ENERGY_REWARD } from './constants';
+import { emitCrystalEffect } from './battleCrystalEffects';
 
 const addContactSparks = (effects: Effect[], x: number, y: number, nx: number, ny: number, color: string) => {
   for (const side of [-1, 0, 1]) {
@@ -37,7 +38,6 @@ export const checkBallCollisions = (
     performExplosion: (pos: Vector2D, combo: number, mult: number) => void,
     updateScore: (s: number) => void,
     onBossDefeat: () => void,
-    createDeath: (x: number, y: number, color: string) => void,
     emitPulse: EmitAbilityPulse,
     onTutorialAction: (action: string) => void
   }
@@ -140,12 +140,12 @@ export const checkBallCollisions = (
         if (!m) continue;
         if (Math.hypot(ball.pos.x - m.pos.x, ball.pos.y - m.pos.y) < m.radius! + ball.radius!) {
             hasHitThisFrame = true;
-            let color = m.monsterType === 'TRIANGLE' ? '#f43f5e' : (m.monsterType === 'CIRCLE' ? '#10b981' : '#3b82f6');
             
             m.hp! -= p.attrs.attack * (1 + (ball.bounceCount || 0) * 0.25); 
-            m.hitFlashTimer = 100; screenShake.current = 4;
+            emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', ball.pos);
+            screenShake.current = 4;
             if (m.hp! <= 0) {
-              tools.createDeath(m.pos.x, m.pos.y, color); minions.splice(mIdx, 1);
+              minions.splice(mIdx, 1);
               tools.updateScore(m.isTemporary ? 25 : 10);
               if (isTutorial) tools.onTutorialAction('MINION_KILL');
             }
@@ -191,12 +191,10 @@ export const checkBallCollisions = (
 
       if (hit || weakHit) {
         hasHitThisFrame = true;
-        b.hitFlashTimer = 100; screenShake.current = weakHit ? 15 : 6;
+        screenShake.current = weakHit ? 15 : 6;
         const comboMultiplier = 1 + (ball.bounceCount || 0) * 0.25; const finalDamage = p.attrs.attack * comboMultiplier * (weakHit ? 2.5 : 1);
         b.hp -= finalDamage; tools.updateScore(Math.floor((weakHit ? 100 : 20) * comboMultiplier));
-        if (weakHit) { 
-          for(let i=0; i<12; i++) effectsRef.current.push({ pos: { x: weakX, y: weakY }, vel: { x: (Math.random()-0.5)*24, y: (Math.random()-0.5)*24 }, life: 1.0, color: '#fbbf24', size: 8 + Math.random() * 8 });
-        }
+        emitCrystalEffect(effectsRef.current, b, weakHit ? 'weak' : 'hit', ball.pos);
         const collapsed = collapseOnTargetHit(ball);
         if (b.hp <= 0 && !isBossDefeatedRef.current && !isTutorial) tools.onBossDefeat();
         if (collapsed) return;
@@ -302,6 +300,7 @@ export const checkBulletCollisions = (
   bossRef: MutableRefObject<Boss | null>,
   phaseRef: MutableRefObject<LevelPhase>,
   isBossDefeatedRef: MutableRefObject<boolean>,
+  effectsRef: MutableRefObject<Effect[]>,
   screenShake: MutableRefObject<number>,
   isBurstActive: boolean,
   canvasWidth: number,
@@ -311,6 +310,7 @@ export const checkBulletCollisions = (
     createShatter: (x: number, y: number, color: string) => void,
     emitPulse: EmitAbilityPulse,
     onGameOver: () => void,
+    onBossDefeat: () => void,
     onTutorialAction: (action: string) => void,
     getNearest: (pos: Vector2D) => Vector2D | null
   }
@@ -344,13 +344,17 @@ export const checkBulletCollisions = (
       if (nearest) Physics.applyHoming(bul, nearest, 0.15, 10);
       if (phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
         if (Math.hypot(bul.pos.x - boss.pos.x, bul.pos.y - boss.pos.y) < boss.radius! + bul.radius!) {
-          boss.hp -= p.attrs.attack * 0.5; boss.hitFlashTimer = 50;
-          tools.createShatter(bul.pos.x, bul.pos.y, '#fbbf24'); bullets.splice(idx, 1); continue;
+          boss.hp -= p.attrs.attack * 0.5;
+          emitCrystalEffect(effectsRef.current, boss, 'hit', bul.pos);
+          bullets.splice(idx, 1);
+          if (boss.hp <= 0 && !isTutorial) tools.onBossDefeat();
+          continue;
         }
       }
       minions.forEach((m, mIdx) => {
         if (m && Math.hypot(bul.pos.x - m.pos.x, bul.pos.y - m.pos.y) < m.radius! + bul.radius!) {
-          m.hp! -= p.attrs.attack; tools.createShatter(bul.pos.x, bul.pos.y, '#fbbf24');
+          m.hp! -= p.attrs.attack;
+          emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', bul.pos);
           if (m.hp! <= 0) minions.splice(mIdx, 1);
           bullets.splice(idx, 1);
         }

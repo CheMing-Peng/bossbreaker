@@ -2,6 +2,7 @@
 import { MutableRefObject } from 'react';
 import { Player, Entity, Boss, LevelPhase, Effect, Vector2D } from './types';
 import { Character } from './registryCharacters';
+import { emitCrystalEffect } from './battleCrystalEffects';
 
 export const createAnnihilationEffect = (effects: Effect[], x: number, y: number) => {
   for (let i = 0; i < 15; i++) {
@@ -65,7 +66,7 @@ export const performQuantumExplosion = (
     const dist = Math.hypot(pos.x - m.pos.x, pos.y - m.pos.y);
     if (dist < radius + (m.radius || 0)) {
       m.hp! -= finalDmg;
-      m.hitFlashTimer = 100;
+      emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', pos);
       if (m.hp! <= 0) {
         minions.splice(i, 1);
         tools.updateScore(15);
@@ -86,17 +87,9 @@ export const performQuantumExplosion = (
     if (weakHit || bodyHit) {
       const damage = finalDmg * (weakHit ? 2.5 : 1);
       boss.hp -= damage;
-      boss.hitFlashTimer = 100;
+      emitCrystalEffect(effectsRef.current, boss, weakHit ? 'weak' : 'hit', pos);
       if (weakHit) {
         screenShake.current = 30;
-        for (let i = 0; i < 20; i++) {
-          effectsRef.current.push({
-            pos: { x: weakX, y: weakY },
-            vel: { x: (Math.random() - 0.5) * 24, y: (Math.random() - 0.5) * 24 },
-            life: 1.2, color: '#fbbf24', size: 8 + Math.random() * 8
-          });
-        }
-        effectsRef.current.push({ pos: { x: weakX, y: weakY }, vel: { x: 0, y: 0 }, life: 0.8, color: '#fbbf24', size: radius * 0.7, isRing: true });
       }
       tools.updateScore(Math.floor(damage));
       if (boss.hp <= 0) tools.onBossDefeat();
@@ -110,7 +103,6 @@ export const handleBossDefeat = (
   effectsRef: MutableRefObject<Effect[]>,
   screenShake: MutableRefObject<number>,
   tools: {
-    createDeath: (x: number, y: number, c: string) => void,
     restoreAttrs: () => void,
     onWin: (p: Player) => void,
     playerRef: MutableRefObject<Player>,
@@ -122,10 +114,7 @@ export const handleBossDefeat = (
   if (!b) return;
   isBossDefeatedRef.current = true;
   screenShake.current = 50;
-  tools.createDeath(b.pos.x, b.pos.y, '#f43f5e'); 
-  for(let i=0; i<5; i++) {
-    tools.schedule(() => { effectsRef.current.push({ pos: { ...b.pos }, vel: { x: 0, y: 0 }, life: 1.0, color: '#fbbf24', size: 600, isRing: true }); }, i * 150);
-  }
+  emitCrystalEffect(effectsRef.current, b, 'break');
   tools.restoreAttrs();
   tools.schedule(() => { tools.onWin(tools.playerRef.current); }, 2000);
 };

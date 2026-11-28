@@ -3,6 +3,7 @@ import { MutableRefObject } from 'react';
 import { Player, Entity, Boss, LevelPhase, Effect } from './types';
 import * as Renderer from './engineRenderer';
 import { drawAbilityPulse, drawExplosionWarning, drawGravityCue } from './battleAbilityArt';
+import { drawCrystalEffect } from './battleCrystalEffects';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -95,7 +96,7 @@ export const renderGame = (
 
   // 所有特效繪製
   effectsRef.current.forEach(eff => {
-    if (!eff || (quiet && eff.isContactSpark)) return;
+    if (!eff || eff.crystal || (quiet && eff.isContactSpark)) return;
     if (eff.abilityPulse) {
       drawAbilityPulse(ctx, eff, quiet);
     } else if (eff.isRing) {
@@ -133,6 +134,10 @@ export const renderGame = (
       ctx.fillRect(canvas.width / 2 - 120, 50, 240 * (boss.hp / boss.maxHp), 10);
     }
   }
+
+  effectsRef.current.forEach(effect => {
+    if (effect?.crystal) drawCrystalEffect(ctx, effect, reduceMotion, crowded);
+  });
 
   // Boss 進場警告文字
   if (!defeated && phaseRef.current === LevelPhase.BOSS_INCOMING && !isTutorial) {

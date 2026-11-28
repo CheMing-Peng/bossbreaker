@@ -103,7 +103,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
 
   methods.current.handleBossDefeat = () => 
     ActionExecutor.handleBossDefeat(bossRef, isBossDefeatedRef, effectsRef, screenShake, {
-      createDeath: (x, y, c) => methods.current.createDeathEffect(x, y, c),
       restoreAttrs: () => methods.current.restoreAttributes(),
       onWin: (p) => { if (canvasRef.current) callbacks.current.onWin(p); },
       playerRef: playerRef,
@@ -159,7 +158,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
        minionsRef.current = [{
          pos: { x: canvas.width / 2, y: 150 }, vel: { x: 0, y: 0 },
          hp: 1, maxHp: 1, radius: 25, type: 'minion', monsterType: 'SQUARE', targetPos: { x: canvas.width / 2, y: 150 },
-         aiState: 0, phaseOffset: 0, lastShootTime: 999999, hitFlashTimer: 0
+         aiState: 0, phaseOffset: 0, lastShootTime: 999999
        }];
     },
     tutorialSpawnBoss: () => {
@@ -168,7 +167,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
          pos: { x: canvas.width / 2, y: -200 }, 
          vel: { x: 0, y: 3.5 }, 
          width: 140, height: 70, radius: 80, hp: 99999, maxHp: 99999, shape: BossShape.RECTANGLE,
-         lastShootTime: performance.now(), type: 'boss', phaseOffset: 0, hitFlashTimer: 0,
+         lastShootTime: performance.now(), type: 'boss', phaseOffset: 0,
          weakPoint: { relPos: { x: 0, y: 0 }, radius: 28 }, burstFireCount: 0, lastBurstFireTime: 0
        };
        phaseRef.current = LevelPhase.BOSS;
@@ -295,11 +294,12 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
         if (screenShake.current > 0) screenShake.current -= 0.6;
         if (p.healFlashTimer > 0) p.healFlashTimer -= deltaTime;
 
-        effectsRef.current.forEach((eff, idx) => {
+        for (let idx = effectsRef.current.length - 1; idx >= 0; idx--) {
+          const eff = effectsRef.current[idx];
           eff.pos.x += eff.vel.x; eff.pos.y += eff.vel.y;
           const decay = eff.isRing ? 0.08 : 0.03; eff.life -= decay;
           if (eff.life <= 0) effectsRef.current.splice(idx, 1);
-        });
+        }
 
         pendingExplosionsRef.current = pendingExplosionsRef.current.filter(exp => {
           if (ballsRef.current.includes(exp.ball)) exp.lastPos = { ...exp.ball.pos };
@@ -312,8 +312,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
             if (burstTimerRef.current <= 0) methods.current.restoreAttributes();
         }
 
-        minionsRef.current.forEach(m => { if (m && m.hitFlashTimer && m.hitFlashTimer > 0) m.hitFlashTimer -= deltaTime; });
-        if (bossRef.current && bossRef.current.hitFlashTimer && bossRef.current.hitFlashTimer > 0) bossRef.current.hitFlashTimer -= deltaTime;
         p.ballCooldowns = p.ballCooldowns.map(cd => cd - deltaTime).filter(cd => cd > 0);
         if (p.invincibilityTimer > 0) p.invincibilityTimer -= deltaTime;
 
@@ -337,7 +335,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           performExplosion: (pos, combo, mult) => methods.current.performQuantumExplosion(pos, combo, mult),
           updateScore: (s) => callbacks.current.updateScore(s),
           onBossDefeat: () => methods.current.handleBossDefeat(),
-          createDeath: (x, y, c) => methods.current.createDeathEffect(x, y, c),
           emitPulse,
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
         });
@@ -347,9 +344,10 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
         });
 
-        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
+        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
           createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
           emitPulse,
+          onBossDefeat: () => methods.current.handleBossDefeat(),
           onGameOver: () => {
             if (!isTutorial) {
               ballsRef.current = [];

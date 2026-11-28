@@ -51,6 +51,7 @@ export interface Effect {
   text?: string;
   isRing?: boolean;
   abilityPulse?: { kind: AbilityPulseKind; heading: number };
+  crystal?: { kind: 'hit' | 'weak' | 'break'; heading: number; boss: boolean };
 }
 
 export interface WeakPoint {
@@ -73,7 +74,6 @@ export interface Entity {
   targetPos?: Vector2D; 
   aiState?: number; 
   phaseOffset?: number;
-  hitFlashTimer?: number;
   gravityCooldown?: number;
   isPlayerBullet?: boolean; 
   isTemporary?: boolean;    

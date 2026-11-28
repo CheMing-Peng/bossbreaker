@@ -489,8 +489,6 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
   ctx.save();
   ctx.translate(m.pos.x, m.pos.y);
 
-  if (m.hitFlashTimer && m.hitFlashTimer > 0) ctx.filter = 'brightness(2.5)';
-
   const r = m.radius || 15;
   const art = m.monsterType && intrusionArt.minion[m.monsterType];
   const textured = Boolean(art && isArtReady(art));
@@ -680,7 +678,6 @@ export const drawQuantumShockwave = (ctx: CanvasRenderingContext2D, eff: Effect,
 
 export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number, reduceMotion = false) => {
   ctx.save();
-  if (boss.hitFlashTimer && boss.hitFlashTimer > 0) ctx.filter = 'brightness(2.5)';
   
   const [color, glint] = boss.shape === BossShape.RECTANGLE ? ['#488dfa', '#b5eaff']
     : boss.shape === BossShape.CIRCLE ? ['#23cb95', '#b0ffe5']

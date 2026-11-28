@@ -359,21 +359,21 @@ tbody.spec-item .spec-row>td::before{display:none}
 <tbody class="spec-item" id="combat-debris">
 <tr><th scope="row">碎彈與擊破碎屑<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">爆裂擋彈、敵人受擊與擊破</td><td data-label="新母稿或沿用項目">共用粒子母片 ×1，可調大小與角度。</td><td data-label="程式銜接">依碰撞事件設定位置、數量和淡出。球芯與彈芯畫在碎屑上方。</td><td data-label="驗收">多次接觸同框，小球與碎片保持清楚。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
-<dl><div><dt>尺寸與錨點</dt><dd>碎彈錨在來彈中心，擊破在物件中心，弱點命中在弱點座標。</dd></div><div><dt>狀態與資料</dt><dd>現行爆裂碎彈 8 粒，一般擊破 20 粒，弱點球命中 12 粒。特效生命按更新衰減，持續由程式。</dd></div><div><dt>圖層與交付限制</dt><dd>共用透明母片 ×1，以細屑或短片作輪廓，標示中心、可旋轉範圍。粒子動畫與密度由事件組裝，物件核心優先可辨。</dd></div><div><dt>必測情境</dt><dd>密集碎彈、首領擊破、弱點命中同框。碎屑和彈體形狀可分，愛因斯坦轉友方時視覺保留同一顆彈。</dd></div></dl>
+<dl><div><dt>尺寸與錨點</dt><dd>碎彈錨在來彈中心，擊破在物件中心，弱點命中在弱點座標。</dd></div><div><dt>狀態與資料</dt><dd>爆裂碎彈目前沿用 8 粒舊方形粒子。小怪及首領外殼命中使用局部冷色折光；弱點為金白折光。擊破改由物件中心釋出帶亮切面的薄晶片，首領以較大、較慢的碎裂區分。</dd></div><div><dt>圖層與交付限制</dt><dd>共用透明母片 ×1，以細屑或短片作輪廓，標示中心、可旋轉範圍。粒子動畫與密度由事件組裝，物件核心優先可辨。</dd></div><div><dt>必測情境</dt><dd>密集碎彈、首領擊破、弱點命中同框。碎屑和彈體形狀可分，愛因斯坦轉友方時視覺保留同一顆彈。</dd></div></dl>
 <p class="source">對照程式　logicActionExecutor.ts:18–34、120–126 · logicCollisionManager.ts:137–141、265–270 · GameContainer.tsx:250–254</p>
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="shockwave">
 <tr><th scope="row">衝擊波<small class="qty" data-count="1">新增 1 件</small></th><td data-label="UX 位置與狀態">量子爆炸、強敵擊破與技能作用點</td><td data-label="新母稿或沿用項目">一張透明衝擊波紋理。</td><td data-label="程式銜接">程式繪警戒、實際爆炸範圍和持續時間，套用紋理做強弱差異。</td><td data-label="驗收">先看出預警，再看出命中。最大爆炸與彈幕同時出現仍可閱讀。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
-<dl><div><dt>尺寸與錨點</dt><dd>以事件中心等比放大，量子爆炸基礎半徑 R=40+5×連擊。傷害測試另加目標半徑，取程式實值。</dd></div><div><dt>狀態與資料</dt><dd>波耳即發／延遲與薛丁格坍縮可調用。現行畫面從約 0.2R 擴至 R，預警圈則按剩餘比例縮小。首領擊破裝飾圈另有 size=600。</dd></div><div><dt>圖層與交付限制</dt><dd>透明徑向紋理 ×1，中心及 R 邊界清楚，外暈獨立。預警、爆炸和慶祝圈分層，慶祝圈不作傷害提示。</dd></div><div><dt>必測情境</dt><dd>用連擊 0 與 5 測 R=40、65，驗證相同母片等比伸展；與等待中的虛線預警、碰撞判定好區分。</dd></div></dl>
+<dl><div><dt>尺寸與錨點</dt><dd>以事件中心等比放大，量子爆炸基礎半徑 R=40+5×連擊。傷害測試另加目標半徑，取程式實值。</dd></div><div><dt>狀態與資料</dt><dd>波耳即發／延遲與薛丁格坍縮可調用。現行畫面從約 0.2R 擴至 R，預警圈則按剩餘比例縮小。首領擊破採獨立的晶體碎裂，尺寸依外殼大小。</dd></div><div><dt>圖層與交付限制</dt><dd>透明徑向紋理 ×1，中心及 R 邊界清楚，外暈獨立。預警、爆炸和慶祝圈分層，慶祝圈不作傷害提示。</dd></div><div><dt>必測情境</dt><dd>用連擊 0 與 5 測 R=40、65，驗證相同母片等比伸展；與等待中的虛線預警、碰撞判定好區分。</dd></div></dl>
 <p class="source">對照程式　logicActionExecutor.ts:36–100、120–126 · engineRenderer.ts:182–220 · logicRenderManager.ts:44–61</p>
 </details></td></tr>
 </tbody>
 <tbody class="spec-item" id="minion-shells">
 <tr><th scope="row">敵人外殼<small class="qty" data-count="3">新增 3 件</small></th><td data-label="UX 位置與狀態">方形、三角形、圓形，普通／預備發射／受擊</td><td data-label="新母稿或沿用項目">三類小怪各一張透明外殼，保留類別輪廓。</td><td data-label="程式銜接">沿用共用擊破與程式閃光，按轉角與實際半徑繪製。沿三類輪廓內側疊加同一張外殼的折射高光，保留原圖的亮暗變化與色偏。</td><td data-label="驗收">單類關卡辨識一致，混合關卡三類一眼可分。突出的裝飾不暗示命中範圍。</td></tr>
 <tr class="spec-row"><td colspan="5"><details class="asset-detail"><summary>交付規格</summary>
-<dl><div><dt>尺寸與錨點</dt><dd>每種同以 m.pos 為原點，普通 m.radius=18，守衛 22。方形基本邊長 2r，三角頂 (0,−r)、底 (±r,r)，圓半徑 r。方、三角可繞原點旋轉。</dd></div><div><dt>狀態與資料</dt><dd>碰球採球心圓距 r+球半徑，形狀用於辨識類別。一般命中閃白，進發射窗另有提示。</dd></div><div><dt>圖層與交付限制</dt><dd>方、三角、圓各 1 件透明外殼。對位實體及發光出血，保留可旋轉留邊，強對比的描邊勿延伸成更大的可碰撞肢體。</dd></div><div><dt>必測情境</dt><dd>混合關卡、旋轉、守衛縮放及同幀受擊和蓄能。用碰撞輔助圖檢查方角及三角角落的近似圈差異。</dd></div></dl>
+<dl><div><dt>尺寸與錨點</dt><dd>每種同以 m.pos 為原點，普通 m.radius=18，守衛 22。方形基本邊長 2r，三角頂 (0,−r)、底 (±r,r)，圓半徑 r。方、三角可繞原點旋轉。</dd></div><div><dt>狀態與資料</dt><dd>碰球採球心圓距 r+球半徑，形狀用於辨識類別。一般命中沿命中側短暫折光，預備發射仍使用外殼內的掃光。</dd></div><div><dt>圖層與交付限制</dt><dd>方、三角、圓各 1 件透明外殼。對位實體及發光出血，保留可旋轉留邊，強對比的描邊勿延伸成更大的可碰撞肢體。</dd></div><div><dt>必測情境</dt><dd>混合關卡、旋轉、守衛縮放及同幀受擊和蓄能。用碰撞輔助圖檢查方角及三角角落的近似圈差異。</dd></div></dl>
 <p class="source">對照程式　engineMonsters.ts:14–36、106–119 · engineRenderer.ts:53–94 · logicCollisionManager.ts:80–97</p>
 </details></td></tr>
 </tbody>
