@@ -370,10 +370,6 @@
 .character-motion-video { opacity: 0; }
 .character-motion-video[data-playing="true"] { opacity: 1; }
 .summon-featured-layer .character-motion-video { transition: opacity 120ms linear; }
-.archive-detail-backdrop .character-motion-video {
-  object-fit: contain;
-  background: #061225;
-}
 
 .summon-idle-scene::after {
   content: '';
