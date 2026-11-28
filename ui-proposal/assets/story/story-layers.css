@@ -1,4 +1,17 @@
 /* 開場劇情樣式母稿，接入時由 AVGDialog 與劇本狀態套用。 */
+.story-closing-backdrop {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.story-closing-backdrop[data-black="true"] {
+  opacity: 1;
+  transition-duration: 900ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-closing-backdrop[data-black] {
+    transition: none;
+  }
+}
 .story-dialog-scene {
   position: absolute;
   inset-inline: max(16px, var(--sal, 0px)) max(16px, var(--sar, 0px));

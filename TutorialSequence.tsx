@@ -14,8 +14,8 @@ type TutorialAction =
   | 'SPAWN_MINION' | 'SPAWN_BOSS' 
   | 'FREEZE_TIME' | 'UNFREEZE_TIME' 
   | 'SHOW_SWIPE' | 'HIDE_SWIPE' 
-  | 'FORCE_BURST' | 'BOSS_RETREAT' | 'CLEAR_ENTITIES' | 'COLLAPSE_PADDLE'
-  | 'FADE_OUT_GLOBAL' | 'FINISH_TUTORIAL'
+  | 'FORCE_BURST' | 'BOSS_RETREAT' | 'CLEAR_ENTITIES' | 'CRACK_PADDLE'
+  | 'FINISH_TUTORIAL'
   | 'STAGE_1_STARS' | 'STAGE_2_GRID' | 'STAGE_3_PADDLE' | 'STAGE_4_BURST'
   | 'HIDE_GAME_LAYER' | 'SHOW_GAME_LAYER';
 
@@ -38,6 +38,7 @@ interface ScriptStep {
   fadeOpeningToBlack?: boolean;
   holdOpeningBlack?: boolean;
   hidePortrait?: boolean;
+  closingBackdrop?: 'black' | 'stars';
 }
 
 // ==========================================
@@ -190,7 +191,7 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'NONE', actions: ['CLEAR_ENTITIES'], waitFor: 'AUTO'},
   { view: 'DIALOG', speaker: '牛頓', text: '目標已擊退...做得好，指揮官。', waitFor: 'TAP' },
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'NONE', actions: ['COLLAPSE_PADDLE'], waitFor: 'AUTO', delay: 500 },
+  { view: 'NONE', actions: ['CRACK_PADDLE'], waitFor: 'AUTO', delay: 500 },
   { view: 'NONE', waitFor: 'AUTO', delay: 1000 },
   { view: 'DIALOG', speaker: '牛頓', text: '...偵測到自身結構崩壞。\n應該是緊急召喚所造成的問題。', waitFor: 'TAP' },
   { view: 'DIALOG', speaker: '牛頓', text: '雖然與你一同作戰的時間很短，\n但我相信，你會是一位出色的指揮官。', waitFor: 'TAP' },
@@ -200,13 +201,12 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'DIALOG', speaker: '牛頓', text: '也願...', waitFor: 'TAP' },
   { view: 'NONE', actions: ['HIDE_GAME_LAYER'], waitFor: 'DELAY', delay: 1000 },
   { view: 'DIALOG', speaker: '牛頓', text: '人類永存。', waitFor: 'TAP', hidePortrait: true },
-  { view: 'NONE', actions: ['SET_BG_IDLE'], waitFor: 'AUTO', delay: 1000 },
-  { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'DIALOG', speaker: '系統', text: '<c:text-slate-300>投影實體已消散。通訊結束。</c>', waitFor: 'TAP' },
+  { view: 'NONE', closingBackdrop: 'black', waitFor: 'DELAY', delay: 950 },
+  { view: 'DIALOG', closingBackdrop: 'black', speaker: '系統', text: '<c:text-slate-300>投影實體已消失。通訊結束。</c>', waitFor: 'TAP' },
   
   // --- 結束引導 ---
-  { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'NONE', actions: ['FINISH_TUTORIAL'], waitFor: 'DELAY' }
+  { view: 'NONE', closingBackdrop: 'stars', actions: ['SET_BG_IDLE'], waitFor: 'DELAY', delay: 1700 },
+  { view: 'NONE', closingBackdrop: 'stars', actions: ['FINISH_TUTORIAL'], waitFor: 'DELAY' }
 ];
 
 const AVGDialog: React.FC<{ speaker: string, text: string, isTypingDone: boolean, onTypingComplete: () => void }> = ({ speaker, text, isTypingDone, onTypingComplete }) => (
@@ -232,7 +232,6 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
   const [showGrid, setShowGrid] = useState(false);
   const [showPaddle, setShowPaddle] = useState(false);
   const [showBurstUI, setShowBurstUI] = useState(false);
-  const [isFadingToBlack, setIsFadingToBlack] = useState(false);
   const [isFinalExiting, setIsFinalExiting] = useState(false);
   
   const [freezeTime, setFreezeTime] = useState(false);
@@ -302,10 +301,9 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           case 'FORCE_BURST': gameRef.current?.tutorialForceBurst(); break;
           case 'BOSS_RETREAT': gameRef.current?.tutorialBossRetreat(); break;
           case 'CLEAR_ENTITIES': gameRef.current?.tutorialClear(); break;
-          case 'COLLAPSE_PADDLE': gameRef.current?.tutorialCollapsePaddle(); break;
-          case 'FADE_OUT_GLOBAL': setIsFadingToBlack(true); break;
+          case 'CRACK_PADDLE': gameRef.current?.tutorialCrackPaddle(); break;
           case 'FINISH_TUTORIAL': 
-            setIsFinalExiting(true);
+            onComplete();
             break;
         }
       });
@@ -325,7 +323,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
     }
 
     return () => clearTimeout(timer);
-  }, [stepIndex, isFinalExiting, onSetBgMode]);
+  }, [stepIndex, isFinalExiting, onSetBgMode, onComplete]);
 
   useEffect(() => {
     if (!isFinalExiting) return;
@@ -448,16 +446,16 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           </div>
         )}
 
-        <button 
+        {!currentStep.closingBackdrop && <button
            onClick={() => setIsFinalExiting(true)}
            disabled={isFinalExiting}
            aria-label="跳過劇情與教學"
            className="story-skip menu-target absolute z-[300] bg-slate-950/70 hover:bg-slate-800 text-slate-200 px-4 py-2 rounded-full text-xs font-black tracking-widest backdrop-blur-md border border-white/20 transition-all active:scale-95"
         >
            SKIP
-        </button>
+        </button>}
 
-        <div className={`absolute inset-0 z-[2000] bg-black pointer-events-none transition-opacity duration-[1500ms] ${isFadingToBlack ? 'opacity-100' : 'opacity-0'}`} />
+        <div className="story-closing-backdrop absolute inset-0 z-20 bg-black pointer-events-none" data-black={currentStep.closingBackdrop === 'black'} />
 
     </div>
   );

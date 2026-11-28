@@ -56,7 +56,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
   }, [onGameOver, onWin, updateScore, onTutorialAction]);
 
   const renderFlagsRef = useRef({ grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI });
-  const tutorialPaddleCollapseAt = useRef<number | null>(null);
+  const tutorialPaddleCracked = useRef(false);
   useEffect(() => { 
     renderFlagsRef.current = { grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI }; 
   }, [showGrid, showPaddle, showBurstUI]);
@@ -201,8 +201,8 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           }
        }
     },
-    tutorialCollapsePaddle: () => {
-      tutorialPaddleCollapseAt.current = performance.now();
+    tutorialCrackPaddle: () => {
+      tutorialPaddleCracked.current = true;
     }
   }));
 
@@ -369,7 +369,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
       phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
       screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false, defeated || (!isTutorial && p.hp <= 0),
-      tutorialPaddleCollapseAt.current
+      tutorialPaddleCracked.current
     );
 
   }, [level, isTutorial, character, freezeTime, paused, defeated]);
