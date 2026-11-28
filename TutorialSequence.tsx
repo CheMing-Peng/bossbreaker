@@ -14,7 +14,7 @@ type TutorialAction =
   | 'SPAWN_MINION' | 'SPAWN_BOSS' 
   | 'FREEZE_TIME' | 'UNFREEZE_TIME' 
   | 'SHOW_SWIPE' | 'HIDE_SWIPE' 
-  | 'FORCE_BURST' | 'BOSS_RETREAT' | 'CLEAR_ENTITIES' | 'GLITCH_PADDLE' 
+  | 'FORCE_BURST' | 'BOSS_RETREAT' | 'CLEAR_ENTITIES' | 'COLLAPSE_PADDLE'
   | 'FADE_OUT_GLOBAL' | 'FINISH_TUTORIAL'
   | 'STAGE_1_STARS' | 'STAGE_2_GRID' | 'STAGE_3_PADDLE' | 'STAGE_4_BURST'
   | 'HIDE_GAME_LAYER' | 'SHOW_GAME_LAYER';
@@ -37,6 +37,7 @@ interface ScriptStep {
   delay?: number;                   
   fadeOpeningToBlack?: boolean;
   holdOpeningBlack?: boolean;
+  hidePortrait?: boolean;
 }
 
 // ==========================================
@@ -189,7 +190,7 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'NONE', actions: ['CLEAR_ENTITIES'], waitFor: 'AUTO'},
   { view: 'DIALOG', speaker: '牛頓', text: '目標已擊退...做得好，指揮官。', waitFor: 'TAP' },
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
-  { view: 'NONE', actions: ['GLITCH_PADDLE'], waitFor: 'AUTO', delay: 500 },
+  { view: 'NONE', actions: ['COLLAPSE_PADDLE'], waitFor: 'AUTO', delay: 500 },
   { view: 'NONE', waitFor: 'AUTO', delay: 1000 },
   { view: 'DIALOG', speaker: '牛頓', text: '...偵測到自身結構崩壞。\n應該是緊急召喚所造成的問題。', waitFor: 'TAP' },
   { view: 'DIALOG', speaker: '牛頓', text: '雖然與你一同作戰的時間很短，\n但我相信，你會是一位出色的指揮官。', waitFor: 'TAP' },
@@ -198,7 +199,7 @@ const TUTORIAL_SCRIPT: ScriptStep[] = [
   { view: 'DIALOG', speaker: '牛頓', text: '希望能在未來，重新與你相見。', waitFor: 'TAP' },
   { view: 'DIALOG', speaker: '牛頓', text: '也願...', waitFor: 'TAP' },
   { view: 'NONE', actions: ['HIDE_GAME_LAYER'], waitFor: 'DELAY', delay: 1000 },
-  { view: 'DIALOG', speaker: '牛頓', text: '人類永存。', waitFor: 'TAP' },
+  { view: 'DIALOG', speaker: '牛頓', text: '人類永存。', waitFor: 'TAP', hidePortrait: true },
   { view: 'NONE', actions: ['SET_BG_IDLE'], waitFor: 'AUTO', delay: 1000 },
   { view: 'NONE', waitFor: 'AUTO', delay: 2000 },
   { view: 'DIALOG', speaker: '系統', text: '<c:text-slate-300>投影實體已消散。通訊結束。</c>', waitFor: 'TAP' },
@@ -301,9 +302,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           case 'FORCE_BURST': gameRef.current?.tutorialForceBurst(); break;
           case 'BOSS_RETREAT': gameRef.current?.tutorialBossRetreat(); break;
           case 'CLEAR_ENTITIES': gameRef.current?.tutorialClear(); break;
-          case 'GLITCH_PADDLE':
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) gameRef.current?.tutorialGlitchPaddle();
-            break;
+          case 'COLLAPSE_PADDLE': gameRef.current?.tutorialCollapsePaddle(); break;
           case 'FADE_OUT_GLOBAL': setIsFadingToBlack(true); break;
           case 'FINISH_TUTORIAL': 
             setIsFinalExiting(true);
@@ -419,7 +418,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
           )}
         </div>
 
-        <div className="story-dialog-scene z-[300]" data-speaker={currentStep.view === 'DIALOG' ? currentStep.speaker : undefined}>
+        <div className="story-dialog-scene z-[300]" data-speaker={currentStep.view === 'DIALOG' && !currentStep.hidePortrait ? currentStep.speaker : undefined}>
           <img className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" decoding="sync" />
           {currentStep.view === 'DIALOG' && currentStep.text && (
           <AVGDialog 

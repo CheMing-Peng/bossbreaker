@@ -4,8 +4,29 @@ import { Player, Entity, Boss, LevelPhase, Effect } from './types';
 import * as Renderer from './engineRenderer';
 import { drawAbilityPulse, drawExplosionWarning, drawGravityCue } from './battleAbilityArt';
 import { drawCrystalEffect } from './battleCrystalEffects';
+import paddleCollapseSource from './img/story-paddle-collapse.png';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const paddleCollapseArt = new Image();
+paddleCollapseArt.src = paddleCollapseSource;
+
+function drawTutorialPaddleCollapse(ctx: CanvasRenderingContext2D, player: Player, elapsed: number, reduceMotion: boolean) {
+  if (elapsed >= 1500) return;
+  const opacity = 1 - Math.max(0, elapsed - 500) / 1000;
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  if (paddleCollapseArt.naturalWidth) {
+    // Keep the core anchored while the fractured projection opens out.
+    const spread = reduceMotion ? 1.5 : 1.12 + 0.56 * Math.min(1, elapsed / 500);
+    const width = player.attrs.paddleWidth * spread / 0.82;
+    const height = width * paddleCollapseArt.naturalHeight / paddleCollapseArt.naturalWidth;
+    const drift = reduceMotion ? 0 : (1 - opacity) * 14;
+    ctx.drawImage(paddleCollapseArt, player.pos.x - width / 2, player.pos.y - height * 0.55 - drift, width, height);
+  } else {
+    Renderer.drawPlayerPaddle(ctx, player, 0, 0, reduceMotion);
+  }
+  ctx.restore();
+}
 
 export const renderGame = (
   ctx: CanvasRenderingContext2D,
@@ -28,7 +49,8 @@ export const renderGame = (
   burstEyeAnchor: Readonly<{ x: number; y: number }> | undefined,
   flags: { grid: boolean, paddle: boolean, burst: boolean },
   isTutorial: boolean,
-  defeated = false
+  defeated = false,
+  paddleCollapseAt: number | null = null
 ) => {
   const p = playerRef.current;
   const isBurstActive = burstTimerRef.current > 0;
@@ -153,15 +175,17 @@ export const renderGame = (
 
   // 玩家擋板與狀態
   if (!defeated && (!isTutorial || flags.paddle)) {
-    Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
-
-    if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {
-      Renderer.drawLaunchPreview(ctx, p);
+    if (paddleCollapseAt === null) {
+      Renderer.drawPlayerPaddle(ctx, p, burstTimerRef.current, time, reduceMotion);
+      if (p.chargeLevel > 0 && !isBossDefeatedRef.current) {
+        Renderer.drawLaunchPreview(ctx, p);
+      }
+      Renderer.drawPlayerHealth(ctx, p);
+      const activeNormalBalls = ballsRef.current.filter(ball => ball && !ball.isTemporary).length;
+      Renderer.drawPlayerBallSlots(ctx, p, activeNormalBalls);
+    } else {
+      drawTutorialPaddleCollapse(ctx, p, now - paddleCollapseAt, reduceMotion);
     }
-
-    Renderer.drawPlayerHealth(ctx, p);
-    const activeNormalBalls = ballsRef.current.filter(ball => ball && !ball.isTemporary).length;
-    Renderer.drawPlayerBallSlots(ctx, p, activeNormalBalls);
 
     // 球體繪製
     ballsRef.current.forEach(ball => {

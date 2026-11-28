@@ -56,6 +56,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
   }, [onGameOver, onWin, updateScore, onTutorialAction]);
 
   const renderFlagsRef = useRef({ grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI });
+  const tutorialPaddleCollapseAt = useRef<number | null>(null);
   useEffect(() => { 
     renderFlagsRef.current = { grid: !!showGrid, paddle: !!showPaddle, burst: !!showBurstUI }; 
   }, [showGrid, showPaddle, showBurstUI]);
@@ -200,10 +201,8 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           }
        }
     },
-    tutorialGlitchPaddle: () => {
-      // 為教學收尾增加閃爍視覺
-      playerRef.current.invincibilityTimer = 3000;
-      screenShake.current = 10;
+    tutorialCollapsePaddle: () => {
+      tutorialPaddleCollapseAt.current = performance.now();
     }
   }));
 
@@ -369,7 +368,8 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       ctx, canvas, time, now,
       playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
       phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
-      screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false, defeated || (!isTutorial && p.hp <= 0)
+      screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false, defeated || (!isTutorial && p.hp <= 0),
+      tutorialPaddleCollapseAt.current
     );
 
   }, [level, isTutorial, character, freezeTime, paused, defeated]);

@@ -9,10 +9,15 @@ world-overlap-background.png
 內建 ImageGen 依舊稿移除天空、建築與髮束間背景，保留神情、藍紫馬尾與金邊服裝，裁成透明上半身。
 進入劇情時即載入，僅在牛頓具名對話時顯示。以臉部為構圖焦點，左側髮尾可超出畫幅，對話框覆蓋下半部。
 
+../../../img/story-paddle-collapse.png
+內建 ImageGen 依戰場擋板核可稿生成透明破損外軌，保留青藍外翼與淡紫核心，以裂縫及向上逸散的碎片呈現投影崩壞。
+核心錨在圖面 (50%, 55%)，外軌約占圖寬 82%，依實際擋板座標及寬度繪製。透明區容納逸散光與碎片。
+沿用告別的 0.5 秒崩壞與後續 1 秒空拍。低動態保留破損形態和淡出。
+
 story-layers.css
 劇情對話框、說話者標籤與 TAP 的 CSS 母稿，由 index.css 匯入，執行時由 AVGDialog 接入。
 
-遠、中、近底景由 index.css 定義，SpaceBackground 的透明 Canvas 繪製獨立星光。劇情尾聲與主選單共用同一畫布，出擊時再加速星光。格線、擋板與教學沿用戰鬥畫面。告別失真沿用 tutorialGlitchPaddle，低動態模式保留投影退場和深色轉場。
+遠、中、近底景由 index.css 定義，SpaceBackground 的透明 Canvas 繪製獨立星光。劇情尾聲與主選單共用同一畫布，出擊時再加速星光。格線、擋板與教學沿用戰鬥畫面。告別由 tutorialCollapsePaddle 觸發破損圖，末句「人類永存。」只顯示對話框。
 
 UX 依據 ../../concepts/observatory-story-text-only/story-ux.txt
 整合規劃 ../../art-plan/index.html#story
