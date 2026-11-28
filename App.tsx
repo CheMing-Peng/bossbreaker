@@ -463,11 +463,12 @@ const App: React.FC = () => {
                 {menuOverlay !== 'summon' && menuOverlay !== 'roster' && (
                   <div className="menu-utility">
                     <div className="menu-diamonds menu-frame" aria-label={`鑽石餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--diamond" aria-hidden="true" />{diamonds.toLocaleString()}</div>
-                    <div className="flex items-center gap-2">
+                    <div className="menu-utility-actions">
                       <button
+                        type="button"
                         onClick={event => openMenuOverlay('review', event.currentTarget)}
                         disabled={bgMode === BackgroundMode.WARP}
-                        className="menu-target menu-raster-control menu-control menu-review"
+                        className="menu-target menu-utility-button"
                       >
                         <span className="menu-icon menu-icon--film" aria-hidden="true" />
                         回顧劇情
@@ -478,9 +479,9 @@ const App: React.FC = () => {
                         title="存檔碼"
                         onClick={event => openMenuOverlay('save', event.currentTarget)}
                         disabled={bgMode === BackgroundMode.WARP}
-                        className="menu-target menu-raster-control menu-control menu-review min-w-[44px]"
+                        className="menu-target menu-utility-button"
                       >
-                        <span aria-hidden="true">💾</span>
+                        <span className="menu-icon menu-icon--save" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
