@@ -49,6 +49,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     if (resultsQueue.some(r => r.rarity === 'SR')) return 'SR';
     return 'R';
   }, [resultsQueue]);
+  const impactDuration = maxRarityInPull === 'SSR' ? 980 : IMPACT_TIME;
 
   // 通知狀態變化
   useEffect(() => {
@@ -81,8 +82,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     transitionTimer.current = window.setTimeout(() => {
       transitionTimer.current = null;
       setState(GachaState.SHOWCASE);
-    }, reduceMotion.matches ? STATIC_IMPACT_TIME : IMPACT_TIME);
-  }, [reduceMotion]);
+    }, reduceMotion.matches ? STATIC_IMPACT_TIME : impactDuration);
+  }, [impactDuration, reduceMotion]);
 
   const fireBall = useCallback((time: number) => {
     if (flightStartedAt.current !== null) return;
@@ -152,7 +153,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       const flight = flightStartedAt.current === null ? null :
         Math.min(1, (time - flightStartedAt.current) / (reduced ? 260 : FLIGHT_TIME));
       const impact = impactStartedAt.current === null ? null :
-        Math.min(1, (time - impactStartedAt.current) / (reduced ? STATIC_IMPACT_TIME : IMPACT_TIME));
+        Math.min(1, (time - impactStartedAt.current) / (reduced ? STATIC_IMPACT_TIME : impactDuration));
 
       drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
         rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced });
@@ -165,7 +166,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       cancelAnimationFrame(animation);
       observer.disconnect();
     };
-  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool]);
+  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool, impactDuration]);
 
   const startSummon = (count: number) => {
     if (pullStarted.current) return;
