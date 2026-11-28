@@ -4,6 +4,7 @@ import { Entity, GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawObservation } from './summonEffects';
+import { CharacterMotionVideo } from './CharacterMotionVideo';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => Character[] | undefined;
@@ -17,6 +18,8 @@ const GACHA_CHARGE_TIME = 1000; // 1秒蓄力
 const FLIGHT_TIME = 350;
 const IMPACT_TIME = { R: 650, SR: 790, SSR: 980 };
 const STATIC_IMPACT_TIME = 300;
+const FEATURED_DURATION = 6000;
+const featuredAnimation = { animationDuration: `${FEATURED_DURATION}ms` };
 
 const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,7 +64,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     if (state !== GachaState.IDLE || activePool !== PoolType.EVENT) return;
     const timer = setInterval(() => {
       setUpCharIdx(prev => (prev + 1) % upCharacters.length);
-    }, 4000);
+    }, FEATURED_DURATION);
     return () => clearInterval(timer);
   }, [state, activePool, upCharacters.length]);
 
@@ -218,13 +221,20 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
       {state === GachaState.IDLE && (
         <div className="summon-idle allow-scroll-y">
+          {eventPool && (
+            <div key={featured.id} className="summon-featured-background" aria-hidden="true"
+              style={featuredAnimation}>
+              {featured.fullArt && <img className="summon-featured-art" src={featured.fullArt} alt="" />}
+              <CharacterMotionVideo id={featured.id} />
+            </div>
+          )}
           <div className="summon-idle-scene">
-            {eventPool && featured.fullArt && <img key={featured.id} className="summon-featured-art" src={featured.fullArt} alt="" />}
             <h2>{eventPool ? '特異點觀測' : '全域觀測'}</h2>
             {eventPool && (
-              <div className="summon-featured-copy">
+              <div key={featured.id} className="summon-featured-copy" style={featuredAnimation}>
                 <span>UP</span>
                 <strong>{featured.name}</strong>
+                <p>{featured.description}</p>
                 <small>一般抽位每位 UP SSR 機率 1.5%</small>
               </div>
             )}

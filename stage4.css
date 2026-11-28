@@ -300,7 +300,7 @@
 .summon-stage[data-idle="false"] .summon-engine { background: #02081b87; }
 .summon-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .summon-stage[data-idle="true"] .summon-canvas { visibility: hidden; }
-.summon-idle { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.summon-idle { position: absolute; inset: 0; display: flex; flex-direction: column; isolation: isolate; }
 .summon-idle-scene {
   position: relative;
   isolation: isolate;
@@ -317,14 +317,36 @@
 
 .summon-screen[data-pool="STANDARD"] .summon-idle-scene { justify-content: center; }
 
-.summon-featured-art {
+.summon-featured-background {
   position: absolute;
-  z-index: -2;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.summon-featured-background,
+.summon-featured-copy { animation: summon-featured-fade linear both; }
+
+.summon-featured-art,
+.character-motion-video {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.character-motion-video { opacity: 0; }
+.character-motion-video[data-playing="true"] { opacity: 1; }
+.archive-detail-backdrop .character-motion-video {
   object-fit: contain;
-  object-position: center;
+  background: #061225;
+}
+
+@keyframes summon-featured-fade {
+  0%, 100% { opacity: 0; }
+  5%, 95% { opacity: 1; }
 }
 
 .summon-idle-scene::after {
@@ -347,6 +369,7 @@
 
 .summon-featured-copy span { color: #ffdfa3; font-weight: 800; }
 .summon-featured-copy strong { font-size: clamp(1rem, 5vw, 1.35rem); }
+.summon-featured-copy p { margin: 0.2em 0; color: #d1e7ff; }
 .summon-actions { display: grid; gap: 0.65rem; padding: 0.7rem var(--panel-inline) var(--bottom-space); background: #060b20d9; }
 .summon-actions p { margin: 0; text-align: center; color: #ffc1bb; }
 
@@ -376,6 +399,14 @@
   animation: summon-portrait-impact 320ms cubic-bezier(.12,.66,.24,1) both;
   --summon-reveal-light: 1.2;
   --summon-reveal-scale: 1.018;
+}
+.summon-reveal-art img {
+  animation: summon-portrait-zoom 5s ease-out both;
+  transform-origin: center 22%;
+}
+@keyframes summon-portrait-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
 }
 [data-rarity="SR"] :is(.summon-reveal-art img, .summon-result-backdrop) {
   --summon-reveal-light: 1.45;
@@ -512,6 +543,8 @@
 @media (prefers-reduced-motion: reduce) {
   .archive-data { transition: none; }
   .summon-reveal { animation: none; }
+  .summon-featured-background,
+  .summon-featured-copy { animation-name: none; }
   .summon-reveal-art img,
   .summon-result-backdrop { animation: none; }
 }

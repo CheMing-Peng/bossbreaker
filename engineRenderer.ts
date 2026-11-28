@@ -346,7 +346,7 @@ export const drawLaunchPreview = (ctx: CanvasRenderingContext2D, player: Player)
 
 export const drawBurstIllustration = (
   ctx: CanvasRenderingContext2D, width: number, height: number, img: HTMLImageElement,
-  progress: number, eyeAnchor = { x: 0.5, y: 0.23 },
+  remaining: number, duration: number, eyeAnchor = { x: 0.5, y: 0.23 }, reduceMotion = false,
 ) => {
   const imageWidth = img.naturalWidth;
   const imageHeight = img.naturalHeight;
@@ -360,11 +360,19 @@ export const drawBurstIllustration = (
   const sourceHeight = targetH / scale;
 
   // Keep the eye line clear of the top fade and clamp the crop to the art.
-  const sourceX = Math.max(0, Math.min(imageWidth - sourceWidth, imageWidth * eyeAnchor.x - sourceWidth / 2));
+  const maxSourceX = Math.max(0, imageWidth - sourceWidth);
+  const restingX = Math.max(0, Math.min(maxSourceX, imageWidth * eyeAnchor.x - sourceWidth / 2));
   const sourceY = Math.max(0, Math.min(imageHeight - sourceHeight, imageHeight * eyeAnchor.y - sourceHeight * 0.54));
+  const elapsed = Math.max(0, duration - remaining);
+  const entry = Math.min(1, elapsed / Math.min(380, duration * 0.3));
+  const availableLeft = restingX;
+  const availableRight = maxSourceX - restingX;
+  const travel = Math.min(32 / scale, Math.max(availableLeft, availableRight));
+  const direction = availableLeft >= availableRight ? -1 : 1;
+  const sourceX = reduceMotion ? restingX : restingX + direction * travel * (1 - entry) ** 3;
 
   ctx.save();
-  const alphaBase = progress > 0.1 ? 0.85 : (progress / 0.1) * 0.85;
+  const alphaBase = 0.85 * Math.min(1, remaining / Math.min(450, duration * 0.3));
   ctx.globalAlpha = alphaBase;
   
   ctx.beginPath();

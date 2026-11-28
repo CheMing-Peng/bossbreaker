@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { CHARACTERS, Character } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
 import GachaSystem from './GachaSystem';
+import { CharacterMotionVideo } from './CharacterMotionVideo';
 
 export const CharacterCard: React.FC<{ char: Character, isActive: boolean, breakthrough?: number }> = ({ char, isActive, breakthrough = 0 }) => (
   <div 
@@ -309,8 +310,9 @@ export const RosterOverlay: React.FC<{
               settleInfo(!infoHidden);
             }
           }}>
-          <div className="archive-detail-backdrop" aria-hidden="true">
+          <div key={selected.id} className="archive-detail-backdrop" aria-hidden="true">
             {owned ? <AgentPortrait character={selected} /> : <span className="archive-restricted-mark">{selected.emoji}</span>}
+            {owned > 0 && stars >= 3 && !upgrading && <CharacterMotionVideo id={selected.id} loop />}
           </div>
           <button type="button" ref={closeDetail} className="archive-close archive-close--fixed menu-control"
             onClick={backToList} aria-label="返回角色列表">✕</button>

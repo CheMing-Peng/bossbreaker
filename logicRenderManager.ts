@@ -47,14 +47,16 @@ export const renderGame = (
     Renderer.drawGrid(ctx, canvas.width, canvas.height, p.invincibilityTimer > 1000);
   }
 
-  ctx.save();
-  ctx.translate(shakeX, shakeY);
-
   // 爆裂 UI 與立繪
   if (!defeated && (!isTutorial || flags.burst)) {
     if (isBurstActive && illustrationImg.current) {
-      Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current, burstTimerRef.current / burstDurationRef.current, burstEyeAnchor);
+      Renderer.drawBurstIllustration(ctx, canvas.width, canvas.height, illustrationImg.current,
+        burstTimerRef.current, burstDurationRef.current, burstEyeAnchor, reduceMotion);
     }
+  }
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+  if (!defeated && (!isTutorial || flags.burst)) {
     if (!isBurstActive && p.burstEnergy >= 100) {
       const haloPulse = reduceMotion ? 0.5 : 0.5 + Math.sin(time * 0.003) * 0.5;
       Renderer.drawFullscreenHalo(ctx, canvas.width, canvas.height, haloPulse);
