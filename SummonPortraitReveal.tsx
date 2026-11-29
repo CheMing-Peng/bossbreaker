@@ -1,10 +1,10 @@
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 import type { Character } from './registryCharacters';
 
 const quotes: Readonly<Partial<Record<string, string>>> = {
   schrodinger_ssr: '生命以負熵為食。',
-  bohr_ssr: '觀測原子，必然與它交互作用。',
-  heisenberg_ssr: '位置越精確，動量越不確定。',
+  bohr_ssr: '觀測原子，\n必然與它交互作用。',
+  heisenberg_ssr: '位置越精確，\n動量越不確定。',
   newton: '若我看得更遠，\n是因為站在巨人的肩膀上。',
   hawking: '記得抬頭仰望星空。',
   einstein: '我深信，上帝不擲骰子。',
@@ -27,16 +27,33 @@ export function SummonPortraitArt({ character, onReady }: { character: Character
         <span>{character.emoji}</span>
         {character.fullArt && <img src={character.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
       </span>
-      <span className="summon-reveal-residue" />
       <span className="summon-reveal-scan" />
+      <span className="summon-reveal-aura" />
     </span>
   );
 }
 
+const quoteSparks = Array.from({ length: 34 }, (_, index) => {
+  const angle = index * 2.39996;
+  const distance = 68 + (index * 47) % 115;
+  return {
+    '--spark-x': Math.cos(angle) * distance + 'px',
+    '--spark-y': Math.sin(angle) * distance + 'px',
+    '--spark-angle': angle + 'rad',
+    '--spark-delay': (index % 6) * 18 + 'ms',
+    '--spark-length': 3 + (index * 7) % 13 + 'px',
+  } as CSSProperties;
+});
+
 export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ quote, onSkip }) => {
   return (
     <div className="summon-quote-screen">
-      <div className="summon-quote-burst" aria-hidden="true" />
+      <div className="summon-quote-burst" aria-hidden="true">
+        <span className="summon-quote-flash" />
+        <span className="summon-quote-ring" />
+        <span className="summon-quote-ring" />
+        {quoteSparks.map((style, index) => <span key={index} className="summon-quote-spark" style={style} />)}
+      </div>
       <p className="summon-quote-text" role="status">{quote}</p>
       {onSkip && <button type="button" className="summon-quote-skip summon-reveal-skip menu-raster-control menu-control menu-secondary"
         onClick={event => { event.stopPropagation(); onSkip(); }}>跳過揭曉</button>}

@@ -81,3 +81,9 @@ Create one finished full-bleed portrait game environment background asset, aspec
 | A4 | [SSR 金色雙框](../../img/summon-result-frame-ssr.png) | 1774×887 RGBA。同 SR 切片，雙線與加厚切角保留透明內面。 |
 
 母稿由內建 ImageGen 製作，採用原圖已核對並存入 D 槽。提示詞見 [正式母稿生成紀錄](../concepts/observatory-summon-states/rarity-reveal-assets-prompts.txt)。
+
+### 稀有度特效修訂
+
+- 掃描波和立繪遮罩共用向下進度，波鋒完全掃出畫面後整張卡才浮現稀有度光效。R 為薄冷藍邊暈，SR 增加紫光與對角亮邊，SSR 增加暖金內光、雙層輪廓與靠邊星芒。掃描與總覽下緣繼續引用 A2。正式立繪中段留給人物。
+- 觀測命中後，R 為單波，SR 留下淡紫交錯雙紋，SSR 留下金色雙軌、暖金光帶與五枚星芒。殘留效果以波距限制高度，未命中的波紋沿用銀白。低動態保留靜態形狀差異。
+- 台詞星空使用程式產生的中心閃光、兩道擴散光圈和分批飛散的 34 枚短星芒。A1 星爆原圖保留作歷史稿。低動態保留靜態光圈，台詞完整顯示約一秒。

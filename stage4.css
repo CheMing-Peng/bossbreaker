@@ -571,7 +571,6 @@
 
 .summon-portrait-scene {
   --scan-duration: 220ms;
-  --residue-opacity: 0.34;
   --wave-color: #b6ddff;
   position: absolute;
   inset: 0;
@@ -580,12 +579,10 @@
 }
 .summon-portrait-scene[data-rarity="SR"] {
   --scan-duration: 300ms;
-  --residue-opacity: 0.56;
   --wave-color: #d6beff;
 }
 .summon-portrait-scene[data-rarity="SSR"] {
   --scan-duration: 420ms;
-  --residue-opacity: 0.84;
   --wave-color: #ffdfa3;
 }
 .summon-portrait-scene .summon-reveal-art {
@@ -593,10 +590,9 @@
 }
 @keyframes summon-portrait-unmask {
   from { clip-path: inset(0 0 100%); }
-  to { clip-path: inset(0); }
+  92%, 100% { clip-path: inset(0); }
 }
 .summon-reveal-scan,
-.summon-reveal-residue,
 .summon-card-wave {
   position: absolute;
   display: block;
@@ -615,21 +611,63 @@
 .summon-portrait-scene[data-rarity="SR"] .summon-reveal-scan { height: 39px; }
 @keyframes summon-portrait-scan {
   0% { top: 0; translate: 0 -50%; opacity: 0; }
-  12% { opacity: 1; }
-  86% { opacity: 0.78; }
-  100% { top: 100%; translate: 0 -50%; opacity: 0; }
+  13% { opacity: 1; }
+  88% { opacity: 0.9; }
+  92% { top: 100%; translate: 0 -50%; }
+  100% { top: 100%; translate: 0 50%; opacity: 0; }
 }
-.summon-reveal-residue {
-  inset: 46% -2% auto;
-  height: clamp(33px, 14vw, 67px);
-  opacity: var(--residue-opacity);
-  animation: summon-residue-in var(--scan-duration) linear both;
+.summon-reveal-aura {
+  position: absolute;
+  inset: 0;
+  --aura-opacity: 0.55;
+  pointer-events: none;
+  color: var(--wave-color);
+  box-shadow: inset 0 0 19px color-mix(in srgb, currentColor 42%, transparent);
+  animation: summon-aura-in 470ms ease-out var(--scan-duration) both;
 }
-.summon-portrait-scene[data-rarity="R"] .summon-reveal-residue { height: 24px; }
-.summon-portrait-scene[data-rarity="SR"] .summon-reveal-residue { height: 40px; }
-@keyframes summon-residue-in {
-  0%, 48% { opacity: 0; }
-  100% { opacity: var(--residue-opacity); }
+@keyframes summon-aura-in {
+  from { opacity: 0; }
+  35% { opacity: 1; }
+  to { opacity: var(--aura-opacity); }
+}
+.summon-portrait-scene[data-rarity="SR"] .summon-reveal-aura {
+  --aura-opacity: 0.72;
+  box-shadow: inset 0 0 28px #a16cff94, inset 0 0 2px 2px #d6beff;
+  background:
+    radial-gradient(ellipse at 4% 13%, #dec8ff94, transparent 22%),
+    radial-gradient(ellipse at 97% 77%, #aa7bffaa, transparent 25%);
+}
+.summon-portrait-scene[data-rarity="SSR"] .summon-reveal-aura {
+  --aura-opacity: 0.85;
+  box-shadow: inset 0 0 37px #efa33893, inset 0 0 3px 2px #ffe2a0;
+  background:
+    radial-gradient(ellipse at 2% 15%, #ffe2a0a8, transparent 27%),
+    radial-gradient(ellipse at 98% 72%, #f8b8519c, transparent 31%),
+    linear-gradient(155deg, #ffebbc73, transparent 18% 84%, #ffcb765e);
+}
+.summon-reveal-aura::before,
+.summon-reveal-aura::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+.summon-portrait-scene:is([data-rarity="SR"], [data-rarity="SSR"]) .summon-reveal-aura::before {
+  inset: 6px;
+  border: 1px solid currentColor;
+  opacity: 0.6;
+  clip-path: polygon(0 0, 34% 0, 0 33%, 0 0, 100% 100%, 69% 100%, 100% 67%, 100% 100%);
+}
+.summon-portrait-scene[data-rarity="SSR"] .summon-reveal-aura::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 5px 21px at 8% 17%, #fff9e5, #ffc56580 13%, transparent 52%),
+    radial-gradient(ellipse 22px 5px at 8% 17%, #fff9e5, #ffc56580 13%, transparent 52%),
+    radial-gradient(ellipse 5px 25px at 93% 66%, #fff9e5, #ffc56580 13%, transparent 52%),
+    radial-gradient(ellipse 25px 5px at 93% 66%, #fff9e5, #ffc56580 13%, transparent 52%),
+    radial-gradient(circle at 92% 15%, #ffdf93 0 2px, transparent 4px),
+    radial-gradient(circle at 10% 72%, #ffdf93 0 2px, transparent 4px),
+    radial-gradient(circle at 4% 46%, #ffedc5 0 1px, transparent 3px),
+    radial-gradient(circle at 96% 35%, #ffedc5 0 1px, transparent 3px);
 }
 .summon-portrait-copy {
   justify-items: start;
@@ -648,15 +686,58 @@
 }
 .summon-quote-burst {
   position: absolute;
-  width: 122%;
-  aspect-ratio: 1;
-  background: url('./img/summon-quote-starburst.png') center / contain no-repeat;
-  animation: summon-quote-burst 850ms ease-out both;
+  inset: 0;
+  pointer-events: none;
 }
-@keyframes summon-quote-burst {
-  0% { opacity: 0; transform: scale(0.21); }
-  20% { opacity: 1; }
-  100% { opacity: 0.52; transform: scale(1.07); }
+.summon-quote-flash,
+.summon-quote-ring,
+.summon-quote-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.summon-quote-flash {
+  width: min(38vw, 155px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff7dc 0%, #ffdc8299 18%, #f2a43e4d 44%, transparent 70%);
+  animation: summon-quote-flash 360ms ease-out both;
+}
+@keyframes summon-quote-flash {
+  0% { transform: scale(0.18); opacity: 0; }
+  25% { opacity: 0.96; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.summon-quote-ring {
+  width: min(82vw, 365px);
+  aspect-ratio: 1;
+  border: 2px solid #ffe6ad;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #e7a747b0, inset 0 0 11px #f5bd69a0;
+  animation: summon-quote-ring 740ms cubic-bezier(0.15, 0.58, 0.38, 1) both;
+}
+.summon-quote-ring + .summon-quote-ring {
+  width: min(71vw, 316px);
+  border-width: 1px;
+  animation-delay: 85ms;
+}
+@keyframes summon-quote-ring {
+  from { transform: scale(0.08); opacity: 0.95; }
+  to { transform: scale(1.12); opacity: 0; }
+}
+.summon-quote-spark {
+  width: var(--spark-length);
+  height: 1.7px;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, #f4b457 48%, #fff4d2);
+  box-shadow: 0 0 6px #ffbf6499;
+  animation: summon-quote-spark 760ms ease-out var(--spark-delay) both;
+}
+.summon-quote-spark:nth-child(4n) { height: 2.8px; }
+@keyframes summon-quote-spark {
+  0% { opacity: 0; transform: rotate(var(--spark-angle)) scaleX(0.12); }
+  17% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) rotate(var(--spark-angle)) scaleX(0.42); }
 }
 .summon-quote-text {
   position: relative;
@@ -742,7 +823,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .summon-portrait-scene .summon-reveal-art { animation-duration: 1ms; }
-  .summon-reveal-scan, .summon-reveal-residue, .summon-quote-burst, .summon-quote-text { animation: none; }
-  .summon-reveal-scan { display: none; }
-  .summon-quote-burst { opacity: 0.38; }
+  .summon-reveal-aura, .summon-quote-ring, .summon-quote-text { animation: none; }
+  .summon-reveal-aura { opacity: var(--aura-opacity); }
+  .summon-reveal-scan, .summon-quote-flash, .summon-quote-spark { display: none; }
+  .summon-quote-ring { opacity: 0.2; }
 }

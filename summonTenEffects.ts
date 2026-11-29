@@ -75,6 +75,62 @@ function drawWaveBurst(
   ctx.restore();
 }
 
+function drawChargedWave(
+  ctx: CanvasRenderingContext2D, width: number, y: number, gap: number,
+  rarity: 'SR' | 'SSR', phase: number, hitTime: number, reduced: boolean,
+) {
+  const gold = rarity === 'SSR';
+  const { color } = effects[rarity];
+  const amplitude = Math.min(gap * (gold ? 0.25 : 0.16), gold ? 14 : 8);
+  const strength = reduced ? 1 : smooth(hitTime / 180);
+  ctx.save();
+  ctx.globalAlpha = strength;
+  ctx.shadowBlur = 0;
+  const aura = ctx.createLinearGradient(0, y - amplitude * 1.5, 0, y + amplitude * 1.5);
+  aura.addColorStop(0, `rgb(${color} / 0)`);
+  aura.addColorStop(0.5, `rgb(${color} / ${gold ? 0.28 : 0.11})`);
+  aura.addColorStop(1, `rgb(${color} / 0)`);
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, y - amplitude * 1.5, width, amplitude * 3);
+
+  for (const side of [-1, 1]) {
+    ctx.strokeStyle = `rgb(${color} / ${gold ? 0.82 : 0.63})`;
+    ctx.lineWidth = gold ? 1.25 : 1;
+    ctx.beginPath();
+    for (let step = 0; step <= 40; step++) {
+      const position = step / 40;
+      const ripple = gold
+        ? 0.7 + 0.3 * Math.sin(position * 22 + phase)
+        : Math.sin(position * 11 + phase);
+      const waveY = y + 5 + side * amplitude * Math.sin(Math.PI * position) * ripple;
+      if (step === 0) ctx.moveTo(0, waveY);
+      else ctx.lineTo(position * width, waveY);
+    }
+    ctx.stroke();
+  }
+
+  if (gold) {
+    ctx.fillStyle = '#fff0bf';
+    if (!reduced) {
+      ctx.shadowColor = '#ffbd55';
+      ctx.shadowBlur = 9;
+    }
+    for (let index = 1; index <= 5; index++) {
+      const sparkX = width * (index / 6 + Math.sin(phase + index) * 0.019);
+      const sparkY = y + Math.sin(phase * 0.6 + index * 2) * amplitude * 0.56;
+      const reach = index === 3 ? 5 : 3.5;
+      ctx.beginPath();
+      ctx.moveTo(sparkX, sparkY - reach);
+      ctx.lineTo(sparkX + reach * 0.75, sparkY);
+      ctx.lineTo(sparkX, sparkY + reach);
+      ctx.lineTo(sparkX - reach * 0.75, sparkY);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 export function loadObservationArt() {
   return [skyUrl, deckUrl].map(url => {
     const image = new Image();
@@ -148,6 +204,9 @@ export function drawWaveObservation(
     const flare = hit && !reduced ? Math.max(0, 1 - hitTime / (effect.ringTime * 0.65)) : 0;
     const phase = index * 1.91 + animationTime * (0.0023 + (index % 4) * 0.00058);
     const drift = reduced ? 1 : 0.82 + 0.2 * Math.sin(phase * 0.61 + index * 0.7);
+    if (hit && rarity !== 'R') {
+      drawChargedWave(ctx, width, y, gap, rarity, phase, hitTime, reduced);
+    }
     ctx.save();
     if (hit) {
       ctx.shadowColor = `rgb(${color} / ${0.53 + flare * 0.45})`;
