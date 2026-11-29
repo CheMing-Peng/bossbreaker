@@ -172,7 +172,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
       if (tenPull) {
         drawTenObservation(ctx, width, height, tenArt.current, resultsQueue, time, Math.max(0, charge),
-          reduced && impact === null ? null : flight, impact, reduced);
+          reduced && impact === null ? null : flight, impact, reduced, maxRarityInPull, observationBall.current);
       } else {
         drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
           rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced }, observationBall.current);

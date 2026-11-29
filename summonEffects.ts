@@ -80,6 +80,16 @@ export function drawObservation(
 
   const travel = flight === null ? 0 : 0.64 * flight + 0.36 * flight * flight;
   const y = launchY + (waveY - launchY) * travel;
+  drawObservationBall(ctx, x, y, launchY, height, time, charge, flight, rarity, reduced, orb);
+}
+
+export function drawObservationBall(
+  ctx: CanvasRenderingContext2D, x: number, y: number, launchY: number, height: number,
+  time: number, charge: number, flight: number | null, rarity: Rarity, reduced: boolean, orb: Entity,
+) {
+  const energy = flight === null ? charge : 1;
+  const orbColor = chargeColor(rarity, energy);
+  const color = orbColor;
   const radius = 11 + energy * 9;
   const orbitScale = radius / 10;
   const highestTier = rarity === 'SSR' ? 5 : rarity === 'SR' ? 4 : 2;
