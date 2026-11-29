@@ -91,8 +91,6 @@ export function drawWaveObservation(
     const flare = hit && !reduced ? Math.max(0, 1 - hitTime / (effect.ringTime * 0.65)) : 0;
     const phase = index * 1.91 + animationTime * (0.0023 + (index % 4) * 0.00058);
     const drift = reduced ? 1 : 0.82 + 0.2 * Math.sin(phase * 0.61 + index * 0.7);
-    const left = width * 0.075;
-    const span = width - left * 2;
     ctx.save();
     if (hit) {
       ctx.shadowColor = `rgb(${color} / ${0.53 + flare * 0.45})`;
@@ -112,14 +110,14 @@ export function drawWaveObservation(
           * (3.2 * drift + pulse * 13 * effect.power);
         const spread = (thread - 3) * (0.4 + (rarity === 'SSR' && hit ? 0.48 : 0));
         const py = y + 5 * (1 - envelope) + envelope * (wave + spread);
-        const px = left + t * span;
+        const px = t * width;
         if (step === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
     }
     if (flare > 0) {
-      const reach = Math.max(2, Math.min(span / 2, hitTime / 165 * span + 18));
+      const reach = Math.max(2, Math.min(x, hitTime / 165 * width + 18));
       const light = ctx.createLinearGradient(x - reach, y, x + reach, y);
       light.addColorStop(0, `rgb(${color} / 0)`);
       light.addColorStop(0.5, `rgb(${color} / ${flare})`);
