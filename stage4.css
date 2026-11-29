@@ -592,27 +592,48 @@
   from { clip-path: inset(0 0 100%); }
   92%, 100% { clip-path: inset(0); }
 }
-.summon-reveal-scan,
 .summon-card-wave {
   position: absolute;
   display: block;
   pointer-events: none;
-  background: var(--wave-color, var(--rarity-light));
+  background: var(--rarity-light);
   mask: url('./img/summon-reveal-wave.png') center / 100% 100% no-repeat;
 }
 .summon-reveal-scan {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 52px;
+  position: absolute;
+  inset: 0 -3% auto;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #020718a8 46%, #02071860 54%, transparent);
   animation: summon-portrait-scan var(--scan-duration) linear both;
 }
-.summon-portrait-scene[data-rarity="R"] .summon-reveal-scan { height: 23px; }
-.summon-portrait-scene[data-rarity="SR"] .summon-reveal-scan { height: 39px; }
+.summon-reveal-scan::before,
+.summon-reveal-scan::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  mask: url('./img/summon-reveal-wave.png') center / 100% 120% no-repeat;
+}
+.summon-reveal-scan::before {
+  background: var(--wave-color);
+  mask-image: url('./img/summon-reveal-wave.png'), url('./img/summon-reveal-wave.png');
+  filter: brightness(1.3);
+}
+.summon-reveal-scan::after {
+  inset: 13% 0;
+  background: color-mix(in srgb, var(--wave-color) 26%, #fff);
+  mask-image: url('./img/summon-reveal-wave.png'), url('./img/summon-reveal-wave.png');
+}
+.summon-portrait-scene[data-rarity="R"] .summon-reveal-scan { height: 43px; }
+.summon-portrait-scene[data-rarity="SR"] .summon-reveal-scan { height: 58px; }
+.summon-portrait-scene[data-rarity="SSR"] .summon-reveal-scan::before {
+  inset: -16% 0;
+  background: #ffd47d;
+}
 @keyframes summon-portrait-scan {
   0% { top: 0; translate: 0 -50%; opacity: 0; }
   13% { opacity: 1; }
-  88% { opacity: 0.9; }
+  90% { opacity: 1; }
   92% { top: 100%; translate: 0 -50%; }
   100% { top: 100%; translate: 0 50%; opacity: 0; }
 }
@@ -698,45 +719,58 @@
   translate: -50% -50%;
 }
 .summon-quote-flash {
-  width: min(38vw, 155px);
+  width: min(56vw, 220px);
   aspect-ratio: 1;
   background: radial-gradient(circle, #fff7dc 0%, #ffdc8299 18%, #f2a43e4d 44%, transparent 70%);
   animation: summon-quote-flash 360ms ease-out both;
 }
 @keyframes summon-quote-flash {
   0% { transform: scale(0.18); opacity: 0; }
-  25% { opacity: 0.96; }
+  25% { opacity: 1; }
   100% { transform: scale(1.55); opacity: 0; }
 }
 .summon-quote-ring {
   width: min(82vw, 365px);
   aspect-ratio: 1;
-  border: 2px solid #ffe6ad;
+  border: 3px solid #fff0c5;
   border-radius: 50%;
-  box-shadow: 0 0 20px #e7a747b0, inset 0 0 11px #f5bd69a0;
-  animation: summon-quote-ring 740ms cubic-bezier(0.15, 0.58, 0.38, 1) both;
+  box-shadow: 0 0 22px #ffb943de, inset 0 0 13px #ffcf82c0;
+  animation: summon-quote-ring 960ms cubic-bezier(0.15, 0.58, 0.38, 1) both;
 }
-.summon-quote-ring + .summon-quote-ring {
-  width: min(71vw, 316px);
+.summon-quote-ring:nth-child(3) {
+  width: min(72vw, 318px);
+  border-width: 2px;
+  animation-delay: 58ms;
+}
+.summon-quote-ring:nth-child(4) {
+  width: min(95vw, 420px);
+  border: 2px dashed #ffd68d;
+  animation-delay: 116ms;
+}
+.summon-quote-ring:nth-child(5) {
+  width: min(57vw, 258px);
   border-width: 1px;
-  animation-delay: 85ms;
+  animation-delay: 174ms;
 }
 @keyframes summon-quote-ring {
-  from { transform: scale(0.08); opacity: 0.95; }
-  to { transform: scale(1.12); opacity: 0; }
+  0% { transform: scale(0.08); opacity: 0; }
+  15% { opacity: 0.96; }
+  56% { opacity: 0.62; }
+  100% { transform: scale(1.18); opacity: 0; }
 }
 .summon-quote-spark {
   width: var(--spark-length);
-  height: 1.7px;
+  height: 2.2px;
   border-radius: 100%;
   background: linear-gradient(90deg, transparent, #f4b457 48%, #fff4d2);
-  box-shadow: 0 0 6px #ffbf6499;
-  animation: summon-quote-spark 760ms ease-out var(--spark-delay) both;
+  box-shadow: 0 0 9px #ffbe56d9;
+  animation: summon-quote-spark 960ms ease-out var(--spark-delay) both;
 }
-.summon-quote-spark:nth-child(4n) { height: 2.8px; }
+.summon-quote-spark:nth-child(4n) { height: 3.4px; }
 @keyframes summon-quote-spark {
   0% { opacity: 0; transform: rotate(var(--spark-angle)) scaleX(0.12); }
   17% { opacity: 1; }
+  52% { opacity: 0.8; }
   100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) rotate(var(--spark-angle)) scaleX(0.42); }
 }
 .summon-quote-text {
@@ -753,7 +787,7 @@
   text-align: center;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  animation: summon-quote-text-in 180ms ease-out both;
+  animation: summon-quote-text-in 150ms ease-out calc(var(--quote-intro) - 150ms) both;
 }
 @keyframes summon-quote-text-in {
   from { opacity: 0; }
