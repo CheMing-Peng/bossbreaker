@@ -32,5 +32,5 @@ Create one finished full-bleed portrait game environment background asset, aspec
 
 - 近景使用 [露天發射場](../concepts/observatory-summon-states/ten-wave-assets-v2/launch-platform.png)，遠景使用 [長幅星空](../concepts/observatory-summon-states/ten-wave-assets-v2/deep-starfield.png)。發射場底邊與視窗對齊，中央發射座對齊球路。鏡頭上移時，星點以三種速度向下移動。
 - 十連與單次共用程式繪製的球芯、蓄力變色、電子軌道與拖尾。蓄力依批次最高稀有度變色，尚未命中的波紋維持銀白。生成依據見 [場地與星空提示詞](../concepts/observatory-summon-states/ten-wave-assets-v2/imagegen-prompts.txt)。
-- 十道波紋由 Canvas 繪製。蓄力只見上緣的第一道銀白波紋。球等速穿越，各道波紋以不同相位與速度起伏，按結果序列逐道命中，從接觸點向兩側傳光並短暫擴出小光圈，波紋保留較亮的稀有度色。固定間距使第十道命中時十道已同框，淡金雙亮線對應 SSR。低動態略過鏡頭跟拍，直接呈現十道結果。波紋候選圖供質感參考。
+- 十道波紋由 Canvas 繪製。蓄力只見上緣的第一道銀白波紋。球等速穿越，各道波紋以不同相位與速度起伏，按結果序列逐道命中，從接觸點向兩側傳光並短暫擴出光圈，波紋保留較亮的稀有度色。左右端點固定在波紋下緣，SSR 使用較大的淺金主圈和延遲副圈。單抽共用露天場地、球與命中特效，鏡頭固定，只顯示一道波紋，命中後直接進單次結果。固定間距使第十道命中時十道已同框，淡金雙亮線對應 SSR。低動態略過鏡頭跟拍，直接呈現十道結果。波紋候選圖供質感參考。
 - 驗收覆蓋 320×568、390×844 和 500×700，確認相鄰 SSR 各自成線，並檢查蓄力取消、波紋同框到第一張立繪、跳過揭曉與返回卡池。

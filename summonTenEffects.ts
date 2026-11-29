@@ -5,15 +5,20 @@ import skyUrl from './ui-proposal/concepts/observatory-summon-states/ten-wave-as
 import deckUrl from './ui-proposal/concepts/observatory-summon-states/ten-wave-assets-v2/launch-platform.png';
 
 export const TEN_FLIGHT_TIME = 1460;
+export const SINGLE_FLIGHT_TIME = 540;
 export const TEN_OVERVIEW_TIME = 1380;
 
-const colors = { R: '182 221 255', SR: '214 190 255', SSR: '255 223 163' };
+const effects = {
+  R: { color: '182 221 255', power: 0.85, ringSize: 0.1, ringTime: 175 },
+  SR: { color: '214 190 255', power: 1.15, ringSize: 0.16, ringTime: 245 },
+  SSR: { color: '255 223 163', power: 1.65, ringSize: 0.31, ringTime: 420 },
+};
 const smooth = (value: number) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
 };
 
-export function loadTenObservationArt() {
+export function loadObservationArt() {
   return [skyUrl, deckUrl].map(url => {
     const image = new Image();
     image.src = url;
@@ -27,7 +32,7 @@ const stars = Array.from({ length: 84 }, (_, index) => ({
   depth: index % 3,
 }));
 
-export function drawTenObservation(
+export function drawWaveObservation(
   ctx: CanvasRenderingContext2D, width: number, height: number,
   art: HTMLImageElement[], results: Character[],
   time: number, charge: number, flight: number | null, impact: number | null, reduced: boolean,
@@ -36,7 +41,8 @@ export function drawTenObservation(
   if (width <= 0 || height <= 0) return;
   const [sky, deck] = art;
   const x = width / 2;
-  const first = height * 0.075;
+  const followsBall = results.length > 1;
+  const first = height * (followsBall ? 0.075 : 0.18);
   const gap = height * 0.09;
   const launch = height * 0.71;
   const progress = flight ?? 0;
@@ -45,7 +51,7 @@ export function drawTenObservation(
   const passed = (first - ball) / gap;
   const cameraAnchor = height * 0.105;
   const track = smooth((height * 0.19 - ball) / (height * 0.1));
-  const cameraY = Math.min(0, ball - cameraAnchor) * track;
+  const cameraY = followsBall ? Math.min(0, ball - cameraAnchor) * track : 0;
   const lift = -cameraY / height;
   const screenBall = ball - cameraY;
   const animationTime = reduced ? 0 : time;
@@ -78,9 +84,11 @@ export function drawTenObservation(
     const age = passed - index;
     const hit = flight !== null && (impact !== null || age >= -0.00001);
     const rarity = results[index].rarity;
-    const color = hit ? colors[rarity] : '205 218 239';
-    const impactAge = impact === null ? age : age + impact * 7.8;
-    const flare = hit && !reduced ? Math.max(0, 1 - impactAge / 1.45) : 0;
+    const effect = effects[rarity];
+    const color = hit ? effect.color : '205 218 239';
+    const flightTime = followsBall ? TEN_FLIGHT_TIME : SINGLE_FLIGHT_TIME;
+    const hitTime = Math.max(0, age * gap / (launch - last) * flightTime + (impact ?? 0));
+    const flare = hit && !reduced ? Math.max(0, 1 - hitTime / (effect.ringTime * 0.65)) : 0;
     const phase = index * 1.91 + animationTime * (0.0023 + (index % 4) * 0.00058);
     const drift = reduced ? 1 : 0.82 + 0.2 * Math.sin(phase * 0.61 + index * 0.7);
     const left = width * 0.075;
@@ -88,21 +96,22 @@ export function drawTenObservation(
     ctx.save();
     if (hit) {
       ctx.shadowColor = `rgb(${color} / ${0.53 + flare * 0.45})`;
-      ctx.shadowBlur = reduced ? 0 : 5 + flare * 10 + (rarity === 'SSR' ? 3 : 0);
+      ctx.shadowBlur = reduced ? 0 : 5 + flare * 14 * effect.power + (rarity === 'SSR' ? 3 : 0);
     }
     for (let thread = 0; thread < 7; thread++) {
       const core = thread === 3 || (rarity === 'SSR' && hit && thread === 5);
       ctx.strokeStyle = `rgb(${color} / ${hit ? (core ? 0.95 : 0.41 + flare * 0.26) : (core ? 0.4 : 0.14)})`;
-      ctx.lineWidth = core ? (hit ? 1.55 + flare * 0.9 : 1.1) : 0.65;
+      ctx.lineWidth = core ? (hit ? 1.65 + flare * 1.25 * effect.power : 1.1) : 0.65;
       ctx.beginPath();
       for (let step = 0; step <= 56; step++) {
         const t = step / 56;
         const envelope = Math.sin(Math.PI * t);
         const k = Math.abs(t - 0.5);
-        const pulse = Math.exp(-((k - Math.max(0, impactAge) * 0.62) ** 2) * 80) * flare;
+        const pulse = Math.exp(-((k - hitTime / 180) ** 2) * 80) * flare;
         const wave = Math.sin(t * (16 + (index % 3) * 2) + thread * 0.64 + phase)
-          * envelope * (3.2 * drift + pulse * 10);
-        const py = y + wave + (thread - 3) * (0.4 + (rarity === 'SSR' && hit ? 0.48 : 0));
+          * (3.2 * drift + pulse * 13 * effect.power);
+        const spread = (thread - 3) * (0.4 + (rarity === 'SSR' && hit ? 0.48 : 0));
+        const py = y + 5 * (1 - envelope) + envelope * (wave + spread);
         const px = left + t * span;
         if (step === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
@@ -110,7 +119,7 @@ export function drawTenObservation(
       ctx.stroke();
     }
     if (flare > 0) {
-      const reach = Math.max(2, Math.min(span / 2, impactAge * span * 0.83 + 18));
+      const reach = Math.max(2, Math.min(span / 2, hitTime / 165 * span + 18));
       const light = ctx.createLinearGradient(x - reach, y, x + reach, y);
       light.addColorStop(0, `rgb(${color} / 0)`);
       light.addColorStop(0.5, `rgb(${color} / ${flare})`);
@@ -118,19 +127,29 @@ export function drawTenObservation(
       ctx.shadowColor = `rgb(${color})`;
       ctx.shadowBlur = 16;
       ctx.strokeStyle = light;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.6 * effect.power;
       ctx.beginPath();
       ctx.moveTo(x - reach, y);
       ctx.lineTo(x + reach, y);
       ctx.stroke();
-      const ringProgress = Math.min(1, Math.max(0, impactAge) / 1.02);
-      const ringLimit = Math.min(width * 0.09, gap * 0.64);
-      const ringRadius = 5 + ringLimit * (1 - (1 - ringProgress) ** 2);
-      ctx.strokeStyle = `rgb(${color} / ${0.94 * (1 - ringProgress)})`;
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      ctx.arc(x, y, ringRadius, 0, Math.PI * 2);
-      ctx.stroke();
+    }
+    if (hit && !reduced && hitTime < effect.ringTime) {
+      // A short outer echo gives SSR a distinct second edge without a full-screen flash.
+      const ringCount = rarity === 'SSR' ? 2 : 1;
+      for (let ring = 0; ring < ringCount; ring++) {
+        const progress = (hitTime - ring * 54) / effect.ringTime;
+        if (progress < 0) continue;
+        const size = Math.min(width * effect.ringSize, height * 0.19);
+        const radius = 8 + size * (1 - (1 - progress) ** 2);
+        const alpha = (1 - progress) * (ring === 0 ? 0.98 : 0.64);
+        ctx.shadowColor = `rgb(${color})`;
+        ctx.shadowBlur = rarity === 'SSR' ? 18 : 9;
+        ctx.strokeStyle = `rgb(${color} / ${alpha})`;
+        ctx.lineWidth = (rarity === 'SSR' ? 3.9 : 2.1) * (1 - progress * 0.55);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }

@@ -3,8 +3,7 @@ import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { Entity, GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
-import { drawObservation } from './summonEffects';
-import { drawTenObservation, loadTenObservationArt, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
+import { drawWaveObservation, loadObservationArt, SINGLE_FLIGHT_TIME, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
 
 interface GachaSystemProps {
@@ -16,7 +15,6 @@ interface GachaSystemProps {
 }
 
 const GACHA_CHARGE_TIME = 1000; // 1秒蓄力
-const FLIGHT_TIME = 350;
 const IMPACT_TIME = { R: 650, SR: 790, SSR: 980 };
 const STATIC_IMPACT_TIME = 300;
 const FEATURED_DURATION = 6000;
@@ -57,7 +55,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   }, [resultsQueue]);
   const tenPull = resultsQueue.length === 10;
   const impactDuration = tenPull ? TEN_OVERVIEW_TIME : IMPACT_TIME[maxRarityInPull];
-  const tenArt = useRef<HTMLImageElement[]>([]);
+  const observationArt = useRef<HTMLImageElement[]>([]);
 
   // 通知狀態變化
   useEffect(() => {
@@ -166,17 +164,11 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       const reduced = reduceMotion.matches;
       const charge = chargeStartRef.current === null ? 0 : Math.min(1, (time - chargeStartRef.current) / GACHA_CHARGE_TIME);
       const flight = flightStartedAt.current === null ? null :
-        Math.min(1, (time - flightStartedAt.current) / (tenPull ? (reduced ? 120 : TEN_FLIGHT_TIME) : (reduced ? 260 : FLIGHT_TIME)));
-      const impact = impactStartedAt.current === null ? null :
-        Math.min(1, (time - impactStartedAt.current) / (reduced && !tenPull ? STATIC_IMPACT_TIME : impactDuration));
+        Math.min(1, (time - flightStartedAt.current) / (reduced ? 120 : tenPull ? TEN_FLIGHT_TIME : SINGLE_FLIGHT_TIME));
+      const impact = impactStartedAt.current === null ? null : time - impactStartedAt.current;
 
-      if (tenPull) {
-        drawTenObservation(ctx, width, height, tenArt.current, resultsQueue, time, Math.max(0, charge),
-          reduced && impact === null ? null : flight, impact, reduced, maxRarityInPull, observationBall.current);
-      } else {
-        drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
-          rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced }, observationBall.current);
-      }
+      drawWaveObservation(ctx, width, height, observationArt.current, resultsQueue, time, Math.max(0, charge),
+        reduced && impact === null ? null : flight, impact, reduced, maxRarityInPull, observationBall.current);
       if (state === GachaState.READY && charge >= 1) fireBall(time);
       if (state === GachaState.IN_FLIGHT && flight === 1) handleHit(time);
       animation = requestAnimationFrame(update);
@@ -186,7 +178,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       cancelAnimationFrame(animation);
       observer.disconnect();
     };
-  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool, impactDuration, resultsQueue, tenPull]);
+  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, resultsQueue, tenPull]);
 
   const startSummon = (count: number) => {
     if (pullStarted.current) return;
@@ -194,7 +186,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     const res = onSummonTrigger(count);
     if (!res) pullStarted.current = false;
     if (res) {
-      if (res.length === 10 && tenArt.current.length === 0) tenArt.current = loadTenObservationArt();
+      if (observationArt.current.length === 0) observationArt.current = loadObservationArt();
       res.forEach(char => {
         if (char.fullArt && !preloadedImages.current[char.id]) {
           const img = new Image();
