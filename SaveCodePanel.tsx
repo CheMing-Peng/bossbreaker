@@ -35,20 +35,20 @@ export default function SaveCodePanel({ save, isGM, onRestore, onClose }: Props)
     }
   }, [pending]);
 
-  async function copyCurrentSave() {
+  async function copyCurrentSave(targetIsGM: boolean) {
     setError('');
     setMessage('');
     setManualCode('');
     let code: string;
     try {
-      code = encodeSaveCode(save, isGM);
+      code = encodeSaveCode(save, targetIsGM);
     } catch (error) {
       setError(error instanceof Error ? error.message : '無法產生存檔碼。');
       return;
     }
     try {
       await navigator.clipboard.writeText(code);
-      setMessage('已複製存檔碼');
+      setMessage(isGM && !targetIsGM ? '已複製一般模式存檔碼' : '已複製存檔碼');
     } catch {
       setManualCode(code);
       setMessage('瀏覽器未允許自動複製，請複製下方已選取的存檔碼。');
@@ -84,7 +84,10 @@ export default function SaveCodePanel({ save, isGM, onRestore, onClose }: Props)
           </>
         ) : (
           <>
-            <button type="button" className={buttonClass} onClick={copyCurrentSave}>複製當前存檔碼</button>
+            <button type="button" className={buttonClass} onClick={() => copyCurrentSave(isGM)}>
+              {isGM ? '複製 GM 存檔碼' : '複製當前存檔碼'}
+            </button>
+            {isGM && <button type="button" className={buttonClass} onClick={() => copyCurrentSave(false)}>複製一般模式存檔碼</button>}
             <p role="status" className={message ? 'text-cyan-200' : 'sr-only'}>{message}</p>
             {manualCode && <input ref={manualField} readOnly value={manualCode} className={fieldClass} aria-label="可手動複製的存檔碼" />}
             <form className="space-y-3" onSubmit={event => {

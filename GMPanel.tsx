@@ -8,9 +8,10 @@ interface GMPanelProps {
   level: number;
   onAddDiamonds: (amount: number) => void;
   onMasterUnlock: () => void;
+  onResetSave: () => void;
 }
 
-const GMPanel: React.FC<GMPanelProps> = ({ gameRef, isSessionActive, level, onAddDiamonds, onMasterUnlock }) => {
+const GMPanel: React.FC<GMPanelProps> = ({ gameRef, isSessionActive, level, onAddDiamonds, onMasterUnlock, onResetSave }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [, setRevision] = useState(0);
 
@@ -59,6 +60,10 @@ const GMPanel: React.FC<GMPanelProps> = ({ gameRef, isSessionActive, level, onAd
                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-black p-2 rounded transition-all flex items-center justify-center gap-2"
             >
               <span>💎</span> +10,000 DIAMONDS
+            </button>
+            <button type="button" onClick={onResetSave}
+              className="border border-red-400/50 bg-red-950/60 text-red-200 hover:bg-red-900 p-2 rounded font-bold">
+              重置 GM 進度
             </button>
           </div>
         </section>

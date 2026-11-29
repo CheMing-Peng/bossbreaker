@@ -405,6 +405,17 @@ const App: React.FC = () => {
     }
   };
 
+  const resetGMSave = () => {
+    if (!isGMMode || !window.confirm('確定重置 GM 進度？這會清除 GM 的鑽石、角色、突破、戰績及教學進度，並結束目前的戰局。')) return;
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      window.alert('重置失敗。請確認瀏覽器允許此網站儲存資料。');
+      return;
+    }
+    window.location.reload();
+  };
+
   const resumeBattle = () => {
     setShowConfirmMenu(false);
     requestAnimationFrame(() => leaveButton.current?.focus());
@@ -655,6 +666,7 @@ const App: React.FC = () => {
               isSessionActive={status === GameStatus.PLAYING && !showConfirmMenu}
               level={level}
               onAddDiamonds={amount => setDiamonds(prev => prev + amount)}
+              onResetSave={resetGMSave}
               onMasterUnlock={() => {
                 setCollection(prev => ({ ...prev, ...Object.fromEntries(CHARACTERS.map(char => [char.id, Math.max(1, prev[char.id] || 0)])) }));
                 if (currentChar) setSelectedCharIdx(CHARACTERS.indexOf(currentChar));
