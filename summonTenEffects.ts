@@ -9,14 +9,71 @@ export const SINGLE_FLIGHT_TIME = 540;
 export const TEN_OVERVIEW_TIME = 1380;
 
 const effects = {
-  R: { color: '182 221 255', power: 0.85, ringSize: 0.1, ringTime: 175 },
-  SR: { color: '214 190 255', power: 1.15, ringSize: 0.16, ringTime: 245 },
-  SSR: { color: '255 223 163', power: 1.65, ringSize: 0.31, ringTime: 420 },
+  R: { color: '182 221 255', power: 0.9, ringSize: 0.12, ringTime: 210, rings: 1, sparks: 14 },
+  SR: { color: '214 190 255', power: 1.25, ringSize: 0.21, ringTime: 320, rings: 2, sparks: 27 },
+  SSR: { color: '255 223 163', power: 1.9, ringSize: 0.37, ringTime: 490, rings: 3, sparks: 50 },
 };
 const smooth = (value: number) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
 };
+
+function drawWaveBurst(
+  ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number,
+  effect: (typeof effects)[Rarity], elapsed: number, waveIndex: number,
+) {
+  const { color, power, ringTime, ringSize, rings, sparks } = effect;
+  const progress = elapsed / ringTime;
+  const size = Math.min(width * ringSize, height * 0.24);
+  const flash = Math.max(0, 1 - elapsed / 150);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (flash > 0) {
+    const radius = 18 + size * (0.2 + progress * 0.65);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, `rgb(255 250 234 / ${flash * 0.92})`);
+    glow.addColorStop(0.28, `rgb(${color} / ${flash * 0.68})`);
+    glow.addColorStop(1, `rgb(${color} / 0)`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  ctx.shadowColor = `rgb(${color})`;
+  ctx.shadowBlur = 6 + power * 5;
+  for (let ring = 0; ring < rings; ring++) {
+    const age = (elapsed - ring * 52) / (ringTime - ring * 30);
+    if (age < 0 || age >= 1) continue;
+    const radius = 7 + size * (1 - ring * 0.14) * (1 - (1 - age) ** 2.2);
+    ctx.strokeStyle = `rgb(${color} / ${(1 - age) ** 1.15 * (1 - ring * 0.19)})`;
+    ctx.lineWidth = (1.1 + power * 1.9) * (1 - age * 0.62);
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.shadowBlur = 0;
+  for (let spark = 0; spark < sparks; spark++) {
+    const seed = spark + waveIndex * 17;
+    const delay = (seed % 5) * 12;
+    const age = (elapsed - delay) / (ringTime - delay);
+    if (age < 0 || age >= 1) continue;
+    const angle = seed * 2.39996;
+    const directionX = Math.cos(angle);
+    const directionY = Math.sin(angle);
+    const speed = 0.5 + ((seed * 13) % 17) / 17;
+    const distance = 5 + size * speed * (1 - (1 - age) ** 1.55);
+    const streak = (3 + power * 6 + (seed % 4) * 2) * (1 - age * 0.8);
+    const alpha = (1 - age) ** 1.45;
+    const verticalSpread = directionY > 0 ? 0.92 : 0.62;
+    ctx.strokeStyle = `rgb(${seed % 4 === 0 ? '255 250 234' : color} / ${alpha})`;
+    ctx.lineWidth = seed % 7 === 0 ? 1.9 : 0.9;
+    ctx.beginPath();
+    ctx.moveTo(x + directionX * (distance - streak), y + directionY * (distance - streak) * verticalSpread);
+    ctx.lineTo(x + directionX * distance, y + directionY * distance * verticalSpread);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 export function loadObservationArt() {
   return [skyUrl, deckUrl].map(url => {
@@ -42,7 +99,7 @@ export function drawWaveObservation(
   const [sky, deck] = art;
   const x = width / 2;
   const followsBall = results.length > 1;
-  const first = height * (followsBall ? 0.075 : 0.18);
+  const first = height * 0.075;
   const gap = height * 0.09;
   const launch = height * 0.71;
   const progress = flight ?? 0;
@@ -132,22 +189,7 @@ export function drawWaveObservation(
       ctx.stroke();
     }
     if (hit && !reduced && hitTime < effect.ringTime) {
-      // A short outer echo gives SSR a distinct second edge without a full-screen flash.
-      const ringCount = rarity === 'SSR' ? 2 : 1;
-      for (let ring = 0; ring < ringCount; ring++) {
-        const progress = (hitTime - ring * 54) / effect.ringTime;
-        if (progress < 0) continue;
-        const size = Math.min(width * effect.ringSize, height * 0.19);
-        const radius = 8 + size * (1 - (1 - progress) ** 2);
-        const alpha = (1 - progress) * (ring === 0 ? 0.98 : 0.64);
-        ctx.shadowColor = `rgb(${color})`;
-        ctx.shadowBlur = rarity === 'SSR' ? 18 : 9;
-        ctx.strokeStyle = `rgb(${color} / ${alpha})`;
-        ctx.lineWidth = (rarity === 'SSR' ? 3.9 : 2.1) * (1 - progress * 0.55);
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      drawWaveBurst(ctx, x, y, width, height, effect, hitTime, index);
     }
     ctx.restore();
   }
