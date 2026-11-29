@@ -4,6 +4,7 @@ import { Entity, GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawObservation } from './summonEffects';
+import { drawTenObservation, loadTenObservationArt, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
 
 interface GachaSystemProps {
@@ -54,7 +55,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     if (resultsQueue.some(r => r.rarity === 'SR')) return 'SR';
     return 'R';
   }, [resultsQueue]);
-  const impactDuration = IMPACT_TIME[maxRarityInPull];
+  const tenPull = resultsQueue.length === 10;
+  const impactDuration = tenPull ? TEN_OVERVIEW_TIME : IMPACT_TIME[maxRarityInPull];
+  const tenArt = useRef<HTMLImageElement[]>([]);
 
   // 通知狀態變化
   useEffect(() => {
@@ -102,8 +105,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       transitionTimer.current = null;
       if (resultsQueue.length === 1) finish();
       else setState(GachaState.SHOWCASE);
-    }, reduceMotion.matches ? STATIC_IMPACT_TIME : impactDuration);
-  }, [finish, impactDuration, reduceMotion, resultsQueue.length]);
+    }, reduceMotion.matches && !tenPull ? STATIC_IMPACT_TIME : impactDuration);
+  }, [finish, impactDuration, reduceMotion, resultsQueue.length, tenPull]);
 
   const fireBall = useCallback((time: number) => {
     if (flightStartedAt.current !== null) return;
@@ -163,12 +166,17 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       const reduced = reduceMotion.matches;
       const charge = chargeStartRef.current === null ? 0 : Math.min(1, (time - chargeStartRef.current) / GACHA_CHARGE_TIME);
       const flight = flightStartedAt.current === null ? null :
-        Math.min(1, (time - flightStartedAt.current) / (reduced ? 260 : FLIGHT_TIME));
+        Math.min(1, (time - flightStartedAt.current) / (tenPull ? (reduced ? 120 : TEN_FLIGHT_TIME) : (reduced ? 260 : FLIGHT_TIME)));
       const impact = impactStartedAt.current === null ? null :
-        Math.min(1, (time - impactStartedAt.current) / (reduced ? STATIC_IMPACT_TIME : impactDuration));
+        Math.min(1, (time - impactStartedAt.current) / (reduced && !tenPull ? STATIC_IMPACT_TIME : impactDuration));
 
-      drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
-        rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced }, observationBall.current);
+      if (tenPull) {
+        drawTenObservation(ctx, width, height, tenArt.current, resultsQueue, time, Math.max(0, charge),
+          reduced && impact === null ? null : flight, impact, reduced);
+      } else {
+        drawObservation(ctx, width, height, { time, charge: Math.max(0, charge), flight, impact,
+          rarity: maxRarityInPull, eventPool: activePool === PoolType.EVENT, reduced }, observationBall.current);
+      }
       if (state === GachaState.READY && charge >= 1) fireBall(time);
       if (state === GachaState.IN_FLIGHT && flight === 1) handleHit(time);
       animation = requestAnimationFrame(update);
@@ -178,7 +186,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       cancelAnimationFrame(animation);
       observer.disconnect();
     };
-  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool, impactDuration]);
+  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, activePool, impactDuration, resultsQueue, tenPull]);
 
   const startSummon = (count: number) => {
     if (pullStarted.current) return;
@@ -186,6 +194,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     const res = onSummonTrigger(count);
     if (!res) pullStarted.current = false;
     if (res) {
+      if (res.length === 10 && tenArt.current.length === 0) tenArt.current = loadTenObservationArt();
       res.forEach(char => {
         if (char.fullArt && !preloadedImages.current[char.id]) {
           const img = new Image();

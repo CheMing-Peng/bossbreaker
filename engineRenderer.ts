@@ -928,10 +928,10 @@ export const drawBall = (
   ctx.restore();
 };
 
-const drawElectronOrbit = (
+export const drawElectronOrbit = (
   ctx: CanvasRenderingContext2D, x: number, y: number, width: number, tilt: number,
   count: number, time: number, phaseOffset: number, speed: number, energy: string, rim: string, charged: boolean,
-  softGlow: boolean,
+  softGlow: boolean, half?: 'back' | 'front',
 ) => {
   ctx.save();
   ctx.translate(x, y);
@@ -941,7 +941,7 @@ const drawElectronOrbit = (
   ctx.strokeStyle = `rgb(${energy} / ${charged ? 0.32 : 0.2})`;
   ctx.lineWidth = 0.7;
   ctx.beginPath();
-  ctx.ellipse(0, 0, width, height, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, width, height, 0, half === 'back' ? Math.PI : 0, half === 'front' ? Math.PI : Math.PI * 2);
   ctx.stroke();
   ctx.shadowColor = `rgb(${energy} / 0.85)`;
   ctx.shadowBlur = softGlow ? (charged ? 5 : 3) : 0;
@@ -949,6 +949,7 @@ const drawElectronOrbit = (
   for (let index = 0; index < count; index++) {
     const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * (speed + index * 0.0019);
     ctx.beginPath();
+    if (half && (Math.sin(phase) >= 0) !== (half === 'front')) continue;
     ctx.arc(Math.cos(phase) * width, Math.sin(phase) * height, charged ? 1.65 : 1.35, 0, Math.PI * 2);
     ctx.fill();
   }

@@ -27,3 +27,10 @@ Create one finished full-bleed portrait game environment background asset, aspec
 - 320 × 568、200% 字級、低動態及瀏覽器觸控模擬通過缺圖備援、詳情焦點循環、長按發射、跳過及結果末張可達。
 
 蓄力和飛行球沿用戰鬥球的玻璃球芯、連擊升階光環和多軸電子軌道。召喚以蓄力代替連擊累積，R／SR／SSR 最高分別對應 2／4／5 階，保留藍、紫、橘金的稀有度漸變與既有撞擊揭曉節奏。
+
+## 十連觀測波紋演出
+
+- 近景使用 [露天發射場](../concepts/observatory-summon-states/ten-wave-assets-v2/launch-platform.png)，遠景使用 [長幅星空](../concepts/observatory-summon-states/ten-wave-assets-v2/deep-starfield.png)。發射場底邊與視窗對齊，中央發射座對齊球路。鏡頭上移時，星點以三種速度向下移動。
+- [銀白觀測球](../concepts/observatory-summon-states/ten-wave-assets-v1/observation-orb.png) 以可見外殼為半徑，電子軌道在球圖前後分段繪製。蓄力只改變球體與軌道層數。生成依據見 [場地與星空提示詞](../concepts/observatory-summon-states/ten-wave-assets-v2/imagegen-prompts.txt) 與 [球體提示詞](../concepts/observatory-summon-states/ten-wave-assets-v1/imagegen-prompts.txt)。
+- 十道波紋由 Canvas 繪製。蓄力只見第一道銀白波紋。按結果序列逐道命中，從接觸點向兩側傳光。第十道命中後收束為十道同框，淡金雙亮線對應 SSR。低動態略過鏡頭跟拍，直接呈現十道結果。波紋候選圖供質感參考。
+- 驗收覆蓋 320×568、390×844 和 500×700，確認相鄰 SSR 各自成線，並檢查蓄力取消、波紋同框到第一張立繪、跳過揭曉與返回卡池。
