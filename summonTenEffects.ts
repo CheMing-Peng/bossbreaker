@@ -4,7 +4,7 @@ import { drawObservationBall } from './summonEffects';
 import skyUrl from './ui-proposal/concepts/observatory-summon-states/ten-wave-assets-v2/deep-starfield.png';
 import deckUrl from './ui-proposal/concepts/observatory-summon-states/ten-wave-assets-v2/launch-platform.png';
 
-export const TEN_FLIGHT_TIME = 2060;
+export const TEN_FLIGHT_TIME = 1460;
 export const TEN_OVERVIEW_TIME = 1380;
 
 const colors = { R: '182 221 255', SR: '214 190 255', SSR: '255 223 163' };
@@ -36,17 +36,16 @@ export function drawTenObservation(
   if (width <= 0 || height <= 0) return;
   const [sky, deck] = art;
   const x = width / 2;
-  const first = height * 0.24;
-  const gap = height * 0.067;
+  const first = height * 0.075;
+  const gap = height * 0.09;
   const launch = height * 0.71;
-  const approach = 0.23;
   const progress = flight ?? 0;
-  const passed = (progress - approach) / (1 - approach) * (results.length - 1);
-  const ball = progress < approach
-    ? launch + (first - launch) * progress / approach
-    : first - gap * passed;
-  const track = smooth((progress - 0.14) / 0.13);
-  const cameraY = Math.min(0, ball - height * 0.29) * track;
+  const last = first - gap * (results.length - 1);
+  const ball = launch + (last - launch) * progress;
+  const passed = (first - ball) / gap;
+  const cameraAnchor = height * 0.105;
+  const track = smooth((height * 0.19 - ball) / (height * 0.1));
+  const cameraY = Math.min(0, ball - cameraAnchor) * track;
   const lift = -cameraY / height;
   const screenBall = ball - cameraY;
   const animationTime = reduced ? 0 : time;
@@ -82,6 +81,8 @@ export function drawTenObservation(
     const color = hit ? colors[rarity] : '205 218 239';
     const impactAge = impact === null ? age : age + impact * 7.8;
     const flare = hit && !reduced ? Math.max(0, 1 - impactAge / 1.45) : 0;
+    const phase = index * 1.91 + animationTime * (0.0023 + (index % 4) * 0.00058);
+    const drift = reduced ? 1 : 0.82 + 0.2 * Math.sin(phase * 0.61 + index * 0.7);
     const left = width * 0.075;
     const span = width - left * 2;
     ctx.save();
@@ -99,8 +100,8 @@ export function drawTenObservation(
         const envelope = Math.sin(Math.PI * t);
         const k = Math.abs(t - 0.5);
         const pulse = Math.exp(-((k - Math.max(0, impactAge) * 0.62) ** 2) * 80) * flare;
-        const wave = Math.sin(t * 18 + thread * 0.64 + animationTime * 0.003)
-          * envelope * (3.2 + pulse * 10);
+        const wave = Math.sin(t * (16 + (index % 3) * 2) + thread * 0.64 + phase)
+          * envelope * (3.2 * drift + pulse * 10);
         const py = y + wave + (thread - 3) * (0.4 + (rarity === 'SSR' && hit ? 0.48 : 0));
         const px = left + t * span;
         if (step === 0) ctx.moveTo(px, py);
