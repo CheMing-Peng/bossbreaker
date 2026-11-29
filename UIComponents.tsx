@@ -70,6 +70,7 @@ export const SummonOverlay: React.FC<{
   const idle = !results && stage === GachaState.IDLE;
   const singleResult = results?.length === 1 ? results[0] : null;
   const singleReady = useRef(false);
+  const skippedReveal = useRef(false);
 
   useLayoutEffect(() => {
     if (results) confirm.current?.focus({ preventScroll: true });
@@ -77,6 +78,7 @@ export const SummonOverlay: React.FC<{
 
   const closeResults = () => {
     singleReady.current = false;
+    skippedReveal.current = false;
     setStage(GachaState.IDLE);
     setResults(null);
     requestAnimationFrame(() => poolButton.current?.focus({ preventScroll: true }));
@@ -102,13 +104,17 @@ export const SummonOverlay: React.FC<{
       {!results ? (
         <div className="summon-stage" data-idle={idle}>
           <GachaSystem key={activePool} activePool={activePool} diamonds={diamonds} onStateChange={setStage}
-            onSummonTrigger={count => onSummon(count, activePool)} onFinish={setResults} />
+            onSummonTrigger={count => onSummon(count, activePool)} onFinish={(cards, skipped = false) => {
+              skippedReveal.current = skipped;
+              singleReady.current = skipped;
+              setResults(cards);
+            }} />
         </div>
       ) : singleResult ? (
         <button type="button" ref={confirm} className="summon-single-result"
           onClick={() => { if (singleReady.current) closeResults(); }} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}
           aria-describedby="summon-single-description" data-rarity={singleResult.rarity}>
-          <SummonPortraitArt character={singleResult} onReady={() => { singleReady.current = true; }} />
+          <SummonPortraitArt character={singleResult} immediate={skippedReveal.current} onReady={() => { singleReady.current = true; }} />
           <span className="summon-portrait-footer allow-scroll-y">
             <span className="summon-portrait-copy">
               <span className="summon-portrait-rank">{singleResult.rarity} CLASS</span>

@@ -5,12 +5,12 @@ import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawWaveObservation, loadObservationArt, SINGLE_FLIGHT_TIME, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
-import { SummonPortraitArt, SummonQuoteScreen, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
+import { SummonPortraitArt, SummonQuoteScreen, SummonSkipButton, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => Character[] | undefined;
   diamonds: number;
-  onFinish: (results: Character[]) => void;
+  onFinish: (results: Character[], skipped?: boolean) => void;
   activePool: PoolType;
   onStateChange?: (state: GachaState) => void;
 }
@@ -91,15 +91,17 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     }
   }, [state]);
 
-  const finish = useCallback(() => {
+  const finish = useCallback((skipped = false) => {
     if (finished.current) return;
     finished.current = true;
     if (transitionTimer.current !== null) {
       window.clearTimeout(transitionTimer.current);
       transitionTimer.current = null;
     }
-    onFinish(resultsQueue);
+    onFinish(resultsQueue, skipped);
   }, [onFinish, resultsQueue]);
+
+  const skip = () => finish(true);
 
   const beginShowcase = useCallback((index: number) => {
     const character = resultsQueue[index];
@@ -317,7 +319,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
         <p className="summon-hold">長按畫面啟動量子觀測</p>
       )}
 
-      {quote && <SummonQuoteScreen key={currentIndex} quote={quote} onSkip={tenPull ? finish : undefined} />}
+      {(state === GachaState.IN_FLIGHT || state === GachaState.HIT) && <SummonSkipButton onSkip={skip} floating />}
+      {quote && <SummonQuoteScreen key={currentIndex} quote={quote} onSkip={skip} />}
 
       {state === GachaState.SHOWCASE && currentChar && !quote && (
         <div key={currentIndex} className="summon-reveal" data-rarity={currentChar.rarity}>
@@ -330,8 +333,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
             </div>
             <div className="summon-reveal-actions">
               <p>{currentIndex + 1} / {resultsQueue.length}</p>
-              <button type="button" className="summon-reveal-skip menu-raster-control menu-control menu-secondary"
-                onClick={event => { event.stopPropagation(); finish(); }}>跳過揭曉</button>
+              <SummonSkipButton onSkip={skip} />
             </div>
           </div>
         </div>

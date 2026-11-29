@@ -18,9 +18,9 @@ export function summonQuote(character: Character) {
   return character.rarity === 'SSR' ? quotes[character.id] : undefined;
 }
 
-export function SummonPortraitArt({ character, onReady }: { character: Character; onReady?: () => void }) {
+export function SummonPortraitArt({ character, onReady, immediate }: { character: Character; onReady?: () => void; immediate?: boolean }) {
   return (
-    <span className="summon-portrait-scene" data-rarity={character.rarity} aria-hidden="true">
+    <span className="summon-portrait-scene" data-rarity={character.rarity} data-immediate={immediate || undefined} aria-hidden="true">
       <span className="summon-reveal-art" onAnimationEnd={onReady ? event => {
         if (event.target === event.currentTarget && event.animationName === 'summon-portrait-unmask') onReady();
       } : undefined}>
@@ -45,6 +45,14 @@ const quoteSparks = Array.from({ length: 68 }, (_, index) => {
   } as CSSProperties;
 });
 
+export function SummonSkipButton({ onSkip, floating }: { onSkip: () => void; floating?: boolean }) {
+  return (
+    <button type="button" className="summon-reveal-skip" data-floating={floating || undefined}
+      aria-label="跳過揭曉" onPointerDown={event => event.stopPropagation()}
+      onClick={event => { event.stopPropagation(); onSkip(); }}>跳過</button>
+  );
+}
+
 export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ quote, onSkip }) => {
   return (
     <div className="summon-quote-screen" style={{ '--quote-intro': SUMMON_QUOTE_FLASH_MS + 'ms' } as CSSProperties}>
@@ -57,8 +65,7 @@ export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ 
         {quoteSparks.map((style, index) => <span key={index} className="summon-quote-spark" style={style} />)}
       </div>
       <p className="summon-quote-text" role="status">{quote}</p>
-      {onSkip && <button type="button" className="summon-quote-skip summon-reveal-skip menu-raster-control menu-control menu-secondary"
-        onClick={event => { event.stopPropagation(); onSkip(); }}>跳過揭曉</button>}
+      {onSkip && <SummonSkipButton onSkip={onSkip} floating />}
     </div>
   );
 };

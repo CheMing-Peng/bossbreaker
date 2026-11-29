@@ -486,8 +486,7 @@
   color: var(--rarity-light, #b6ddff);
   font-weight: 800;
 }
-.summon-portrait-confirm.menu-control,
-.summon-reveal-skip.menu-control {
+.summon-portrait-confirm.menu-control {
   min-height: 44px;
   height: auto;
   padding-block: 0.5em;
@@ -793,10 +792,42 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.summon-quote-skip {
+.summon-reveal-skip {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0.45em 0.7em;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #07112355;
+  color: #c5d0e3;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.summon-reveal-skip:hover {
+  background: #10203bbf;
+  color: #fff;
+}
+.summon-reveal-skip:focus-visible {
+  border-color: #9cd9ff;
+  color: #fff;
+  outline: 2px solid #9cd9ff;
+  outline-offset: 2px;
+}
+.summon-reveal-skip[data-floating] {
   position: absolute;
   inset: auto var(--panel-inline, 1rem) var(--bottom-space, 1rem) auto;
+  z-index: 5;
 }
+
+.summon-portrait-scene[data-immediate] .summon-reveal-art,
+.summon-portrait-scene[data-immediate] .summon-reveal-aura {
+  animation: none;
+}
+.summon-portrait-scene[data-immediate] .summon-reveal-aura { opacity: var(--aura-opacity); }
+.summon-portrait-scene[data-immediate] .summon-reveal-scan { display: none; }
 
 .summon-result-card {
   border-radius: 0;
