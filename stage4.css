@@ -559,3 +559,190 @@
   .summon-reveal-art img,
   .summon-result-backdrop { animation: none; }
 }
+
+/* Summon portrait reveal and result rarity */
+.summon-reveal { animation: none; }
+
+.summon-reveal,
+.summon-single-result {
+  background: #03091c;
+  isolation: isolate;
+}
+
+.summon-portrait-scene {
+  --scan-duration: 220ms;
+  --residue-opacity: 0.34;
+  --wave-color: #b6ddff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.summon-portrait-scene[data-rarity="SR"] {
+  --scan-duration: 300ms;
+  --residue-opacity: 0.56;
+  --wave-color: #d6beff;
+}
+.summon-portrait-scene[data-rarity="SSR"] {
+  --scan-duration: 420ms;
+  --residue-opacity: 0.84;
+  --wave-color: #ffdfa3;
+}
+.summon-portrait-scene .summon-reveal-art {
+  animation: summon-portrait-unmask var(--scan-duration) linear both;
+}
+@keyframes summon-portrait-unmask {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+.summon-reveal-scan,
+.summon-reveal-residue,
+.summon-card-wave {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background: var(--wave-color, var(--rarity-light));
+  mask: url('./img/summon-reveal-wave.png') center / 100% 100% no-repeat;
+}
+.summon-reveal-scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52px;
+  animation: summon-portrait-scan var(--scan-duration) linear both;
+}
+.summon-portrait-scene[data-rarity="R"] .summon-reveal-scan { height: 23px; }
+.summon-portrait-scene[data-rarity="SR"] .summon-reveal-scan { height: 39px; }
+@keyframes summon-portrait-scan {
+  0% { top: 0; translate: 0 -50%; opacity: 0; }
+  12% { opacity: 1; }
+  86% { opacity: 0.78; }
+  100% { top: 100%; translate: 0 -50%; opacity: 0; }
+}
+.summon-reveal-residue {
+  inset: 46% -2% auto;
+  height: clamp(33px, 14vw, 67px);
+  opacity: var(--residue-opacity);
+  animation: summon-residue-in var(--scan-duration) linear both;
+}
+.summon-portrait-scene[data-rarity="R"] .summon-reveal-residue { height: 24px; }
+.summon-portrait-scene[data-rarity="SR"] .summon-reveal-residue { height: 40px; }
+@keyframes summon-residue-in {
+  0%, 48% { opacity: 0; }
+  100% { opacity: var(--residue-opacity); }
+}
+.summon-portrait-copy {
+  justify-items: start;
+  text-align: left;
+}
+.summon-portrait-description { max-width: 100%; }
+
+.summon-quote-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #020617 url('./ui-proposal/concepts/observatory-summon-states/ten-wave-assets-v2/deep-starfield.png') center 62% / cover no-repeat;
+}
+.summon-quote-burst {
+  position: absolute;
+  width: 122%;
+  aspect-ratio: 1;
+  background: url('./img/summon-quote-starburst.png') center / contain no-repeat;
+  animation: summon-quote-burst 850ms ease-out both;
+}
+@keyframes summon-quote-burst {
+  0% { opacity: 0; transform: scale(0.21); }
+  20% { opacity: 1; }
+  100% { opacity: 0.52; transform: scale(1.07); }
+}
+.summon-quote-text {
+  position: relative;
+  width: 90%;
+  max-width: 19em;
+  margin: 0;
+  padding: 0.6em 0.25em;
+  background: radial-gradient(ellipse at center, #020615f5 0%, #020615e5 48%, transparent 75%);
+  color: #fff5df;
+  font-family: 'Noto Serif TC', 'PMingLiU', serif;
+  font-size: clamp(1.15rem, 5.35vw, 1.65rem);
+  line-height: 1.7;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  animation: summon-quote-text-in 180ms ease-out both;
+}
+@keyframes summon-quote-text-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.summon-quote-skip {
+  position: absolute;
+  inset: auto var(--panel-inline, 1rem) var(--bottom-space, 1rem) auto;
+}
+
+.summon-result-card {
+  border-radius: 0;
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  border: 0;
+  box-shadow: none;
+}
+.summon-result-card::before,
+.summon-result-card::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+.summon-result-card::before {
+  inset: 0;
+  z-index: 4;
+  background: #9abbdc;
+  clip-path: polygon(evenodd, 9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px, 9px 0, 9.5px 1px, 1px 9.5px, 1px calc(100% - 9.5px), 9.5px calc(100% - 1px), calc(100% - 9.5px) calc(100% - 1px), calc(100% - 1px) calc(100% - 9.5px), calc(100% - 1px) 9.5px, calc(100% - 9.5px) 1px, 9.5px 1px);
+}
+.summon-result-card[data-rarity="SR"]::before { background: #d6beff; }
+.summon-result-card[data-rarity="SSR"]::before { background: #ffdfa3; }
+.summon-result-card[data-rarity="SR"]::after,
+.summon-result-card[data-rarity="SSR"]::after {
+  inset: -1px;
+  z-index: 4;
+  border: 15px solid transparent;
+  border-image: var(--summon-frame) var(--summon-frame-slice) stretch;
+}
+.summon-result-card[data-rarity="SR"] {
+  --summon-frame: url('./img/summon-result-frame-sr.png');
+  --summon-frame-slice: 11%;
+}
+.summon-result-card[data-rarity="SSR"] {
+  --summon-frame: url('./img/summon-result-frame-ssr.png');
+  --summon-frame-slice: 11%;
+}
+.summon-card-wave {
+  inset: auto 1px 1px;
+  height: 24px;
+  opacity: 0.42;
+}
+.summon-result-card[data-rarity="R"] .summon-card-wave { display: none; }
+.summon-result-card[data-rarity="SSR"] .summon-card-wave { opacity: 0.92; height: 32px; }
+.summon-result-card .archive-card-rarity {
+  z-index: 5;
+  top: 6px;
+  right: 7px;
+  padding-inline: 0.65em;
+  color: #081124;
+  background: var(--rarity-light);
+  clip-path: polygon(17% 0, 100% 0, 83% 100%, 0 100%);
+}
+.summon-result-card[data-rarity="SSR"] .archive-card-rarity {
+  background: linear-gradient(120deg, #f4b557, #ffedc3 50%, #ffc46d);
+  font-weight: 950;
+}
+.summon-result-name { z-index: 3; padding-block-end: 0.7em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .summon-portrait-scene .summon-reveal-art { animation-duration: 1ms; }
+  .summon-reveal-scan, .summon-reveal-residue, .summon-quote-burst, .summon-quote-text { animation: none; }
+  .summon-reveal-scan { display: none; }
+  .summon-quote-burst { opacity: 0.38; }
+}

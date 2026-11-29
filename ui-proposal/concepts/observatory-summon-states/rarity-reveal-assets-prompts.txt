@@ -1,0 +1,12 @@
+內建 ImageGen，實裝用透明母稿。依據本目錄的 SSR 台詞、立繪殘光及十抽稀有度總覽概念。
+summon-quote-starburst.png
+Transparent PNG effect for a dark navy mobile sci-fi game. Single centered broad ring of sparse champagne-gold stardust, broken delicate radial filament streaks and tiny white stars extending from a quiet soft dark-free transparent center. A few brighter glints on the expanding ring. Generous transparent outside area. Texture and highlights only, no dark backdrop, characters or text. Intended to be composited over deep blue starfield with text in the quiet center. Square, no hard edge.
+
+summon-reveal-wave.png
+Single very wide thin horizontal network of three overlapping neutral white optical waveform filaments, one main fine curve and two faint staggered echoes, with several small four-point stars along the band. On genuinely transparent PNG, fully clear above and below and very broad horizontal filaments reaching close to both ends. No dark or opaque backing, no characters or lettering. Subtle game UI foreground optical effect authoring master that will be multiply tinted by code.
+
+summon-result-frame-sr.png
+A single transparent empty UI frame for a horizontal landscape sci-fi game character thumbnail. 2:1 proportions. Precisely symmetrical chamfered rectangular geometry, very thin continuous pale lavender edge and only two brighter cut corner chamfers diagonally opposite top left and bottom right, short straight trim. Crisp luminous but tightly bounded with no large bloom. Center and outside completely transparent. Frame starts near 3% edge margins and covers canvas. No interior, labels, lettering, particles, pattern behind, or screenshot. Nine-slice-ready, fixed corners and uniform straight edges.
+
+summon-result-frame-ssr.png
+One transparent empty UI frame for a horizontal landscape sci-fi game character thumbnail. 2:1 proportions. Continuous very bright champagne gold double-line stroke, cut chamfered corners with visibly thicker sculpted bright gold metal corner braces, beveled slim foil texture, a few short glints concentrated at corners. Near 3% edge margins and covers canvas. Little bloom. The entire large interior and all outside completely transparent. No portrait, text, labels, inner decorations or backdrop. Nine-slice-ready fixed corners and uniform straight edges.

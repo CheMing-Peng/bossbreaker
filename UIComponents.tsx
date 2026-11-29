@@ -4,6 +4,7 @@ import { CHARACTERS, Character } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
 import GachaSystem from './GachaSystem';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
+import { SummonPortraitArt } from './SummonPortraitReveal';
 
 export const CharacterCard: React.FC<{ char: Character, isActive: boolean, breakthrough?: number }> = ({ char, isActive, breakthrough = 0 }) => (
   <div 
@@ -68,12 +69,14 @@ export const SummonOverlay: React.FC<{
   const confirm = useRef<HTMLButtonElement>(null);
   const idle = !results && stage === GachaState.IDLE;
   const singleResult = results?.length === 1 ? results[0] : null;
+  const singleReady = useRef(false);
 
   useLayoutEffect(() => {
     if (results) confirm.current?.focus({ preventScroll: true });
   }, [results]);
 
   const closeResults = () => {
+    singleReady.current = false;
     setStage(GachaState.IDLE);
     setResults(null);
     requestAnimationFrame(() => poolButton.current?.focus({ preventScroll: true }));
@@ -103,12 +106,9 @@ export const SummonOverlay: React.FC<{
         </div>
       ) : singleResult ? (
         <button type="button" ref={confirm} className="summon-single-result"
-          onClick={closeResults} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}
+          onClick={() => { if (singleReady.current) closeResults(); }} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}
           aria-describedby="summon-single-description" data-rarity={singleResult.rarity}>
-          {singleResult.fullArt && (
-            <img className="summon-result-backdrop" src={singleResult.fullArt} alt=""
-              onError={event => { event.currentTarget.hidden = true; }} />
-          )}
+          <SummonPortraitArt character={singleResult} onReady={() => { singleReady.current = true; }} />
           <span className="summon-portrait-footer allow-scroll-y">
             <span className="summon-portrait-copy">
               <span className="summon-portrait-rank">{singleResult.rarity} CLASS</span>
@@ -128,6 +128,7 @@ export const SummonOverlay: React.FC<{
               {results.map((character, index) => (
                 <article key={index} className="summon-result-card" data-rarity={character.rarity} aria-label={character.name}>
                   <AgentPortrait character={character} />
+                  <span className="summon-card-wave" aria-hidden="true" />
                   <span className="archive-card-rarity">{character.rarity}</span>
                   <strong className="summon-result-name">{character.name}</strong>
                 </article>

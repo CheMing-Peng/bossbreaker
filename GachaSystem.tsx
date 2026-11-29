@@ -5,6 +5,7 @@ import { Character, CHARACTERS } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawWaveObservation, loadObservationArt, SINGLE_FLIGHT_TIME, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
+import { SummonPortraitArt, SummonQuoteScreen, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => Character[] | undefined;
@@ -34,6 +35,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const [state, setState] = useState<GachaState>(GachaState.IDLE);
   const [resultsQueue, setResultsQueue] = useState<Character[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [quote, setQuote] = useState<string>();
   
   // 活動池輪播相關
   const [featuredIndex, setFeaturedIndex] = useState(0);
@@ -92,8 +94,43 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    if (transitionTimer.current !== null) {
+      window.clearTimeout(transitionTimer.current);
+      transitionTimer.current = null;
+    }
     onFinish(resultsQueue);
   }, [onFinish, resultsQueue]);
+
+  const beginShowcase = useCallback((index: number) => {
+    const character = resultsQueue[index];
+    const quoteText = summonQuote(character);
+    const single = resultsQueue.length === 1;
+    const reduced = reduceMotion.matches;
+    if (single && !quoteText) {
+      finish();
+      return;
+    }
+    setCurrentIndex(index);
+    setQuote(quoteText);
+    setState(GachaState.SHOWCASE);
+    const startPortrait = () => {
+      if (single) {
+        finish();
+        return;
+      }
+      setQuote(undefined);
+      stageRef.current?.focus({ preventScroll: true });
+      transitionTimer.current = window.setTimeout(() => {
+        transitionTimer.current = null;
+      }, reduced ? 80 : summonScanDuration[character.rarity]);
+    };
+    if (quoteText) {
+      transitionTimer.current = window.setTimeout(startPortrait,
+        SUMMON_QUOTE_READ_MS + (reduced ? 0 : SUMMON_QUOTE_FLASH_MS));
+    } else {
+      startPortrait();
+    }
+  }, [finish, reduceMotion, resultsQueue]);
 
   const handleHit = useCallback((time: number) => {
     if (impactStartedAt.current !== null) return;
@@ -101,10 +138,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     setState(GachaState.HIT);
     transitionTimer.current = window.setTimeout(() => {
       transitionTimer.current = null;
-      if (resultsQueue.length === 1) finish();
-      else setState(GachaState.SHOWCASE);
+      beginShowcase(0);
     }, reduceMotion.matches && !tenPull ? STATIC_IMPACT_TIME : impactDuration);
-  }, [finish, impactDuration, reduceMotion, resultsQueue.length, tenPull]);
+  }, [beginShowcase, impactDuration, reduceMotion, tenPull]);
 
   const fireBall = useCallback((time: number) => {
     if (flightStartedAt.current !== null) return;
@@ -120,13 +156,10 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       finish();
       return;
     }
-    setCurrentIndex(prev => prev + 1);
-    transitionTimer.current = window.setTimeout(() => {
-      transitionTimer.current = null;
-    }, reduceMotion.matches ? 80 : 250);
-  }, [state, currentIndex, resultsQueue.length, finish, reduceMotion]);
+    beginShowcase(currentIndex + 1);
+  }, [state, currentIndex, resultsQueue.length, finish, beginShowcase]);
   const handlePointerDown = () => {
-    revealPressed.current = state === GachaState.SHOWCASE;
+    revealPressed.current = state === GachaState.SHOWCASE && transitionTimer.current === null;
     if (state === GachaState.READY) {
       setIsCharging(true);
       chargeStartRef.current = performance.now();
@@ -214,7 +247,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
   return (
     <div className="summon-engine" data-state={state} ref={stageRef} tabIndex={state === GachaState.IDLE ? undefined : 0}
-      aria-label={state === GachaState.SHOWCASE ? '按 Enter 或空白鍵繼續揭曉' : '長按空白鍵啟動量子觀測'}
+      aria-label={quote ? 'SSR 台詞前導' : state === GachaState.SHOWCASE ? '按 Enter 或空白鍵繼續揭曉' : '長按空白鍵啟動量子觀測'}
       onPointerDown={handlePointerDown} onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp} onPointerLeave={handlePointerUp}
       onClick={() => {
@@ -284,12 +317,11 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
         <p className="summon-hold">長按畫面啟動量子觀測</p>
       )}
 
-      {state === GachaState.SHOWCASE && currentChar && (
-        <div className="summon-reveal" data-rarity={currentChar.rarity}>
-          <div className="summon-reveal-art">
-            <span aria-hidden="true">{currentChar.emoji}</span>
-            {currentChar.fullArt && <img key={currentIndex} src={currentChar.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
-          </div>
+      {quote && <SummonQuoteScreen key={currentIndex} quote={quote} onSkip={tenPull ? finish : undefined} />}
+
+      {state === GachaState.SHOWCASE && currentChar && !quote && (
+        <div key={currentIndex} className="summon-reveal" data-rarity={currentChar.rarity}>
+          <SummonPortraitArt character={currentChar} />
           <div className="summon-portrait-footer allow-scroll-y">
             <div className="summon-portrait-copy" aria-live="polite">
               <span className="summon-portrait-rank">{currentChar.rarity} CLASS</span>

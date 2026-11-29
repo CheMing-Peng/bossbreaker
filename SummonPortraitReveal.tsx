@@ -1,0 +1,45 @@
+import type { FC } from 'react';
+import type { Character } from './registryCharacters';
+
+const quotes: Readonly<Partial<Record<string, string>>> = {
+  schrodinger_ssr: '生命以負熵為食。',
+  bohr_ssr: '觀測原子，必然與它交互作用。',
+  heisenberg_ssr: '位置越精確，動量越不確定。',
+  newton: '若我看得更遠，\n是因為站在巨人的肩膀上。',
+  hawking: '記得抬頭仰望星空。',
+  einstein: '我深信，上帝不擲骰子。',
+};
+
+export const SUMMON_QUOTE_FLASH_MS = 180;
+export const SUMMON_QUOTE_READ_MS = 1000;
+export const summonScanDuration = { R: 220, SR: 300, SSR: 420 };
+
+export function summonQuote(character: Character) {
+  return character.rarity === 'SSR' ? quotes[character.id] : undefined;
+}
+
+export function SummonPortraitArt({ character, onReady }: { character: Character; onReady?: () => void }) {
+  return (
+    <span className="summon-portrait-scene" data-rarity={character.rarity} aria-hidden="true">
+      <span className="summon-reveal-art" onAnimationEnd={onReady ? event => {
+        if (event.target === event.currentTarget && event.animationName === 'summon-portrait-unmask') onReady();
+      } : undefined}>
+        <span>{character.emoji}</span>
+        {character.fullArt && <img src={character.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
+      </span>
+      <span className="summon-reveal-residue" />
+      <span className="summon-reveal-scan" />
+    </span>
+  );
+}
+
+export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ quote, onSkip }) => {
+  return (
+    <div className="summon-quote-screen">
+      <div className="summon-quote-burst" aria-hidden="true" />
+      <p className="summon-quote-text" role="status">{quote}</p>
+      {onSkip && <button type="button" className="summon-quote-skip summon-reveal-skip menu-raster-control menu-control menu-secondary"
+        onClick={event => { event.stopPropagation(); onSkip(); }}>跳過揭曉</button>}
+    </div>
+  );
+};
