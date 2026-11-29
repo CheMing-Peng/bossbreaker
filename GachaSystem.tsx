@@ -56,6 +56,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     return 'R';
   }, [resultsQueue]);
   const tenPull = resultsQueue.length === 10;
+  const observing = state !== GachaState.IDLE && state !== GachaState.SHOWCASE;
   const impactDuration = tenPull ? TEN_OVERVIEW_TIME : IMPACT_TIME[maxRarityInPull];
   const observationArt = useRef<HTMLImageElement[]>([]);
 
@@ -176,7 +177,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   };
 
   useEffect(() => {
-    if (state === GachaState.IDLE || state === GachaState.SHOWCASE) return;
+    if (!observing) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -187,8 +188,11 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+      // Assigning canvas dimensions clears its backing surface, even at the same size.
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
     const observer = new ResizeObserver(resize);
@@ -204,8 +208,8 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
       drawWaveObservation(ctx, width, height, observationArt.current, resultsQueue, time, Math.max(0, charge),
         reduced && impact === null ? null : flight, impact, reduced, maxRarityInPull, observationBall.current);
-      if (state === GachaState.READY && charge >= 1) fireBall(time);
-      if (state === GachaState.IN_FLIGHT && flight === 1) handleHit(time);
+      if (flight === null && charge >= 1) fireBall(time);
+      if (flight === 1 && impact === null) handleHit(time);
       animation = requestAnimationFrame(update);
     };
     animation = requestAnimationFrame(update);
@@ -213,7 +217,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       cancelAnimationFrame(animation);
       observer.disconnect();
     };
-  }, [state, handleHit, fireBall, reduceMotion, maxRarityInPull, resultsQueue, tenPull]);
+  }, [observing, handleHit, fireBall, reduceMotion, maxRarityInPull, resultsQueue, tenPull]);
 
   const startSummon = (count: number) => {
     if (pullStarted.current) return;

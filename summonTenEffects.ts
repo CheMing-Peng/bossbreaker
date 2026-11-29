@@ -25,7 +25,7 @@ function drawWaveBurst(
   const { color, power, ringTime, ringSize, rings, sparks } = effect;
   const progress = elapsed / ringTime;
   const size = Math.min(width * ringSize, height * 0.24);
-  const flash = Math.max(0, 1 - elapsed / 150);
+  const flash = smooth(elapsed / 39) * Math.max(0, 1 - elapsed / 158);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   if (flash > 0) {
@@ -44,7 +44,8 @@ function drawWaveBurst(
     const age = (elapsed - ring * 52) / (ringTime - ring * 30);
     if (age < 0 || age >= 1) continue;
     const radius = 7 + size * (1 - ring * 0.14) * (1 - (1 - age) ** 2.2);
-    ctx.strokeStyle = `rgb(${color} / ${(1 - age) ** 1.15 * (1 - ring * 0.19)})`;
+    const attack = smooth((elapsed - ring * 52) / 32);
+    ctx.strokeStyle = `rgb(${color} / ${attack * (1 - age) ** 1.15 * (1 - ring * 0.19)})`;
     ctx.lineWidth = (1.1 + power * 1.9) * (1 - age * 0.62);
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -63,7 +64,7 @@ function drawWaveBurst(
     const speed = 0.5 + ((seed * 13) % 17) / 17;
     const distance = 5 + size * speed * (1 - (1 - age) ** 1.55);
     const streak = (3 + power * 6 + (seed % 4) * 2) * (1 - age * 0.8);
-    const alpha = (1 - age) ** 1.45;
+    const alpha = smooth((elapsed - delay) / 26) * (1 - age) ** 1.45;
     const verticalSpread = directionY > 0 ? 0.92 : 0.62;
     ctx.strokeStyle = `rgb(${seed % 4 === 0 ? '255 250 234' : color} / ${alpha})`;
     ctx.lineWidth = seed % 7 === 0 ? 1.9 : 0.9;
@@ -201,7 +202,9 @@ export function drawWaveObservation(
     const color = hit ? effect.color : '205 218 239';
     const flightTime = followsBall ? TEN_FLIGHT_TIME : SINGLE_FLIGHT_TIME;
     const hitTime = Math.max(0, age * gap / (launch - last) * flightTime + (impact ?? 0));
-    const flare = hit && !reduced ? Math.max(0, 1 - hitTime / (effect.ringTime * 0.65)) : 0;
+    const flare = hit && !reduced
+      ? smooth(hitTime / 36) * Math.max(0, 1 - hitTime / (effect.ringTime * 0.65))
+      : 0;
     const phase = index * 1.91 + animationTime * (0.0023 + (index % 4) * 0.00058);
     const drift = reduced ? 1 : 0.82 + 0.2 * Math.sin(phase * 0.61 + index * 0.7);
     if (hit && rarity !== 'R') {

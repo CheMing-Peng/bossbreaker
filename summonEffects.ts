@@ -24,8 +24,11 @@ export function drawObservationBall(
   const radius = 11 + energy * 9;
   const orbitScale = radius / 10;
   const highestTier = rarity === 'SSR' ? 5 : rarity === 'SR' ? 4 : 2;
-  if (flight !== null && !reduced) {
-    const tail = Math.min(height * 0.34, 74 + 180 * flight);
+  const tail = flight === null ? 0 : Math.min(Math.max(0, launchY - y), height * 0.34, 74 + 180 * flight);
+  if (tail > 0 && !reduced) {
+    const trailOpacity = Math.min(1, tail / 32);
+    ctx.save();
+    ctx.globalAlpha *= trailOpacity;
     const trail = ctx.createLinearGradient(0, y, 0, y + tail);
     trail.addColorStop(0, '#ffffff');
     trail.addColorStop(0.19, `rgba(${color}, .95)`);
@@ -37,7 +40,6 @@ export function drawObservationBall(
     ctx.lineTo(x, y + tail);
     ctx.closePath();
     ctx.fill();
-    ctx.save();
     ctx.strokeStyle = trail;
     ctx.lineWidth = 4.2;
     ctx.beginPath();
@@ -47,18 +49,20 @@ export function drawObservationBall(
     ctx.restore();
   }
 
-  if (flight === null) {
+  const platformGlow = flight === null ? 1 : Math.max(0, 1 - flight * 24);
+  if (platformGlow > 0) {
     ctx.save();
-    ctx.strokeStyle = `rgba(${color}, ${0.35 + charge * 0.45})`;
+    ctx.globalAlpha *= platformGlow;
+    ctx.strokeStyle = `rgba(${color}, ${0.35 + energy * 0.45})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(x, launchY + 16, 28 + charge * 10, 6 + charge * 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, launchY + 16, 28 + energy * 10, 6 + energy * 3, 0, 0, Math.PI * 2);
     ctx.stroke();
-    if (charge > 0) {
-      ctx.lineWidth = 2.4 + charge * 1.6;
+    if (energy > 0) {
+      ctx.lineWidth = 2.4 + energy * 1.6;
       ctx.strokeStyle = `rgb(${orbColor})`;
       ctx.beginPath();
-      ctx.arc(x, launchY, radius + 12 * orbitScale + 3, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2);
+      ctx.arc(x, launchY, radius + 12 * orbitScale + 3, -Math.PI / 2, -Math.PI / 2 + energy * Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
