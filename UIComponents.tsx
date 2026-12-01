@@ -1,5 +1,7 @@
 
 import { LoadingImage } from './LoadingImage';
+import { prepareImages } from './LoadingStatus';
+import archiveBackground from './img/agent-archive.webp';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { CHARACTERS, Character } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
@@ -152,10 +154,10 @@ export const SummonOverlay: React.FC<{
   );
 };
 
-const AgentPortrait: React.FC<{ character: Character }> = ({ character }) => (
+const AgentPortrait: React.FC<{ character: Character; loadArt?: boolean; loading?: 'eager' | 'lazy' }> = ({ character, loadArt = true, loading = 'lazy' }) => (
   <span className="agent-portrait" aria-hidden="true">
     <span>{character.emoji}</span>
-    {character.fullArt && <LoadingImage src={character.fullArt} alt="" loading="lazy" />}
+    {loadArt && character.fullArt && <LoadingImage src={character.fullArt} alt="" loading={loading} />}
   </span>
 );
 
@@ -165,7 +167,10 @@ export const RosterOverlay: React.FC<{
   records: Record<string, CharacterRecord>;
   onBreakthrough: (id: string) => boolean;
   onClose: () => void;
-}> = ({ collection, breakthroughs, records, onBreakthrough, onClose }) => {
+  onOpeningReady: () => void;
+}> = ({ collection, breakthroughs, records, onBreakthrough, onClose, onOpeningReady }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [requestedPortraits, setRequestedPortraits] = useState<Set<string>>(() => new Set());
   const [selected, setSelected] = useState<Character | null>(null);
   const [upgrading, setUpgrading] = useState(false);
   const [showMotionUnlock, setShowMotionUnlock] = useState(false);
@@ -178,6 +183,44 @@ export const RosterOverlay: React.FC<{
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const wheelSettleUntil = useRef(0);
+
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    const cards = [...scroll.querySelectorAll<HTMLButtonElement>('button[data-character-id]')];
+    const viewport = scroll.getBoundingClientRect();
+    const firstScreen = cards.filter(card => {
+      const bounds = card.getBoundingClientRect();
+      return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
+    });
+    const initialCards = new Set(firstScreen);
+    const initialIds = new Set(firstScreen.map(card => card.getAttribute('data-character-id') ?? ''));
+    setRequestedPortraits(initialIds);
+
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting && entry.intersectionRatio > 0);
+      if (!visible.length) return;
+      setRequestedPortraits(previous => {
+        const next = new Set(previous);
+        for (const { target } of visible) {
+          const id = target.getAttribute('data-character-id');
+          if (id) next.add(id);
+        }
+        return next;
+      });
+      visible.forEach(({ target }) => observer.unobserve(target));
+    }, { root: scroll });
+    cards.filter(card => !initialCards.has(card)).forEach(card => observer.observe(card));
+
+    const cancel = prepareImages([
+      archiveBackground,
+      ...CHARACTERS.filter(character => initialIds.has(character.id)).map(character => character.fullArt),
+    ], onOpeningReady, 4000);
+    return () => {
+      observer.disconnect();
+      cancel();
+    };
+  }, [onOpeningReady]);
 
   const owned = selected ? collection[selected.id] || 0 : 0;
   const stars = selected ? breakthroughs[selected.id] || 0 : 0;
@@ -276,16 +319,16 @@ export const RosterOverlay: React.FC<{
           <h2>代理人檔案庫</h2>
           <button type="button" className="archive-close menu-control" onClick={onClose} aria-label="關閉角色檔案">✕</button>
         </header>
-        <div className="archive-scroll allow-scroll-y">
+        <div ref={scrollRef} className="archive-scroll allow-scroll-y">
           <div className="archive-grid">
             {CHARACTERS.map(character => {
               const copies = collection[character.id] || 0;
               const rank = breakthroughs[character.id] || 0;
               return (
                 <button type="button" className="archive-card" data-rarity={character.rarity} data-locked={copies === 0}
-                  key={character.id} aria-label={character.name + (copies ? '' : '，限閱')}
+                  key={character.id} data-character-id={character.id} aria-label={character.name + (copies ? '' : '，限閱')}
                   onClick={event => { trigger.current = event.currentTarget; setSelected(character); }}>
-                  <AgentPortrait character={character} />
+                  <AgentPortrait character={character} loadArt={requestedPortraits.has(character.id)} loading="eager" />
                   <span className="archive-card-rarity">{character.rarity}</span>
                   <span className="archive-card-caption">
                     <strong>{character.name.split(' (')[0]}</strong>

@@ -62,10 +62,10 @@ const App: React.FC = () => {
   const [battleMenu, setBattleMenu] = useState<'options' | 'confirmExit' | null>(null);
   const showConfirmMenu = battleMenu !== null;
   const [startupReady, setStartupReady] = useState(false);
-  const [summonPending, setSummonPending] = useState(false);
+  const [overlayPending, setOverlayPending] = useState(false);
   const [summonVideoReady, setSummonVideoReady] = useState(false);
   const [summonImagesReady, setSummonImagesReady] = useState(false);
-  const summonLoadingRef = useRef<HTMLDivElement>(null);
+  const overlayLoadingRef = useRef<HTMLDivElement>(null);
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
@@ -112,9 +112,9 @@ const App: React.FC = () => {
   }, [hasCompletedTutorial, showTutorial, status, startupReady]);
 
   useLayoutEffect(() => {
-    if (summonPending) summonLoadingRef.current?.focus({ preventScroll: true });
+    if (overlayPending) overlayLoadingRef.current?.focus({ preventScroll: true });
     else if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
-  }, [menuOverlay, summonPending]);
+  }, [menuOverlay, overlayPending]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -179,20 +179,21 @@ const App: React.FC = () => {
   }, [isLoaded, hasCompletedTutorial, startupReady, currentChar?.fullArt]);
 
   useEffect(() => {
-    if (!summonPending) return;
+    if (!overlayPending || menuOverlay !== 'summon') return;
     const cancelImages = prepareImages([summonBackground, firstFeaturedPortrait], () => setSummonImagesReady(true));
-    const timer = window.setTimeout(() => setSummonPending(false), 4000);
+    const timer = window.setTimeout(() => setOverlayPending(false), 4000);
     return () => {
       cancelImages();
       window.clearTimeout(timer);
     };
-  }, [summonPending]);
+  }, [overlayPending, menuOverlay]);
 
   useLayoutEffect(() => {
-    if (summonPending && summonImagesReady && summonVideoReady) setSummonPending(false);
-  }, [summonPending, summonImagesReady, summonVideoReady]);
+    if (overlayPending && menuOverlay === 'summon' && summonImagesReady && summonVideoReady) setOverlayPending(false);
+  }, [overlayPending, menuOverlay, summonImagesReady, summonVideoReady]);
 
   const onSummonVideoReady = useCallback(() => setSummonVideoReady(true), []);
+  const onRosterReady = useCallback(() => setOverlayPending(false), []);
   
   const hasAnyBreakthrough = unlockedCharacters.some(char => {
     const owned = collection[char.id] || 0;
@@ -426,13 +427,13 @@ const App: React.FC = () => {
     if (overlay === 'summon') {
       setSummonImagesReady(false);
       setSummonVideoReady(false);
-      setSummonPending(true);
     }
+    if (overlay === 'summon' || overlay === 'roster') setOverlayPending(true);
     setMenuOverlay(overlay);
   };
 
   const closeMenuOverlay = () => {
-    setSummonPending(false);
+    setOverlayPending(false);
     setMenuOverlay(null);
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
@@ -624,19 +625,19 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {summonPending && (
-              <div className="summon-loading" ref={summonLoadingRef} tabIndex={-1}
+            {overlayPending && (
+              <div className="overlay-loading" ref={overlayLoadingRef} tabIndex={-1}
                 onKeyDown={event => { if (event.key === 'Escape') closeMenuOverlay(); }}>
                 <LoadingStatus />
               </div>
             )}
             {menuOverlay && (
-              <div ref={menuOverlayRef} role="dialog" aria-modal={summonPending ? undefined : true} aria-label={menuOverlayTitles[menuOverlay]}
-                aria-hidden={summonPending || undefined} inert={summonPending} tabIndex={-1}
-                className={`absolute inset-0 z-[110]${summonPending ? ' summon-preparing' : ''}`} onKeyDown={onMenuOverlayKeyDown}>
+              <div ref={menuOverlayRef} role="dialog" aria-modal={overlayPending ? undefined : true} aria-label={menuOverlayTitles[menuOverlay]}
+                aria-hidden={overlayPending || undefined} inert={overlayPending} tabIndex={-1}
+                className={`absolute inset-0 z-[110]${overlayPending ? ' overlay-preparing' : ''}`} onKeyDown={onMenuOverlayKeyDown}>
                 {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay}
-                  preparing={summonPending} onOpeningVideoReady={onSummonVideoReady} />}
-                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} />}
+                  preparing={overlayPending} onOpeningVideoReady={onSummonVideoReady} />}
+                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} onOpeningReady={onRosterReady} />}
                 {menuOverlay === 'save' && (
                   <SaveCodePanel save={{ diamonds, collection, breakthroughs, hasCompletedTutorial }}
                     isGM={isGMMode} onRestore={restoreSaveCode} onClose={closeMenuOverlay} />
