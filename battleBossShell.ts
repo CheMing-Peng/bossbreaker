@@ -40,7 +40,12 @@ export function getBossShellVertices(boss: BossShellSize): Vector2D[] {
     return [{ x: left, y: top }, { x: -left, y: top }, { x: -left, y: -top }, { x: left, y: -top }];
   }
   if (boss.shape === BossShape.TRIANGLE) {
-    return [{ x: 0, y: top }, { x: -left, y: top + height }, { x: left, y: top + height }];
+    // The painted shell is inset within the PNG's transparent margins.
+    return [
+      { x: left + width * 0.504, y: top + height * 0.037 },
+      { x: left + width * 0.96, y: top + height * 0.93 },
+      { x: left + width * 0.049, y: top + height * 0.938 },
+    ];
   }
   const sides = boss.shape === BossShape.CIRCLE ? 16 : 5;
   const radius = boss.shape === BossShape.CIRCLE ? width / 2 : 75;
