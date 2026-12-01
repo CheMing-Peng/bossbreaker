@@ -126,7 +126,6 @@ export const updateLevelFlow = (
     if (b.pos.y > 180 && b.vel.y > 0) { b.pos.y = 180; b.vel.y = 0; if (isTutorial) screenShake.current = 30; } 
     if (b.pos.y < 0 && !isTutorial) { b.vel.y = Math.abs(b.vel.y); b.pos.y = 0; }
     if (b.pos.x < 120) { b.vel.x = Math.abs(b.vel.x); b.pos.x = 120; } if (b.pos.x > canvasWidth - 120) { b.vel.x = -Math.abs(b.vel.x); b.pos.x = canvasWidth - 120; }
-    Monsters.updateBossWeakPoint(b, time);
     const baseInterval = Math.max(800, 2600 - (level % 10) * 180); const speed = Math.min(3.5 + level * 0.45, 8.0);
     
     if (isTutorial && b.hp > 1000) { if (time - b.lastShootTime > 300) { b.lastShootTime = time; const angle = Math.atan2(p.pos.y - b.pos.y, p.pos.x - b.pos.x); bullets.push({ pos: { ...b.pos }, vel: { x: Math.cos(angle)*7, y: Math.sin(angle)*7 }, radius: 6 }); } }

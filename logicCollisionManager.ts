@@ -1,9 +1,10 @@
 
 import { MutableRefObject } from 'react';
-import { Vector2D, Player, Entity, LevelPhase, Boss, BossShape, Effect, EmitAbilityPulse } from './types';
+import { Vector2D, Player, Entity, LevelPhase, Boss, Effect, EmitAbilityPulse } from './types';
 import * as Physics from './enginePhysics';
 import { Character } from './registryCharacters';
 import { BURST_ENERGY_REWARD } from './constants';
+import { bossShellContact, bossWeakPointContact, bounceOffEnemy, minionContact } from './battleEnemyGeometry';
 import { emitCrystalEffect } from './battleCrystalEffects';
 
 const addContactSparks = (effects: Effect[], x: number, y: number, nx: number, ny: number, color: string) => {
@@ -138,7 +139,8 @@ export const checkBallCollisions = (
       for (let mIdx = minions.length - 1; mIdx >= 0; mIdx--) {
         const m = minions[mIdx];
         if (!m) continue;
-        if (Math.hypot(ball.pos.x - m.pos.x, ball.pos.y - m.pos.y) < m.radius! + ball.radius!) {
+        const contact = minionContact(ball.pos, ball.radius!, m, now);
+        if (contact) {
             hasHitThisFrame = true;
             
             m.hp! -= p.attrs.attack * (1 + (ball.bounceCount || 0) * 0.25); 
@@ -149,7 +151,7 @@ export const checkBallCollisions = (
               tools.updateScore(m.isTemporary ? 25 : 10);
               if (isTutorial) tools.onTutorialAction('MINION_KILL');
             }
-            ball.vel.y *= -1;
+            bounceOffEnemy(ball, contact);
             // 完成坍縮後結束這一幀，淘汰球與後續接球分身從下一幀重新判定。
             if (collapseOnTargetHit(ball)) return;
             
@@ -164,32 +166,12 @@ export const checkBallCollisions = (
     // --- 檢查 Boss 碰撞 ---
     if (!hasHitThisFrame && phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
       const b = boss;
-      let hit = false; let weakHit = false; const epsilon = 1.0;
-      const weakX = b.pos.x + b.weakPoint.relPos.x; const weakY = b.pos.y + b.weakPoint.relPos.y;
-      if (Math.hypot(ball.pos.x - weakX, ball.pos.y - weakY) < b.weakPoint.radius + ball.radius!) weakHit = true;
-      
-      if (b.shape === BossShape.RECTANGLE) {
-        const dx = ball.pos.x - b.pos.x; const dy = ball.pos.y - b.pos.y; const halfW = b.width!/2 + ball.radius!; const halfH = b.height!/2 + ball.radius!;
-        if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
-            hit = true; const wy = halfW * dy; const hx = halfH * dx;
-            if (wy > hx) { if (wy > -hx) { ball.vel.y = Math.abs(ball.vel.y) + Math.abs(b.vel.y); ball.pos.y = b.pos.y + halfH + epsilon; } else { ball.vel.x = -Math.abs(ball.vel.x) - Math.abs(b.vel.x); ball.pos.x = b.pos.x - halfW - epsilon; } }
-            else { if (wy > -hx) { ball.vel.x = Math.abs(ball.vel.x) + Math.abs(b.vel.x); ball.pos.x = b.pos.x + halfW + epsilon; } else { ball.vel.y = -Math.abs(ball.vel.y) - Math.abs(b.vel.y); ball.pos.y = b.pos.y - halfH - epsilon; } }
-        }
-      } else if (b.shape === BossShape.CIRCLE || b.shape === BossShape.PENTAGON) {
-        const rOffset = b.shape === BossShape.PENTAGON ? 15 : 0;
-        const dist = Math.hypot(ball.pos.x - b.pos.x, ball.pos.y - b.pos.y); const minShield = b.radius! + ball.radius! + rOffset;
-        if (dist < minShield) {
-          hit = true; const angle = Math.atan2(ball.pos.y - b.pos.y, ball.pos.x - b.pos.x);
-          ball.vel.x = Math.cos(angle) * p.attrs.ballSpeed; ball.vel.y = Math.sin(angle) * p.attrs.ballSpeed;
-          ball.pos.x = b.pos.x + Math.cos(angle) * (minShield + epsilon); ball.pos.y = b.pos.y + Math.sin(angle) * (minShield + epsilon);
-        }
-      } else if (b.shape === BossShape.TRIANGLE) {
-        if (Math.abs(ball.pos.x - b.pos.x) < 70 + ball.radius! && Math.abs(ball.pos.y - b.pos.y) < 60 + ball.radius!) {
-            hit = true; if (ball.pos.y > b.pos.y) { ball.vel.y = Math.abs(ball.vel.y); ball.pos.y += epsilon; } else { ball.vel.y = -Math.abs(ball.vel.y); ball.pos.y -= epsilon; }
-        }
-      }
-
-      if (hit || weakHit) {
+      const bodyContact = bossShellContact(ball.pos, ball.radius!, b);
+      const weakContact = bossWeakPointContact(ball.pos, ball.radius!, b);
+      const weakHit = Boolean(weakContact);
+      const contact = bodyContact ?? weakContact;
+      if (contact) {
+        bounceOffEnemy(ball, contact);
         hasHitThisFrame = true;
         screenShake.current = Math.max(screenShake.current, weakHit ? 32 : 17);
         const comboMultiplier = 1 + (ball.bounceCount || 0) * 0.25; const finalDamage = p.attrs.attack * comboMultiplier * (weakHit ? 2.5 : 1);
@@ -306,6 +288,7 @@ export const checkBulletCollisions = (
   canvasWidth: number,
   canvasHeight: number,
   isTutorial: boolean,
+  time: number,
   tools: {
     createShatter: (x: number, y: number, color: string) => void,
     emitPulse: EmitAbilityPulse,
@@ -343,7 +326,7 @@ export const checkBulletCollisions = (
       const nearest = tools.getNearest(bul.pos);
       if (nearest) Physics.applyHoming(bul, nearest, 0.15, 10);
       if (phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
-        if (Math.hypot(bul.pos.x - boss.pos.x, bul.pos.y - boss.pos.y) < boss.radius! + bul.radius!) {
+        if (bossShellContact(bul.pos, bul.radius!, boss)) {
           boss.hp -= p.attrs.attack * 0.5;
           emitCrystalEffect(effectsRef.current, boss, 'hit', bul.pos);
           screenShake.current = Math.max(screenShake.current, 14);
@@ -352,15 +335,17 @@ export const checkBulletCollisions = (
           continue;
         }
       }
-      minions.forEach((m, mIdx) => {
-        if (m && Math.hypot(bul.pos.x - m.pos.x, bul.pos.y - m.pos.y) < m.radius! + bul.radius!) {
+      for (let mIdx = 0; mIdx < minions.length; mIdx++) {
+        const m = minions[mIdx];
+        if (m && minionContact(bul.pos, bul.radius!, m, time)) {
           m.hp! -= p.attrs.attack;
           emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', bul.pos);
           screenShake.current = Math.max(screenShake.current, m.hp! <= 0 ? 16 : 9);
           if (m.hp! <= 0) minions.splice(mIdx, 1);
           bullets.splice(idx, 1);
+          break;
         }
-      });
+      }
       if (idx >= bullets.length || bullets[idx] !== bul) continue;
       if (bul.pos.y < 0 || (bul.bounceCount || 0) >= 3) { tools.createShatter(bul.pos.x, bul.pos.y, '#fbbf24'); bullets.splice(idx, 1); continue; }
       if (bul.pos.x < 5 || bul.pos.x > canvasWidth - 5) { bul.vel.x *= -1; bul.bounceCount = (bul.bounceCount || 0) + 1; }
