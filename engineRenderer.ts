@@ -1090,11 +1090,11 @@ export const drawBossHpBar = (
     trail.hitAt = time;
   }
   const trailingRatio = trailAt(trail);
-  const barW = Math.min(canvasWidth - 48, 280);
-  const barH = Math.round(barW * 0.10);
+  const barW = Math.min(canvasWidth - 124, 280);
+  const barH = Math.round(barW * 0.08);
   const x = (canvasWidth - barW) / 2;
   const lift = 6 * Math.max(0, Math.min(1, (canvasWidth - 320) / 70));
-  const y = 48 - Math.round(lift);
+  const y = 40 - Math.round(lift);
 
   const entryProgress = reduceMotion ? 1 : Math.min(1, (time - trail.enteredAt) / 320);
   const opening = 1 - (1 - Math.max(0, entryProgress)) ** 3;

@@ -51,7 +51,8 @@ const App: React.FC = () => {
   const [powerUpOptions, setPowerUpOptions] = useState<PowerUp[]>([]);
   const [selectedPowerUp, setSelectedPowerUp] = useState<PowerUp | null>(null);
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
-  const [showConfirmMenu, setShowConfirmMenu] = useState(false);
+  const [battleMenu, setBattleMenu] = useState<'options' | 'confirmExit' | null>(null);
+  const showConfirmMenu = battleMenu !== null;
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
   const [wordmarkAvailable, setWordmarkAvailable] = useState(true);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
@@ -207,7 +208,7 @@ const App: React.FC = () => {
       
       setBgMode(BackgroundMode.BATTLE);
       setStatus(GameStatus.PLAYING);
-      setShowConfirmMenu(false);
+      setBattleMenu(null);
       
       warpTimers.current = [window.setTimeout(() => {
         setWarpAlpha(0);
@@ -221,7 +222,7 @@ const App: React.FC = () => {
     setBgMode(BackgroundMode.IDLE);
     setStatus(GameStatus.MENU);
     setPlayerState(null);
-    setShowConfirmMenu(false);
+    setBattleMenu(null);
     setPowerUpCounts({});
   }, []);
 
@@ -420,12 +421,13 @@ const App: React.FC = () => {
   };
 
   const resumeBattle = () => {
-    setShowConfirmMenu(false);
+    setBattleMenu(null);
     requestAnimationFrame(() => leaveButton.current?.focus());
   };
 
   const onMenuOverlayKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' && showConfirmMenu) resumeBattle();
+    if (event.key === 'Escape' && battleMenu === 'confirmExit') setBattleMenu('options');
+    if (event.key === 'Escape' && battleMenu === 'options') resumeBattle();
     if (event.key === 'Escape' && (menuOverlay === 'review' || menuOverlay === 'save')) closeMenuOverlay();
     if (event.key !== 'Tab') return;
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [href], [tabindex="0"]')]
@@ -619,14 +621,35 @@ const App: React.FC = () => {
                 setScore(finalScore.current);
               }}
             />
-            {status === GameStatus.PLAYING && <button ref={leaveButton} disabled={showConfirmMenu} onClick={() => setShowConfirmMenu(true)} className="absolute top-4 right-4 z-20 bg-slate-800/60 hover:bg-red-600/80 text-white px-4 py-2 rounded-xl text-xs font-black border border-white/10 backdrop-blur-sm transition-all active:scale-90 shadow-lg">✕ 離開</button>}
+            {status === GameStatus.PLAYING && (
+              <button ref={leaveButton} type="button" disabled={showConfirmMenu} onClick={() => setBattleMenu('options')}
+                aria-label="戰鬥選單" aria-haspopup="dialog" aria-expanded={showConfirmMenu}
+                className="absolute top-2 right-2 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-800/60 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-slate-700/80">
+                <span aria-hidden="true" className="flex w-4 flex-col gap-1">
+                  <span className="h-0.5 rounded-full bg-current" />
+                  <span className="h-0.5 rounded-full bg-current" />
+                  <span className="h-0.5 rounded-full bg-current" />
+                </span>
+              </button>
+            )}
             {showConfirmMenu && (
               <div className="battle-dialog absolute inset-0 z-[110] allow-scroll-y">
-                <div role="dialog" aria-modal="true" aria-labelledby="interrupt-title" onKeyDown={onMenuOverlayKeyDown} className="menu-frame battle-dialog-panel text-center space-y-6">
-                  <h3 id="interrupt-title" className="text-xl font-bold text-white uppercase tracking-wider">中斷任務？</h3>
+                <div key={battleMenu} role="dialog" aria-modal="true" aria-labelledby="interrupt-title" onKeyDown={onMenuOverlayKeyDown} className="menu-frame battle-dialog-panel text-center space-y-6">
+                  <h3 id="interrupt-title" className="text-xl font-bold text-white uppercase tracking-wider">
+                    {battleMenu === 'confirmExit' ? '確定中止任務？' : '戰鬥選單'}
+                  </h3>
                   <div className="flex flex-col gap-3">
-                    <button onClick={backToMenu} className="battle-dialog-action menu-raster-control menu-control menu-deploy">中止並退出</button>
-                    <button autoFocus onClick={resumeBattle} className="battle-dialog-action menu-raster-control menu-control menu-secondary">繼續戰鬥</button>
+                    {battleMenu === 'confirmExit' ? (
+                      <>
+                        <button onClick={backToMenu} className="battle-dialog-action menu-raster-control menu-control menu-deploy">中止並退出</button>
+                        <button autoFocus onClick={() => setBattleMenu('options')} className="battle-dialog-action menu-raster-control menu-control menu-secondary">返回戰鬥選單</button>
+                      </>
+                    ) : (
+                      <>
+                        <button autoFocus onClick={resumeBattle} className="battle-dialog-action menu-raster-control menu-control menu-secondary">繼續戰鬥</button>
+                        <button onClick={() => setBattleMenu('confirmExit')} className="battle-dialog-action menu-raster-control menu-control menu-deploy">離開戰鬥</button>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
