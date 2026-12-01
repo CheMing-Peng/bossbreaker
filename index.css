@@ -211,12 +211,24 @@
 }
 
 .battle-space-track--far .battle-space-tile {
-  --far-seam-glow: rgb(59 105 160 / 36%);
+  position: relative;
+  isolation: isolate;
+  --far-seam-glow: rgb(43 81 136 / 24%);
   background:
     radial-gradient(ellipse 66% 24% at 73% 0%, var(--far-seam-glow), transparent 100%),
     radial-gradient(ellipse 66% 24% at 73% 100%, var(--far-seam-glow), transparent 100%),
-    radial-gradient(ellipse 88% 31% at 18% 33%, rgb(76 130 183 / 62%), rgb(52 94 151 / 37%) 48%, transparent 100%),
-    radial-gradient(ellipse 83% 27% at 92% 71%, rgb(90 102 172 / 53%), rgb(61 75 144 / 32%) 47%, transparent 100%);
+    radial-gradient(ellipse 88% 31% at 18% 33%, rgb(59 105 159 / 37%), transparent 100%),
+    radial-gradient(ellipse 83% 27% at 92% 71%, rgb(73 89 150 / 29%), transparent 100%),
+    #061225;
+}
+
+.battle-space-track--far .battle-space-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./ui-proposal/concepts/observatory-summon-states/ten-wave-assets-v2/deep-starfield.png') center / cover no-repeat;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
 
 .battle-space-track--near {
