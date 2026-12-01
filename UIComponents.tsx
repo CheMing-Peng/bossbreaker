@@ -9,7 +9,7 @@ import GachaSystem from './GachaSystem';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
 import { SummonPortraitArt } from './SummonPortraitReveal';
 
-export const CharacterCard: React.FC<{ char: Character, isActive: boolean, breakthrough?: number }> = ({ char, isActive, breakthrough = 0 }) => (
+export const CharacterCard: React.FC<{ char: Character; isActive: boolean; onOpenDetails: (trigger: HTMLButtonElement) => void }> = ({ char, isActive, onOpenDetails }) => (
   <div 
     className="menu-character-card flex-shrink-0 flex flex-col items-center justify-center snap-center transition-all duration-300 transform pointer-events-none"
     style={{
@@ -29,10 +29,15 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
           />
         </div>
       )}
-      {breakthrough > 0 && (
-        <div className="menu-portrait-stars">
-          ★{breakthrough}
-        </div>
+      <div className="menu-card-identity">
+        <span>{char.name.split(' (')[0]}{char.id.endsWith('_ssr') && <small>量子升級</small>}</span>
+        <span className="menu-card-rarity">{char.rarity}</span>
+      </div>
+      {isActive && (
+        <button type="button" className="menu-card-details" aria-label={`查看${char.name}的角色詳情`}
+          onMouseDown={event => event.stopPropagation()} onClick={event => onOpenDetails(event.currentTarget)}>
+          <span aria-hidden="true" />
+        </button>
       )}
     </div>
   </div>
@@ -168,10 +173,12 @@ export const RosterOverlay: React.FC<{
   onBreakthrough: (id: string) => boolean;
   onClose: () => void;
   onOpeningReady: () => void;
-}> = ({ collection, breakthroughs, records, onBreakthrough, onClose, onOpeningReady }) => {
+  initialCharacter: Character | null;
+  preparing: boolean;
+}> = ({ collection, breakthroughs, records, onBreakthrough, onClose, onOpeningReady, initialCharacter, preparing }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [requestedPortraits, setRequestedPortraits] = useState<Set<string>>(() => new Set());
-  const [selected, setSelected] = useState<Character | null>(null);
+  const [selected, setSelected] = useState<Character | null>(initialCharacter);
   const [upgrading, setUpgrading] = useState(false);
   const [showMotionUnlock, setShowMotionUnlock] = useState(false);
   const [infoHidden, setInfoHidden] = useState(false);
@@ -185,6 +192,7 @@ export const RosterOverlay: React.FC<{
   const wheelSettleUntil = useRef(0);
 
   useLayoutEffect(() => {
+    if (initialCharacter) return prepareImages([archiveBackground, initialCharacter.fullArt], onOpeningReady, 4000);
     const scroll = scrollRef.current;
     if (!scroll) return;
     const cards = [...scroll.querySelectorAll<HTMLButtonElement>('button[data-character-id]')];
@@ -220,7 +228,7 @@ export const RosterOverlay: React.FC<{
       observer.disconnect();
       cancel();
     };
-  }, [onOpeningReady]);
+  }, [initialCharacter, onOpeningReady]);
 
   const owned = selected ? collection[selected.id] || 0 : 0;
   const stars = selected ? breakthroughs[selected.id] || 0 : 0;
@@ -231,8 +239,8 @@ export const RosterOverlay: React.FC<{
   }, []);
 
   useLayoutEffect(() => {
-    if (selected) closeDetail.current?.focus({ preventScroll: true });
-  }, [selected]);
+    if (selected && !preparing) closeDetail.current?.focus({ preventScroll: true });
+  }, [selected, preparing]);
 
   useLayoutEffect(() => {
     if (showMotionUnlock) confirmMotionUnlock.current?.focus({ preventScroll: true });
@@ -247,6 +255,10 @@ export const RosterOverlay: React.FC<{
     if (upgrading && stars >= 3) return;
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
+    if (initialCharacter) {
+      onClose();
+      return;
+    }
     setUpgrading(false);
     setInfoHidden(false);
     setDragOffset(0);
@@ -314,7 +326,7 @@ export const RosterOverlay: React.FC<{
 
   return (
     <div className="archive-screen">
-      <div className="archive-list-shell" inert={selected !== null}>
+      {!initialCharacter && <div className="archive-list-shell" inert={selected !== null}>
         <header className="archive-header">
           <h2>代理人檔案庫</h2>
           <button type="button" className="archive-close menu-control" onClick={onClose} aria-label="關閉角色檔案">✕</button>
@@ -340,7 +352,7 @@ export const RosterOverlay: React.FC<{
             })}
           </div>
         </div>
-      </div>
+      </div>}
 
       {selected && (
         <div className="archive-detail" role="region" aria-label={selected.name} inert={showMotionUnlock}
@@ -383,7 +395,7 @@ export const RosterOverlay: React.FC<{
           </div>
           <button type="button" ref={closeDetail} className="archive-close archive-close--fixed menu-control"
             disabled={upgrading && stars >= 3}
-            onClick={backToList} aria-label="返回角色列表">✕</button>
+            onClick={backToList} aria-label={initialCharacter ? '關閉角色詳情' : '返回角色列表'}>✕</button>
           <section className="archive-data" data-hidden={infoHidden} data-dragging={dragOffset !== 0} inert={infoHidden}
             style={{ '--archive-drag-offset': `${dragOffset}px` } as React.CSSProperties}
             aria-label="角色資訊與數據檔案">
@@ -392,7 +404,13 @@ export const RosterOverlay: React.FC<{
               <header className="archive-identity-copy menu-frame" data-rarity={selected.rarity}>
                 <span className="archive-rarity">{selected.rarity}</span>
                 <h3>{selected.name}</h3>
-                <p>{owned ? selected.description : '權限不足。取得此代理人後可查看完整檔案。'}</p>
+                {owned ? (
+                  <dl className="archive-abilities">
+                    <div><dt>特性</dt><dd>{selected.dossier.trait}</dd></div>
+                    <div><dt>爆裂</dt><dd>{selected.dossier.burst}</dd></div>
+                    {selected.dossier.threeStars && <div><dt>三星</dt><dd>{selected.dossier.threeStars}</dd></div>}
+                  </dl>
+                ) : <p>權限不足。取得此代理人後可查看完整檔案。</p>}
               </header>
               <h4 className="archive-data-title">數據檔案</h4>
               {owned ? (
