@@ -25,6 +25,8 @@ const isGMMode = (import.meta.env.DEV || isMobileTestSite)
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
 const openingBackground = new URL('./ui-proposal/assets/story/world-overlap-background.png', import.meta.url).href;
+const upgradeBackground = new URL('./img/quantum-upgrade-terminal.png', import.meta.url).href;
+const upgradeCardFrame = new URL('./img/quantum-upgrade-card-frame.webp', import.meta.url).href;
 const menuBackground = new URL('./img/space-nebula-middle.png', import.meta.url).href;
 const menuDeployFrame = new URL('./img/menu-button-red.png', import.meta.url).href;
 const menuSecondaryFrame = new URL('./img/menu-button-blue.png', import.meta.url).href;
@@ -177,6 +179,14 @@ const App: React.FC = () => {
       : [openingBackground];
     return prepareImages(assets, () => setStartupReady(true), 3000);
   }, [isLoaded, hasCompletedTutorial, startupReady, currentChar?.fullArt]);
+
+  useEffect(() => {
+    if (menuOverlay === 'review') return prepareImages([openingBackground]);
+  }, [menuOverlay]);
+
+  useEffect(() => {
+    if (deployment > 0) return prepareImages([upgradeBackground, upgradeCardFrame]);
+  }, [deployment]);
 
   useEffect(() => {
     if (!overlayPending || menuOverlay !== 'summon') return;

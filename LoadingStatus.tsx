@@ -7,17 +7,18 @@ export function LoadingStatus() {
   );
 }
 
-export function prepareImages(urls: Array<string | undefined>, onReady: () => void, timeout?: number) {
+export function prepareImages(urls: Array<string | undefined>, onReady?: () => void, timeout?: number) {
   let cancelled = false;
   const finish = () => {
     if (cancelled) return;
     cancelled = true;
     window.clearTimeout(timer);
-    onReady();
+    onReady?.();
   };
   const timer = timeout === undefined ? undefined : window.setTimeout(finish, timeout);
   void Promise.allSettled(urls.filter(Boolean).map(url => {
     const image = new Image();
+    if (!onReady) image.fetchPriority = 'low';
     image.src = url!;
     return image.decode();
   })).then(finish);
