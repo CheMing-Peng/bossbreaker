@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>降維戰爭</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -158,6 +157,96 @@
             animation: menu-fade-in 3s cubic-bezier(0.33, 1, 0.68, 1) forwards;
         }
 
+        #startup-loading,
+        .overlay-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 111;
+            display: grid;
+            place-items: center;
+        }
+
+        #startup-loading { background: #020617; }
+        .overlay-loading { background: rgb(2 6 23 / 88%); }
+        .overlay-preparing { visibility: hidden; }
+
+        .loading-status {
+            width: min(44vw, 172px);
+            display: grid;
+            gap: 15px;
+            color: #b6ddff;
+            text-align: center;
+            font: 600 14px/1.5 ui-monospace, Consolas, monospace;
+            letter-spacing: 0.22em;
+        }
+
+        #startup-loading .loading-status {
+            animation: show-loading 0s 160ms backwards;
+        }
+
+        .loading-ball {
+            position: relative;
+            display: block;
+            width: 76px;
+            height: 76px;
+            justify-self: center;
+        }
+
+        .loading-ball::before {
+            content: '';
+            position: absolute;
+            inset: 23px;
+            border-radius: 50%;
+            border: 1px solid #fff0ae;
+            background: radial-gradient(circle, #f7ffff 0%, #fff0ae 27%, #ffa733 68%, #a34513 100%);
+            box-shadow: 0 0 17px #ffa733b8;
+            animation: loading-ball-pulse 1.8s ease-in-out infinite alternate;
+        }
+
+        .loading-orbit {
+            position: absolute;
+            inset: var(--inset, 8px);
+            transform: rotate(var(--tilt, 0deg));
+        }
+
+        .loading-orbit::before {
+            content: '';
+            position: absolute;
+            inset: 14% 0;
+            border: 1px solid #ffa73352;
+            border-radius: 50%;
+        }
+
+        .loading-orbit::after,
+        .loading-orbit:first-child > span {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff0ae;
+            box-shadow: 0 0 5px #ffa733;
+            offset-path: ellipse(50% 36% at 50% 50%);
+            animation: loading-orbit var(--period, 1.8s) linear var(--delay, 0s) infinite var(--direction, normal);
+        }
+
+        .loading-orbit:first-child { --inset: 15px; --period: 1.35s; }
+        .loading-orbit:first-child > span { --period: 1.65s; --direction: reverse; --delay: -0.45s; }
+        .loading-orbit:nth-child(2) { --tilt: -60deg; --direction: reverse; --delay: -0.7s; }
+        .loading-orbit:nth-child(3) { --tilt: 5deg; --inset: 6px; --period: 2.1s; --delay: -1.1s; }
+        .loading-orbit:nth-child(4) { --tilt: 60deg; --inset: 4px; --direction: reverse; --period: 2.3s; --delay: -1.65s; }
+
+        @keyframes show-loading { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes loading-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+        @keyframes loading-ball-pulse { to { transform: scale(1.08); } }
+        @media (prefers-reduced-motion: reduce) {
+            .loading-ball::before,
+            .loading-orbit::after,
+            .loading-orbit:first-child > span {
+                animation-play-state: paused;
+            }
+        }
+
     </style>
 
 <script type="importmap">
@@ -169,10 +258,22 @@
   }
 }
 </script>
-  <script type="module" crossorigin src="/bossbreaker/assets/index-ChhT1CfS.js"></script>
-  <link rel="stylesheet" crossorigin href="/bossbreaker/assets/index-1H5AAG2J.css">
+  <script type="module" crossorigin src="/bossbreaker/assets/index-hcsNtkrg.js"></script>
+  <link rel="stylesheet" crossorigin href="/bossbreaker/assets/index-Dwaplmol.css">
 </head>
 <body>
     <div id="root"></div>
+    <div id="startup-loading">
+      <div class="loading-status" role="status">
+        <span>LOADING</span>
+        <span class="loading-ball" aria-hidden="true">
+          <span class="loading-orbit"><span></span></span>
+          <span class="loading-orbit"></span>
+          <span class="loading-orbit"></span>
+          <span class="loading-orbit"></span>
+        </span>
+      </div>
+    </div>
+    <script src="https://cdn.tailwindcss.com"></script>
 </body>
 </html>
