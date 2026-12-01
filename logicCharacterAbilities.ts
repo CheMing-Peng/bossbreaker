@@ -73,7 +73,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
     ball.vel.x = dx / distance * player.attrs.ballSpeed;
     ball.vel.y = dy / distance * player.attrs.ballSpeed;
     emitPulse(ball.pos, ball.vel, 'warp-in', radius);
-    player.blinkCooldown = 1700;
+    player.blinkCooldown = 500;
   }
 };
 
