@@ -525,7 +525,7 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
   const phase = reduceMotion ? Math.PI / 3 : m.pos.x * 0.035 + m.pos.y * 0.022;
   if (art && textured) {
     ctx.save();
-    ctx.clip();
+    if (m.monsterType !== 'TRIANGLE') ctx.clip();
     ctx.drawImage(art, -r, -r, r * 2, r * 2);
     ctx.restore();
     // Extend the baked reflections inward from the center of each shell.
@@ -539,7 +539,9 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
     ctx.drawImage(art, -r + inset, -r + inset * (1 + centerY / r), innerSize, innerSize);
     ctx.restore();
   }
-  outlineCrystal(ctx, 0, 0, r, color, glint, textured ? 1 : 2.3);
+  if (!textured || m.monsterType !== 'TRIANGLE') {
+    outlineCrystal(ctx, 0, 0, r, color, glint, textured ? 1 : 2.3);
+  }
   const remaining = m.lastShootTime;
   if (remaining !== undefined && remaining <= 500 && remaining >= 0) {
     drawCrystalAttackGlint(ctx, r, color, glint, remaining, reduceMotion);
@@ -752,11 +754,13 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
   const phase = reduceMotion ? Math.PI / 3 : x * 0.022 + y * 0.016;
   if (textured) {
     ctx.save();
-    ctx.clip();
+    if (boss.shape !== BossShape.TRIANGLE) ctx.clip();
     ctx.drawImage(art, x + bounds.left, y + bounds.top, bounds.width, bounds.height);
     ctx.restore();
   }
-  outlineCrystal(ctx, x, y, halfWidth, color, glint, textured ? 1 : 2.1);
+  if (!textured || boss.shape !== BossShape.TRIANGLE) {
+    outlineCrystal(ctx, x, y, halfWidth, color, glint, textured ? 1 : 2.1);
+  }
   if (!textured || !reduceMotion) {
     paintCrystal(ctx, x, y, halfWidth, color, glint, phase, boss.shape === BossShape.CIRCLE, 1.1, textured);
   }

@@ -2,7 +2,8 @@ import { Boss, BossShape, Entity, Vector2D } from './types';
 import { getBossShellBounds, getBossShellVertices } from './battleBossShell';
 
 const square = [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }];
-const triangle = [{ x: 0, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }];
+// Normalized to the painted edges of the minion PNG, excluding its transparent margin.
+const triangle = [{ x: -0.01, y: -0.94 }, { x: 0.94, y: 0.95 }, { x: -0.95, y: 0.95 }];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export function getMinionOutline(minion: Entity) {
