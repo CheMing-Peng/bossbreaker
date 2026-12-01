@@ -820,7 +820,8 @@ const drawFlightTrail = (ctx: CanvasRenderingContext2D, entity: Entity, radius: 
 export const ballComboColors = { blue: '36 182 255', violet: '206 143 255', gold: '255 167 51' };
 const comboEnergy = [ballComboColors.blue, '46 194 255', '53 207 255', '62 224 255', '101 243 255', ballComboColors.gold];
 const entangledComboEnergy = ['175 105 255', '184 118 255', '195 130 255', ballComboColors.violet, '221 159 255', '255 136 221'];
-const comboGlow = new WeakMap<Entity, { count: number; startedAt: number | null }>();
+const comboGlow = new WeakMap<Entity, { count: number; startedAt: number | null; firstOrbitDirection?: number }>();
+let nextFirstOrbitDirection = 1;
 
 interface BallAppearance {
   energy: string;
@@ -909,13 +910,18 @@ export const drawBall = (
   }
 
   if (ball.isEntangled) drawEntangledMarks(ctx, ball, radius);
+  if (tier === 1 && glow.firstOrbitDirection === undefined) {
+    glow.firstOrbitDirection = nextFirstOrbitDirection;
+    nextFirstOrbitDirection *= -1;
+  }
   if (tier > 0) {
+    const innerSpeed = 0.010 * (tier === 1 ? glow.firstOrbitDirection ?? 1 : 1);
     drawElectronOrbit(ctx, x, y, radius + 4 * orbitScale, 0, Math.min(2, tier),
-      reduceMotion ? 0 : time, 0, 0.010, energy, rim, tier === 5, !appearance);
+      reduceMotion ? 0 : time, 0, innerSpeed, energy, rim, tier === 5, !appearance);
     for (let index = 0; index < tier - 2; index++) {
       const tilt = (index - 1) * Math.PI / 3;
       drawElectronOrbit(ctx, x, y, radius + (10 + index) * orbitScale, tilt, 1,
-        reduceMotion ? 0 : time, 0.5 + index * 2, (0.0065 + index * 0.0011) * (tier === 5 && index % 2 === 0 ? -1 : 1),
+        reduceMotion ? 0 : time, 0.5 + index * 2, (0.0065 + index * 0.0011) * (index % 2 === 0 ? -1 : 1),
         energy, rim, tier === 5, !appearance);
     }
   }
@@ -941,7 +947,7 @@ const drawElectronOrbit = (
   ctx.shadowBlur = softGlow ? (charged ? 5 : 3) : 0;
   ctx.fillStyle = rim;
   for (let index = 0; index < count; index++) {
-    const angularSpeed = charged && index === 1 ? -(speed + 0.0019) : speed + index * 0.0019;
+    const angularSpeed = index === 1 ? -(speed + 0.0019) : speed;
     const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * angularSpeed;
     ctx.beginPath();
     ctx.arc(Math.cos(phase) * width, Math.sin(phase) * height, charged ? 1.65 : 1.35, 0, Math.PI * 2);
