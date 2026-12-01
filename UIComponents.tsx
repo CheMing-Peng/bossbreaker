@@ -1,4 +1,5 @@
 
+import { LoadingImage } from './LoadingImage';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { CHARACTERS, Character } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
@@ -18,12 +19,11 @@ export const CharacterCard: React.FC<{ char: Character, isActive: boolean, break
       <span className="text-5xl" aria-hidden="true">{char.emoji}</span>
       {char.fullArt && (
         <div className="menu-portrait-crop">
-          <img
+          <LoadingImage
             src={char.fullArt}
             alt=""
             draggable={false}
             className="menu-character-portrait"
-            onError={event => { event.currentTarget.hidden = true; }}
           />
         </div>
       )}
@@ -152,7 +152,7 @@ export const SummonOverlay: React.FC<{
 const AgentPortrait: React.FC<{ character: Character }> = ({ character }) => (
   <span className="agent-portrait" aria-hidden="true">
     <span>{character.emoji}</span>
-    {character.fullArt && <img src={character.fullArt} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+    {character.fullArt && <LoadingImage src={character.fullArt} alt="" loading="lazy" />}
   </span>
 );
 

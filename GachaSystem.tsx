@@ -1,4 +1,5 @@
 
+import { LoadingImage } from './LoadingImage';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { Entity, GachaState, PoolType } from './types';
 import { Character, CHARACTERS } from './registryCharacters';
@@ -282,7 +283,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
             <div className="summon-featured-background" aria-hidden="true">
               {featuredLayers.map(({ character, role }) => (
                 <div key={character.id} className="summon-featured-layer" data-role={role}>
-                  {character.fullArt && <img className="summon-featured-art" src={character.fullArt} alt="" />}
+                  {character.fullArt && <LoadingImage className="summon-featured-art" src={character.fullArt} alt="" />}
                   {(role !== 'outgoing' || crossfading) && (
                     <CharacterMotionVideo id={character.id} active={role !== 'next'} bufferBeforeShowing />
                   )}

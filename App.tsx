@@ -1,4 +1,5 @@
 
+import { LoadingImage } from './LoadingImage';
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import GameContainer, { type BattleGameControls } from './GameContainer';
 import GMPanel from './GMPanel';
@@ -54,7 +55,6 @@ const App: React.FC = () => {
   const [battleMenu, setBattleMenu] = useState<'options' | 'confirmExit' | null>(null);
   const showConfirmMenu = battleMenu !== null;
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
-  const [wordmarkAvailable, setWordmarkAvailable] = useState(true);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
   // 核心進入動畫鎖：控制主選單的淡入
@@ -505,7 +505,8 @@ const App: React.FC = () => {
 
                 <div className="menu-brand">
                   <h1 className="menu-title">
-                    {wordmarkAvailable ? <img src={menuWordmark} alt="降維戰爭" onError={() => setWordmarkAvailable(false)} /> : '降維戰爭'}
+                    <LoadingImage src={menuWordmark} alt="" aria-hidden="true" />
+                    <span>降維戰爭</span>
                   </h1>
                   <p className="menu-subtitle">DIMENSIONAL WAR</p>
                 </div>

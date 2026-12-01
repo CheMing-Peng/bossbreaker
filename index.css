@@ -51,6 +51,10 @@
   min-height: var(--ui-target-size);
 }
 
+.loading-image[data-image-ready="false"] {
+  opacity: 0;
+}
+
 .menu-title {
   font-size: clamp(2.35rem, 14vw, 4.5rem);
 }

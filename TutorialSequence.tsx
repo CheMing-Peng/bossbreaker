@@ -1,4 +1,5 @@
 
+import { LoadingImage } from './LoadingImage';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import GameContainer from './GameContainer';
 import { BackgroundMode, Player } from './types';
@@ -420,7 +421,7 @@ export const TutorialSequence: React.FC<{ bgMode: BackgroundMode, onComplete: ()
         </div>
 
         <div className="story-dialog-scene z-[300]" data-speaker={currentStep.view === 'DIALOG' && !currentStep.hidePortrait ? currentStep.speaker : undefined}>
-          <img className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" decoding="sync" />
+          <LoadingImage className="story-dialog-portrait" src={newtonStoryPortrait} alt="" aria-hidden="true" decoding="sync" />
           {currentStep.view === 'DIALOG' && currentStep.text && (
           <AVGDialog 
             key={stepIndex} 

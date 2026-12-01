@@ -1,3 +1,4 @@
+import { LoadingImage } from './LoadingImage';
 import type { CSSProperties, FC } from 'react';
 import type { Character } from './registryCharacters';
 
@@ -25,7 +26,7 @@ export function SummonPortraitArt({ character, onReady, immediate }: { character
         if (event.target === event.currentTarget && event.animationName === 'summon-portrait-unmask') onReady();
       } : undefined}>
         <span>{character.emoji}</span>
-        {character.fullArt && <img src={character.fullArt} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
+        {character.fullArt && <LoadingImage src={character.fullArt} alt="" />}
       </span>
       <span className="summon-reveal-scan" />
       <span className="summon-reveal-aura" />
