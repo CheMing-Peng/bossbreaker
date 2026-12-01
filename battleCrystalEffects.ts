@@ -159,7 +159,7 @@ function drawDestruction(
   }
 
   const sparse = reduced || crowded;
-  const count = large ? (sparse ? 15 : 34) : (sparse ? 9 : 17);
+  const count = large ? (sparse ? 15 : 34) : (sparse ? 4 : 8);
   const seed = effect.pos.x * 0.049 + effect.pos.y * 0.027;
   for (let index = 0; index < count; index++) {
     const variation = (index * 17 % 41) / 40;
