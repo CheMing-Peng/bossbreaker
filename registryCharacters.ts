@@ -154,7 +154,7 @@ export const CHARACTERS: Character[] = [
     } 
   },
   { 
-    id: 'heisenberg_ssr', name: '海森堡 (量子升級)', emoji: '⚛️', rarity: 'SSR', description: '位置疊加。球死亡時有機率於中心重生。爆裂時球體不斷跳躍打擊。',
+    id: 'heisenberg_ssr', name: '海森堡 (量子升級)', emoji: '⚛️', rarity: 'SSR', description: '落球有機率在中央重生。爆裂時分次將單球移至敵人外側，再瞄準射出。',
     burstType: 'QUANTUM_BLINK', startingUpgrades: {},
     fullArt: new URL('./img/heisenberg_ssr.webp', import.meta.url).href,
     burstEyeAnchor: { x: 0.39, y: 0.324 },

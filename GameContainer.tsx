@@ -347,7 +347,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
         } else { p.chargeLevel = Math.max(0, p.chargeLevel - deltaTime * 4); }
 
         const isBurstActive = burstTimerRef.current > 0;
-        character.abilities?.onUpdate?.(p, ballsRef.current, isBurstActive, getNearestMonsterPos, emitPulse);
+        character.abilities?.onUpdate?.(p, ballsRef.current, isBurstActive, getNearestMonsterPos, emitPulse, canvas);
 
         // 物理與 AI 更新
         CollisionManager.checkBallCollisions(ballsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, pendingExplosionsRef, screenShake, character, isBurstActive, canvas.width, canvas.height, deltaTime, now, isTutorial || false, {

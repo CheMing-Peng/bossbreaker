@@ -131,12 +131,12 @@ export interface Player {
   burstEnergy: number; 
   attrs: PlayerAttributes;
   healFlashTimer: number;
-  blinkCooldown?: number; // 新增：用於海森堡爆裂計時
+  blinkCooldown?: number;
 }
 
 // 核心能力插件介面
 export interface AbilityHooks {
-  onUpdate?: (player: Player, balls: Entity[], isBurst: boolean, getNearestMonster: (pos: Vector2D) => Vector2D | null, emitPulse: EmitAbilityPulse) => void;
+  onUpdate?: (player: Player, balls: Entity[], isBurst: boolean, getNearestMonster: (pos: Vector2D) => Vector2D | null, emitPulse: EmitAbilityPulse, bounds: { width: number; height: number }) => void;
   onPaddleCollision?: (ball: Entity, player: Player, balls: Entity[], isBurst: boolean, scheduleExplosion: (ball: Entity, combo: number) => void) => void;
   onTargetCollision?: (ball: Entity, target: Entity, player: Player, balls: Entity[], isBurst: boolean, createAnnihilationEffect: (x: number, y: number) => void, performQuantumExplosion: (pos: Vector2D, combo: number, dmgMult: number) => void) => void;
   onBurstStart?: (player: Player, balls: Entity[]) => void;

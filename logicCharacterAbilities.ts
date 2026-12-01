@@ -4,7 +4,7 @@ import * as Physics from './enginePhysics';
 
 /**
  * 海森堡 (量子升級) 邏輯實作
- * 核心：球死亡時機率重生於中心。爆裂時球體不斷閃爍至敵人身邊。
+ * 核心：球死亡時機率重生於中心。爆裂分次重定位場上的球。
  */
 export const HeisenbergSSRLogic: AbilityHooks = {
   onBallDeath: (ball, player, balls, emitPulse, canvasWidth, canvasHeight) => {
@@ -41,39 +41,39 @@ export const HeisenbergSSRLogic: AbilityHooks = {
     return false;
   },
 
-  onUpdate: (player, balls, isBurst, getNearestMonster, emitPulse) => {
+  onBurstStart: (player) => {
+    player.blinkCooldown = 250;
+  },
+
+  onUpdate: (player, balls, isBurst, getNearestMonster, emitPulse, bounds) => {
     if (!isBurst || player.attrs.burstType !== 'QUANTUM_BLINK') return;
+    player.blinkCooldown = Math.max(0, (player.blinkCooldown ?? 250) - 16.6);
+    if (player.blinkCooldown > 0) return;
 
-    // 處理爆裂閃爍計時
-    if (player.blinkCooldown === undefined) player.blinkCooldown = 500;
-    player.blinkCooldown -= 16.6;
+    const ball = balls.find(candidate => candidate && !candidate.isTemporary);
+    if (!ball) return;
+    const target = getNearestMonster(ball.pos);
+    if (!target || target.x < 0 || target.x > bounds.width || target.y < 0 || target.y > bounds.height) return;
 
-    if (player.blinkCooldown <= 0) {
-      player.blinkCooldown = 500;
-      
-      balls.forEach(ball => {
-        const enemyPos = getNearestMonster(ball.pos);
-        if (enemyPos) {
-          // 計算目標位置：敵人周圍 20px 隨機點
-          const offsetAngle = Math.random() * Math.PI * 2;
-          const targetX = enemyPos.x + Math.cos(offsetAngle) * 20;
-          const targetY = enemyPos.y + Math.sin(offsetAngle) * 20;
-          emitPulse(ball.pos, ball.vel, 'warp-out', ball.radius || 8);
-          ball.pos.x = targetX;
-          ball.pos.y = targetY;
-          
-          // 朝敵人中心直線前進
-          const dx = enemyPos.x - ball.pos.x;
-          const dy = enemyPos.y - ball.pos.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 0) {
-            ball.vel.x = (dx / dist) * player.attrs.ballSpeed;
-            ball.vel.y = (dy / dist) * player.attrs.ballSpeed;
-          }
-          emitPulse(ball.pos, ball.vel, 'warp-in', ball.radius || 8);
-        }
-      });
-    }
+    const radius = ball.radius || 8;
+    const launchDistance = Math.max(150, 120 + radius);
+    const margin = radius + 4;
+    const launchX = Math.max(margin, Math.min(bounds.width - margin, target.x));
+    const launchY = target.y + launchDistance <= player.pos.y - margin
+      ? target.y + launchDistance
+      : target.y - launchDistance;
+    if (launchY < margin || launchY > bounds.height - margin) return;
+
+    const dx = target.x - launchX;
+    const dy = target.y - launchY;
+    const distance = Math.hypot(dx, dy);
+    emitPulse(ball.pos, ball.vel, 'warp-out', radius);
+    ball.pos.x = launchX;
+    ball.pos.y = launchY;
+    ball.vel.x = dx / distance * player.attrs.ballSpeed;
+    ball.vel.y = dy / distance * player.attrs.ballSpeed;
+    emitPulse(ball.pos, ball.vel, 'warp-in', radius);
+    player.blinkCooldown = 500;
   }
 };
 
