@@ -479,25 +479,27 @@ const outlineCrystal = (
   ctx.stroke();
 };
 
+const MINION_ATTACK_GLINT_MS = 220;
+
 const drawCrystalAttackGlint = (
   ctx: CanvasRenderingContext2D, radius: number, color: string, glint: string,
   remaining: number, reduceMotion: boolean,
 ) => {
-  const progress = 1 - remaining / 500;
-  const sweep = reduceMotion ? 0 : (progress * 1.6 - 0.8) * radius;
-  const beam = ctx.createLinearGradient(sweep - radius * 0.46, -radius * 0.35, sweep + radius * 0.46, radius * 0.35);
-  beam.addColorStop(0, color + '00');
-  beam.addColorStop(0.27, color + '40');
-  beam.addColorStop(0.49, glint + 'eb');
-  beam.addColorStop(0.58, glint + '36');
-  beam.addColorStop(0.74, color + '90');
-  beam.addColorStop(1, color + '00');
-
   ctx.save();
-  ctx.clip();
-  ctx.globalAlpha = reduceMotion ? 0.76 : 0.35 + 0.65 * Math.sin(progress * Math.PI / 2);
-  ctx.fillStyle = beam;
-  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+  if (reduceMotion) {
+    ctx.strokeStyle = glint + '8c';
+  } else {
+    const progress = 1 - remaining / MINION_ATTACK_GLINT_MS;
+    const sweep = (progress * 2.6 - 1.3) * radius;
+    const beam = ctx.createLinearGradient(sweep - radius * 0.32, 0, sweep + radius * 0.32, 0);
+    beam.addColorStop(0, color + '00');
+    beam.addColorStop(0.5, glint);
+    beam.addColorStop(1, color + '00');
+    ctx.strokeStyle = beam;
+  }
+  ctx.lineWidth = 1.75;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
   ctx.restore();
 };
 
@@ -524,28 +526,16 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
   } else if (m.monsterType === 'CIRCLE') {
     ctx.arc(0, 0, r, 0, Math.PI * 2);
   }
-  const phase = reduceMotion ? Math.PI / 3 : m.pos.x * 0.035 + m.pos.y * 0.022;
   if (art && textured) {
     ctx.drawImage(art, -r, -r, r * 2, r * 2);
-    // Extend the baked reflections inward from the center of each shell.
-    const inset = r * 0.065;
-    const innerSize = (r - inset) * 2;
-    const centerY = m.monsterType === 'TRIANGLE' ? r / 3 : 0;
-    ctx.save();
-    ctx.clip();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.4;
-    ctx.drawImage(art, -r + inset, -r + inset * (1 + centerY / r), innerSize, innerSize);
-    ctx.restore();
   } else {
+    ctx.fillStyle = '#a7b9cb30';
+    ctx.fill();
     outlineCrystal(ctx, 0, 0, r, color, glint, 2.3);
   }
   const remaining = m.lastShootTime;
-  if (remaining !== undefined && remaining <= 500 && remaining >= 0) {
+  if (remaining !== undefined && remaining <= MINION_ATTACK_GLINT_MS && remaining >= 0) {
     drawCrystalAttackGlint(ctx, r, color, glint, remaining, reduceMotion);
-  }
-  if (!textured || !reduceMotion) {
-    paintCrystal(ctx, 0, 0, r, color, glint, phase, m.monsterType === 'CIRCLE', 0.75, textured);
   }
   ctx.restore();
 };
