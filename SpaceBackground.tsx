@@ -205,6 +205,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
       const warpProgress = movingWarp && warpStartTimeRef.current !== null
         ? Math.max(0, Math.min((now - warpStartTimeRef.current) / 1200, 1))
         : 0;
+      const stretchProgress = Math.max(0, Math.min(1, (warpProgress - 0.18) / 0.60));
+      const edgeExtension = stretchProgress * stretchProgress * (3 - 2 * stretchProgress);
       const radialSpeed = motion.matches ? 0 : isIdle ? elapsed * 21 : 0.35 + Math.pow(warpProgress, 3) * 125;
       if (movingWarp) {
         ctx.save();
@@ -235,7 +237,7 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
 
           ctx.save();
           ctx.beginPath();
-          if (movingWarp && star.px !== 0) {
+          if (movingWarp && warpProgress >= 0.12 && star.px !== 0) {
             const dx = sx - star.px;
             const dy = sy - star.py;
             const step = Math.hypot(dx, dy);
@@ -250,24 +252,28 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
             const toTopOrBottom = rayY > 0 ? (h - centerY) / rayY : rayY < 0 ? -centerY / rayY : Infinity;
             const edgeScale = Math.min(toSide, toTopOrBottom);
 
-            // 從投影中心沿星光方向取第一個可見邊界，畫面外的尾端交由星點回收。
+            // 先沿著原本星點的軌跡拉尾，等躍遷加速才逐步伸向第一個可見邊界。
             if (Number.isFinite(edgeScale) && tailX >= 0 && tailX <= w && tailY >= 0 && tailY <= h) {
-              const edgeX = Math.max(0, Math.min(w, centerX + rayX * edgeScale));
-              const edgeY = Math.max(0, Math.min(h, centerY + rayY * edgeScale));
-              const trail = ctx.createLinearGradient(tailX, tailY, edgeX, edgeY);
+              const starScale = Math.min(1, edgeScale);
+              const headScale = starScale + (edgeScale - starScale) * edgeExtension;
+              const headX = Math.max(0, Math.min(w, centerX + rayX * headScale));
+              const headY = Math.max(0, Math.min(h, centerY + rayY * headScale));
+              const trail = ctx.createLinearGradient(tailX, tailY, headX, headY);
               trail.addColorStop(0, 'rgba(28, 91, 192, 0)');
               trail.addColorStop(0.62, 'rgba(52, 132, 255, 0.68)');
               trail.addColorStop(1, star.size > 1.45 ? '#d8f4ff' : '#73beff');
               ctx.strokeStyle = trail;
-              ctx.globalAlpha = 0.24 + warpProgress * 0.72;
+              ctx.globalAlpha = 0.50 + warpProgress * 0.46;
               ctx.lineWidth = star.size * (1 + warpProgress * 1.7);
               ctx.lineCap = 'round';
               ctx.moveTo(tailX, tailY);
-              ctx.lineTo(edgeX, edgeY);
+              ctx.lineTo(headX, headY);
               ctx.stroke();
             }
           } else {
-            const fade = isIdle ? Math.max(0, Math.min(1, (idleTime - star.fadeStartsAt) / star.fadeDuration)) : 1;
+            const fade = isIdle || warpProgress < 0.12
+              ? Math.max(0, Math.min(1, (idleTime - star.fadeStartsAt) / star.fadeDuration))
+              : 1;
             ctx.globalAlpha = motion.matches ? 0.85 : (0.72 + Math.sin(now / 750 + star.phase) * 0.25) * fade;
             ctx.fillStyle = star.color;
             ctx.arc(sx, sy, star.size * 0.8, 0, Math.PI * 2);
