@@ -624,7 +624,7 @@ const App: React.FC = () => {
             {status === GameStatus.PLAYING && (
               <button ref={leaveButton} type="button" disabled={showConfirmMenu} onClick={() => setBattleMenu('options')}
                 aria-label="戰鬥選單" aria-haspopup="dialog" aria-expanded={showConfirmMenu}
-                className="absolute top-2 right-2 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-800/60 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-slate-700/80">
+                className="battle-menu-button absolute z-20 flex w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-800/60 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-slate-700/80">
                 <span aria-hidden="true" className="flex w-4 flex-col gap-1">
                   <span className="h-0.5 rounded-full bg-current" />
                   <span className="h-0.5 rounded-full bg-current" />

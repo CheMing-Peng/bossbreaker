@@ -117,18 +117,27 @@
   text-shadow: 0 1px 5px #020617, 0 0 10px #020617;
 }
 
-.battle-level {
+.battle-level,
+.battle-menu-button {
   top: max(0.85rem, var(--sat, 0px));
+  height: 2.75rem;
+}
+
+.battle-menu-button {
+  right: max(0.85rem, var(--sar, 0px));
+}
+
+.battle-level {
   left: max(0.85rem, var(--sal, 0px));
-  display: grid;
-  gap: 0.14rem;
-  padding-left: 0.48rem;
-  border-left: 1px solid rgb(104 202 245 / 65%);
+  display: flex;
+  align-items: center;
   font-size: 0.67rem;
   letter-spacing: 0.07em;
 }
 
 .battle-level strong {
+  padding-left: 0.48rem;
+  border-left: 1px solid rgb(104 202 245 / 65%);
   color: #edf4ff;
   font-size: 1rem;
   line-height: 1.1;
