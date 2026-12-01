@@ -646,6 +646,19 @@ const App: React.FC = () => {
                       </>
                     ) : (
                       <>
+                        <section aria-labelledby="battle-upgrades-title" className="rounded-xl border border-white/10 bg-slate-950/60 p-3 text-left">
+                          <h4 id="battle-upgrades-title" className="mb-2 text-xs font-semibold text-slate-200">本局強化等級</h4>
+                          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                            {ALL_POWERUPS.filter(upgrade => upgrade.id !== 'heal').map(upgrade => (
+                              <div key={upgrade.id} className="flex flex-wrap items-baseline justify-between gap-x-1">
+                                <dt className="text-slate-300">{upgrade.name}</dt>
+                                <dd className="whitespace-nowrap font-mono text-cyan-200">
+                                  Lv.{powerUpCounts[upgrade.id] ?? 0}{upgrade.maxSelection ? `/${upgrade.maxSelection}` : ''}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </section>
                         <button autoFocus onClick={resumeBattle} className="battle-dialog-action menu-raster-control menu-control menu-secondary">繼續戰鬥</button>
                         <button disabled={!gameRef.current?.getBallCount()} onClick={() => {
                           gameRef.current?.resetBalls();

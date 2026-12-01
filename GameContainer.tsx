@@ -402,7 +402,6 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       {!isTutorial && !defeated && (
         <div className="battle-level mono">
           <strong>LV.{level}</strong>
-          <span>LOOP {Math.floor((level - 1) / 10) + 1}</span>
         </div>
       )}
       <canvas ref={canvasRef} className="relative flex-1 block w-full h-full" />
