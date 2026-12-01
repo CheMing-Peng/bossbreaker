@@ -1,4 +1,7 @@
 
+import { LoadingStatus, prepareImages } from './LoadingStatus';
+import { firstFeaturedPortrait } from './GachaSystem';
+import { LoadingImage } from './LoadingImage';
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import GameContainer, { type BattleGameControls } from './GameContainer';
 import GMPanel from './GMPanel';
@@ -21,6 +24,13 @@ const isGMMode = (import.meta.env.DEV || isMobileTestSite)
   && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
+const openingBackground = new URL('./ui-proposal/assets/story/world-overlap-background.png', import.meta.url).href;
+const upgradeBackground = new URL('./img/quantum-upgrade-terminal.png', import.meta.url).href;
+const upgradeCardFrame = new URL('./img/quantum-upgrade-card-frame.webp', import.meta.url).href;
+const menuBackground = new URL('./img/space-nebula-middle.png', import.meta.url).href;
+const menuDeployFrame = new URL('./img/menu-button-red.png', import.meta.url).href;
+const menuSecondaryFrame = new URL('./img/menu-button-blue.png', import.meta.url).href;
+const summonBackground = new URL('./img/summon-observatory.webp', import.meta.url).href;
 const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;
 type MenuOverlay = 'review' | 'roster' | 'summon' | 'save';
 
@@ -53,8 +63,12 @@ const App: React.FC = () => {
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
   const [battleMenu, setBattleMenu] = useState<'options' | 'confirmExit' | null>(null);
   const showConfirmMenu = battleMenu !== null;
+  const [startupReady, setStartupReady] = useState(false);
+  const [overlayPending, setOverlayPending] = useState(false);
+  const [summonVideoReady, setSummonVideoReady] = useState(false);
+  const [summonImagesReady, setSummonImagesReady] = useState(false);
+  const overlayLoadingRef = useRef<HTMLDivElement>(null);
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
-  const [wordmarkAvailable, setWordmarkAvailable] = useState(true);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
   // 核心進入動畫鎖：控制主選單的淡入
@@ -97,11 +111,12 @@ const App: React.FC = () => {
     const cardWidth = carousel?.firstElementChild?.clientWidth;
     if (carousel && cardWidth) carousel.scrollLeft = selectedCharIdx * cardWidth;
     // Align after the menu mounts. While it is open, the user controls the scroll position.
-  }, [hasCompletedTutorial, showTutorial, status]);
+  }, [hasCompletedTutorial, showTutorial, status, startupReady]);
 
   useLayoutEffect(() => {
-    if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
-  }, [menuOverlay]);
+    if (overlayPending) overlayLoadingRef.current?.focus({ preventScroll: true });
+    else if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
+  }, [menuOverlay, overlayPending]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -156,6 +171,39 @@ const App: React.FC = () => {
 
   const unlockedCharacters = CHARACTERS.filter(c => collection[c.id] > 0);
   const currentChar = unlockedCharacters[selectedCharIdx];
+
+  useEffect(() => {
+    if (!isLoaded || hasCompletedTutorial === null || startupReady) return;
+    const assets = hasCompletedTutorial
+      ? [menuBackground, menuWordmark, currentChar?.fullArt, menuDeployFrame, menuSecondaryFrame]
+      : [openingBackground];
+    return prepareImages(assets, () => setStartupReady(true), 3000);
+  }, [isLoaded, hasCompletedTutorial, startupReady, currentChar?.fullArt]);
+
+  useEffect(() => {
+    if (menuOverlay === 'review') return prepareImages([openingBackground]);
+  }, [menuOverlay]);
+
+  useEffect(() => {
+    if (deployment > 0) return prepareImages([upgradeBackground, upgradeCardFrame]);
+  }, [deployment]);
+
+  useEffect(() => {
+    if (!overlayPending || menuOverlay !== 'summon') return;
+    const cancelImages = prepareImages([summonBackground, firstFeaturedPortrait], () => setSummonImagesReady(true));
+    const timer = window.setTimeout(() => setOverlayPending(false), 4000);
+    return () => {
+      cancelImages();
+      window.clearTimeout(timer);
+    };
+  }, [overlayPending, menuOverlay]);
+
+  useLayoutEffect(() => {
+    if (overlayPending && menuOverlay === 'summon' && summonImagesReady && summonVideoReady) setOverlayPending(false);
+  }, [overlayPending, menuOverlay, summonImagesReady, summonVideoReady]);
+
+  const onSummonVideoReady = useCallback(() => setSummonVideoReady(true), []);
+  const onRosterReady = useCallback(() => setOverlayPending(false), []);
   
   const hasAnyBreakthrough = unlockedCharacters.some(char => {
     const owned = collection[char.id] || 0;
@@ -386,10 +434,16 @@ const App: React.FC = () => {
 
   const openMenuOverlay = (overlay: MenuOverlay, trigger: HTMLButtonElement) => {
     menuOverlayTrigger.current = trigger;
+    if (overlay === 'summon') {
+      setSummonImagesReady(false);
+      setSummonVideoReady(false);
+    }
+    if (overlay === 'summon' || overlay === 'roster') setOverlayPending(true);
     setMenuOverlay(overlay);
   };
 
   const closeMenuOverlay = () => {
+    setOverlayPending(false);
     setMenuOverlay(null);
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
@@ -445,7 +499,11 @@ const App: React.FC = () => {
     }
   };
 
-  if (!isLoaded || hasCompletedTutorial === null) return <div className="fixed inset-0 bg-slate-950"></div>;
+  useLayoutEffect(() => {
+    if (startupReady) document.getElementById("startup-loading")?.remove();
+  }, [startupReady]);
+
+  if (!isLoaded || hasCompletedTutorial === null || !startupReady) return null;
 
   return (
     <div className="fixed inset-0 bg-slate-900 flex justify-center items-center overflow-hidden font-sans select-none">
@@ -505,7 +563,8 @@ const App: React.FC = () => {
 
                 <div className="menu-brand">
                   <h1 className="menu-title">
-                    {wordmarkAvailable ? <img src={menuWordmark} alt="降維戰爭" onError={() => setWordmarkAvailable(false)} /> : '降維戰爭'}
+                    <LoadingImage src={menuWordmark} alt="" aria-hidden="true" />
+                    <span>降維戰爭</span>
                   </h1>
                   <p className="menu-subtitle">DIMENSIONAL WAR</p>
                 </div>
@@ -576,11 +635,19 @@ const App: React.FC = () => {
               </div>
             </div>
 
+            {overlayPending && (
+              <div className="overlay-loading" ref={overlayLoadingRef} tabIndex={-1}
+                onKeyDown={event => { if (event.key === 'Escape') closeMenuOverlay(); }}>
+                <LoadingStatus />
+              </div>
+            )}
             {menuOverlay && (
-              <div ref={menuOverlayRef} role="dialog" aria-modal="true" aria-label={menuOverlayTitles[menuOverlay]} tabIndex={-1}
-                className="absolute inset-0 z-[110]" onKeyDown={onMenuOverlayKeyDown}>
-                {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay} />}
-                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} />}
+              <div ref={menuOverlayRef} role="dialog" aria-modal={overlayPending ? undefined : true} aria-label={menuOverlayTitles[menuOverlay]}
+                aria-hidden={overlayPending || undefined} inert={overlayPending} tabIndex={-1}
+                className={`absolute inset-0 z-[110]${overlayPending ? ' overlay-preparing' : ''}`} onKeyDown={onMenuOverlayKeyDown}>
+                {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay}
+                  preparing={overlayPending} onOpeningVideoReady={onSummonVideoReady} />}
+                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} onOpeningReady={onRosterReady} />}
                 {menuOverlay === 'save' && (
                   <SaveCodePanel save={{ diamonds, collection, breakthroughs, hasCompletedTutorial }}
                     isGM={isGMMode} onRestore={restoreSaveCode} onClose={closeMenuOverlay} />

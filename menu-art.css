@@ -119,6 +119,14 @@
   text-shadow: 1px 2px #7898bb, 3px 4px #273e67, 0 0 26px #6296ff85;
 }
 
+.menu-title > * {
+  grid-area: 1 / 1;
+}
+
+.menu-title img[data-image-ready="true"] + span {
+  opacity: 0;
+}
+
 .menu-title img {
   width: min(100%, 400px);
   height: auto;
@@ -293,6 +301,7 @@
 }
 
 .menu-raster-control::after {
+  content: '';
   position: absolute;
   z-index: -2;
   inset: 5px 7px;

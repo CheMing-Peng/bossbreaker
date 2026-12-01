@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>降維戰爭</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -158,6 +157,60 @@
             animation: menu-fade-in 3s cubic-bezier(0.33, 1, 0.68, 1) forwards;
         }
 
+        #startup-loading,
+        .overlay-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 111;
+            display: grid;
+            place-items: center;
+        }
+
+        #startup-loading { background: #020617; }
+        .overlay-loading { background: rgb(2 6 23 / 88%); }
+        .overlay-preparing { visibility: hidden; }
+
+        .loading-status {
+            width: min(44vw, 172px);
+            display: grid;
+            gap: 15px;
+            color: #b6ddff;
+            text-align: center;
+            font: 600 14px/1.5 ui-monospace, Consolas, monospace;
+            letter-spacing: 0.22em;
+        }
+
+        #startup-loading .loading-status {
+            animation: show-loading 0s 160ms backwards;
+        }
+
+        .loading-track {
+            display: block;
+            position: relative;
+            height: 9px;
+            border: 1px solid #527fad;
+            border-radius: 3px;
+            overflow: hidden;
+            background: #081321;
+        }
+
+        .loading-track::after {
+            content: '';
+            position: absolute;
+            inset-block: 0;
+            left: 0;
+            transform: translateX(-100%);
+            width: 40%;
+            background: linear-gradient(90deg, transparent, #00bfe9, #d8fbff, transparent);
+            animation: loading-sweep 1.2s linear infinite;
+        }
+
+        @keyframes show-loading { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes loading-sweep { to { transform: translateX(250%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .loading-track::after { transform: translateX(75%); animation: none; }
+        }
+
     </style>
 <script type="importmap">
 {
@@ -172,6 +225,13 @@
 </head>
 <body>
     <div id="root"></div>
+    <div id="startup-loading">
+      <div class="loading-status" role="status">
+        <span>LOADING</span>
+        <span class="loading-track" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script src="https://cdn.tailwindcss.com"></script>
 <script type="module" src="/index.tsx"></script>
 </body>
 </html>
