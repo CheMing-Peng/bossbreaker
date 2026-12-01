@@ -273,6 +273,11 @@
   overflow-wrap: anywhere;
 }
 
+.archive-abilities { display: grid; gap: 0.4em; margin: 0.45em 0 0; }
+.archive-abilities > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6em; }
+.archive-abilities dt { color: #b6ddff; font-weight: 800; }
+.archive-abilities dd { margin: 0; }
+
 .archive-rarity { color: var(--rarity-light, #b6ddff); font-weight: 800; }
 .archive-data .archive-data-title { font-size: 1.05em; }
 .archive-metrics {

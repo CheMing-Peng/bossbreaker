@@ -68,6 +68,7 @@ const App: React.FC = () => {
   const [summonVideoReady, setSummonVideoReady] = useState(false);
   const [summonImagesReady, setSummonImagesReady] = useState(false);
   const overlayLoadingRef = useRef<HTMLDivElement>(null);
+  const [rosterEntry, setRosterEntry] = useState<Character | null>(null);
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
@@ -115,8 +116,8 @@ const App: React.FC = () => {
 
   useLayoutEffect(() => {
     if (overlayPending) overlayLoadingRef.current?.focus({ preventScroll: true });
-    else if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
-  }, [menuOverlay, overlayPending]);
+    else if (menuOverlay && menuOverlay !== 'review' && !rosterEntry) menuOverlayRef.current?.focus();
+  }, [menuOverlay, overlayPending, rosterEntry]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -432,8 +433,9 @@ const App: React.FC = () => {
     setHasPlayedEnterAnim(false);
   }, []);
 
-  const openMenuOverlay = (overlay: MenuOverlay, trigger: HTMLButtonElement) => {
+  const openMenuOverlay = (overlay: MenuOverlay, trigger: HTMLButtonElement, character: Character | null = null) => {
     menuOverlayTrigger.current = trigger;
+    setRosterEntry(character);
     if (overlay === 'summon') {
       setSummonImagesReady(false);
       setSummonVideoReady(false);
@@ -445,6 +447,7 @@ const App: React.FC = () => {
   const closeMenuOverlay = () => {
     setOverlayPending(false);
     setMenuOverlay(null);
+    setRosterEntry(null);
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
 
@@ -584,7 +587,7 @@ const App: React.FC = () => {
                       role="region"
                       aria-label="選擇特務，使用左右方向鍵切換"
                       onKeyDown={event => {
-                        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                        if (event.target !== event.currentTarget || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
                         const cardWidth = event.currentTarget.firstElementChild?.clientWidth;
                         if (!cardWidth) return;
                         event.preventDefault();
@@ -596,19 +599,11 @@ const App: React.FC = () => {
                       className="menu-carousel flex overflow-x-auto snap-x snap-mandatory no-scrollbar cursor-grab active:cursor-grabbing allow-scroll"
                     >
                       {unlockedCharacters.map((char, idx) => (
-                        <CharacterCard key={char.id} char={char} isActive={selectedCharIdx === idx} breakthrough={breakthroughs[char.id] || 0} />
+                        <CharacterCard key={char.id} char={char} isActive={selectedCharIdx === idx}
+                          onOpenDetails={trigger => openMenuOverlay('roster', trigger, char)} />
                       ))}
                     </div>
                   </div>
-                  {currentChar && (
-                    <div className="menu-readout menu-frame" data-rarity={currentChar.rarity} aria-live="polite">
-                      <span className="menu-rarity">{currentChar.rarity}</span>
-                      <div>
-                        <h4>{currentChar.name}</h4>
-                        <p>{currentChar.description}</p>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="menu-actions flex flex-col gap-2 w-full z-10">
@@ -647,7 +642,8 @@ const App: React.FC = () => {
                 className={`absolute inset-0 z-[110]${overlayPending ? ' overlay-preparing' : ''}`} onKeyDown={onMenuOverlayKeyDown}>
                 {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay}
                   preparing={overlayPending} onOpeningVideoReady={onSummonVideoReady} />}
-                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} onOpeningReady={onRosterReady} />}
+                {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} onOpeningReady={onRosterReady}
+                  initialCharacter={rosterEntry} preparing={overlayPending} />}
                 {menuOverlay === 'save' && (
                   <SaveCodePanel save={{ diamonds, collection, breakthroughs, hasCompletedTutorial }}
                     isGM={isGMMode} onRestore={restoreSaveCode} onClose={closeMenuOverlay} />
