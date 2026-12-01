@@ -42,6 +42,11 @@ export interface GMGameControls {
   gmWin: (requireBoss: boolean) => void;
 }
 
+export interface BattleGameControls extends GMGameControls {
+  getBallCount: () => number;
+  resetBalls: () => void;
+}
+
 const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, character, onGameOver, onWin, updateScore, score, isTutorial, freezeTime, paused, defeated, onTutorialAction, showGrid, showPaddle, showBurstUI }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pauseStartedAt = useRef<number | null>(null);
@@ -152,6 +157,22 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
       callbacks.current.onWin(playerRef.current);
     },
     getBallCount: () => ballsRef.current.length,
+    resetBalls: () => {
+      const balls = ballsRef.current;
+      if (defeated || isBossDefeatedRef.current || balls.length === 0) return;
+      const player = playerRef.current;
+      let availableCooldownSlots = Math.max(0, player.attrs.maxBalls - player.ballCooldowns.length);
+      for (const ball of balls) {
+        ActionExecutor.createBulletShatter(effectsRef.current, ball.pos.x, ball.pos.y, '#86eeff');
+        if (!ball.isTemporary && availableCooldownSlots > 0) {
+          player.ballCooldowns.push(player.attrs.rechargeTime);
+          availableCooldownSlots--;
+        }
+      }
+      pendingExplosionsRef.current.length = 0;
+      balls.length = 0;
+      player.chargeLevel = 0;
+    },
     tutorialSpawnMinion: () => {
        const canvas = canvasRef.current; if (!canvas) return;
        minionsRef.current = [{

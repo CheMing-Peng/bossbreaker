@@ -1061,6 +1061,30 @@ const tracePointedTrack = (
 };
 
 const bossHpAnimations = new WeakMap<Boss, { enteredAt: number; ratio: number; from: number; hitAt: number }>();
+let bossHpFrameRaster: HTMLCanvasElement | undefined;
+
+const getBossHpFrameRaster = (width: number, height: number) => {
+  if (bossHpFrameRaster?.width === width && bossHpFrameRaster.height === height) return bossHpFrameRaster;
+
+  // 多段縮圖保留細斜線，避免高解析度外框一次縮到十幾個像素高。
+  let source: HTMLImageElement | HTMLCanvasElement = bossHpFrameArt;
+  let sourceW = bossHpFrameArt.naturalWidth;
+  let sourceH = bossHpFrameArt.naturalHeight;
+  while (sourceW !== width || sourceH !== height) {
+    const raster = document.createElement('canvas');
+    raster.width = Math.max(width, Math.ceil(sourceW / 2));
+    raster.height = Math.max(height, Math.ceil(sourceH / 2));
+    const rasterContext = raster.getContext('2d');
+    if (!rasterContext) return bossHpFrameArt;
+    rasterContext.imageSmoothingQuality = 'high';
+    rasterContext.drawImage(source, 0, 0, raster.width, raster.height);
+    source = raster;
+    sourceW = raster.width;
+    sourceH = raster.height;
+    if (sourceW === width && sourceH === height) bossHpFrameRaster = raster;
+  }
+  return source;
+};
 
 export const drawBossHpBar = (
   ctx: CanvasRenderingContext2D,
@@ -1104,14 +1128,16 @@ export const drawBossHpBar = (
   const revealX = (canvasWidth - revealedW) / 2;
 
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   if (artReady(bossHpFrameArt)) {
+    const art = getBossHpFrameRaster(barW, barH);
     if (opening === 1) {
-      ctx.drawImage(bossHpFrameArt, x, y, barW, barH);
+      ctx.drawImage(art, x, y, barW, barH);
     } else {
-      const art = bossHpFrameArt;
-      const sourceW = art.naturalWidth;
-      const sourceH = art.naturalHeight;
+      const sourceW = art.width;
+      const sourceH = art.height;
       const sourceCapW = sourceW * capW / barW;
       ctx.save();
       ctx.beginPath();

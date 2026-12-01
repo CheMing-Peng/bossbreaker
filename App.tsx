@@ -1,6 +1,6 @@
 
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
-import GameContainer, { type GMGameControls } from './GameContainer';
+import GameContainer, { type BattleGameControls } from './GameContainer';
 import GMPanel from './GMPanel';
 import SpaceBackground from './SpaceBackground';
 import TutorialSequence from './TutorialSequence';
@@ -71,7 +71,7 @@ const App: React.FC = () => {
     return initial;
   });
 
-  const gameRef = useRef<GMGameControls | null>(null);
+  const gameRef = useRef<BattleGameControls | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const menuOverlayTrigger = useRef<HTMLButtonElement>(null);
@@ -647,6 +647,10 @@ const App: React.FC = () => {
                     ) : (
                       <>
                         <button autoFocus onClick={resumeBattle} className="battle-dialog-action menu-raster-control menu-control menu-secondary">繼續戰鬥</button>
+                        <button disabled={!gameRef.current?.getBallCount()} onClick={() => {
+                          gameRef.current?.resetBalls();
+                          resumeBattle();
+                        }} className="battle-dialog-action menu-raster-control menu-control menu-secondary disabled:opacity-50">重置球</button>
                         <button onClick={() => setBattleMenu('confirmExit')} className="battle-dialog-action menu-raster-control menu-control menu-deploy">離開戰鬥</button>
                       </>
                     )}
