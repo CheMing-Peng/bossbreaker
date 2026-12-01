@@ -925,7 +925,8 @@ export const drawBall = (
     for (let index = 0; index < tier - 2; index++) {
       const tilt = (index - 1) * Math.PI / 3;
       drawElectronOrbit(ctx, x, y, radius + (10 + index) * orbitScale, tilt, 1,
-        reduceMotion ? 0 : time, 0.5 + index * 2, 0.0065 + index * 0.0011, energy, rim, tier === 5, !appearance);
+        reduceMotion ? 0 : time, 0.5 + index * 2, (0.0065 + index * 0.0011) * (tier === 5 && index % 2 === 0 ? -1 : 1),
+        energy, rim, tier === 5, !appearance);
     }
   }
   ctx.restore();
@@ -950,7 +951,8 @@ const drawElectronOrbit = (
   ctx.shadowBlur = softGlow ? (charged ? 5 : 3) : 0;
   ctx.fillStyle = rim;
   for (let index = 0; index < count; index++) {
-    const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * (speed + index * 0.0019);
+    const angularSpeed = charged && index === 1 ? -(speed + 0.0019) : speed + index * 0.0019;
+    const phase = phaseOffset - Math.PI / 2 + index * Math.PI + time * angularSpeed;
     ctx.beginPath();
     ctx.arc(Math.cos(phase) * width, Math.sin(phase) * height, charged ? 1.65 : 1.35, 0, Math.PI * 2);
     ctx.fill();
