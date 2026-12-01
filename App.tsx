@@ -1,4 +1,6 @@
 
+import { LoadingStatus, prepareImages } from './LoadingStatus';
+import { firstFeaturedPortrait } from './GachaSystem';
 import { LoadingImage } from './LoadingImage';
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import GameContainer, { type BattleGameControls } from './GameContainer';
@@ -22,6 +24,11 @@ const isGMMode = (import.meta.env.DEV || isMobileTestSite)
   && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
 const menuWordmark = new URL('./img/menu-wordmark.png', import.meta.url).href;
+const openingBackground = new URL('./ui-proposal/assets/story/world-overlap-background.png', import.meta.url).href;
+const menuBackground = new URL('./img/space-nebula-middle.png', import.meta.url).href;
+const menuDeployFrame = new URL('./img/menu-button-red.png', import.meta.url).href;
+const menuSecondaryFrame = new URL('./img/menu-button-blue.png', import.meta.url).href;
+const summonBackground = new URL('./img/summon-observatory.webp', import.meta.url).href;
 const menuWarpFrame = new URL('./img/menu-button-silver.png', import.meta.url).href;
 type MenuOverlay = 'review' | 'roster' | 'summon' | 'save';
 
@@ -54,6 +61,11 @@ const App: React.FC = () => {
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
   const [battleMenu, setBattleMenu] = useState<'options' | 'confirmExit' | null>(null);
   const showConfirmMenu = battleMenu !== null;
+  const [startupReady, setStartupReady] = useState(false);
+  const [summonPending, setSummonPending] = useState(false);
+  const [summonVideoReady, setSummonVideoReady] = useState(false);
+  const [summonImagesReady, setSummonImagesReady] = useState(false);
+  const summonLoadingRef = useRef<HTMLDivElement>(null);
   const [menuOverlay, setMenuOverlay] = useState<MenuOverlay | null>(null);
   const [powerUpCounts, setPowerUpCounts] = useState<Record<string, number>>({});
   
@@ -97,11 +109,12 @@ const App: React.FC = () => {
     const cardWidth = carousel?.firstElementChild?.clientWidth;
     if (carousel && cardWidth) carousel.scrollLeft = selectedCharIdx * cardWidth;
     // Align after the menu mounts. While it is open, the user controls the scroll position.
-  }, [hasCompletedTutorial, showTutorial, status]);
+  }, [hasCompletedTutorial, showTutorial, status, startupReady]);
 
   useLayoutEffect(() => {
-    if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
-  }, [menuOverlay]);
+    if (summonPending) summonLoadingRef.current?.focus({ preventScroll: true });
+    else if (menuOverlay && menuOverlay !== 'review') menuOverlayRef.current?.focus();
+  }, [menuOverlay, summonPending]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -156,6 +169,30 @@ const App: React.FC = () => {
 
   const unlockedCharacters = CHARACTERS.filter(c => collection[c.id] > 0);
   const currentChar = unlockedCharacters[selectedCharIdx];
+
+  useEffect(() => {
+    if (!isLoaded || hasCompletedTutorial === null || startupReady) return;
+    const assets = hasCompletedTutorial
+      ? [menuBackground, menuWordmark, currentChar?.fullArt, menuDeployFrame, menuSecondaryFrame]
+      : [openingBackground];
+    return prepareImages(assets, () => setStartupReady(true), 3000);
+  }, [isLoaded, hasCompletedTutorial, startupReady, currentChar?.fullArt]);
+
+  useEffect(() => {
+    if (!summonPending) return;
+    const cancelImages = prepareImages([summonBackground, firstFeaturedPortrait], () => setSummonImagesReady(true));
+    const timer = window.setTimeout(() => setSummonPending(false), 4000);
+    return () => {
+      cancelImages();
+      window.clearTimeout(timer);
+    };
+  }, [summonPending]);
+
+  useLayoutEffect(() => {
+    if (summonPending && summonImagesReady && summonVideoReady) setSummonPending(false);
+  }, [summonPending, summonImagesReady, summonVideoReady]);
+
+  const onSummonVideoReady = useCallback(() => setSummonVideoReady(true), []);
   
   const hasAnyBreakthrough = unlockedCharacters.some(char => {
     const owned = collection[char.id] || 0;
@@ -386,10 +423,16 @@ const App: React.FC = () => {
 
   const openMenuOverlay = (overlay: MenuOverlay, trigger: HTMLButtonElement) => {
     menuOverlayTrigger.current = trigger;
+    if (overlay === 'summon') {
+      setSummonImagesReady(false);
+      setSummonVideoReady(false);
+      setSummonPending(true);
+    }
     setMenuOverlay(overlay);
   };
 
   const closeMenuOverlay = () => {
+    setSummonPending(false);
     setMenuOverlay(null);
     requestAnimationFrame(() => menuOverlayTrigger.current?.focus({ preventScroll: true }));
   };
@@ -445,7 +488,11 @@ const App: React.FC = () => {
     }
   };
 
-  if (!isLoaded || hasCompletedTutorial === null) return <div className="fixed inset-0 bg-slate-950"></div>;
+  useLayoutEffect(() => {
+    if (startupReady) document.getElementById("startup-loading")?.remove();
+  }, [startupReady]);
+
+  if (!isLoaded || hasCompletedTutorial === null || !startupReady) return null;
 
   return (
     <div className="fixed inset-0 bg-slate-900 flex justify-center items-center overflow-hidden font-sans select-none">
@@ -577,10 +624,18 @@ const App: React.FC = () => {
               </div>
             </div>
 
+            {summonPending && (
+              <div className="summon-loading" ref={summonLoadingRef} tabIndex={-1}
+                onKeyDown={event => { if (event.key === 'Escape') closeMenuOverlay(); }}>
+                <LoadingStatus />
+              </div>
+            )}
             {menuOverlay && (
-              <div ref={menuOverlayRef} role="dialog" aria-modal="true" aria-label={menuOverlayTitles[menuOverlay]} tabIndex={-1}
-                className="absolute inset-0 z-[110]" onKeyDown={onMenuOverlayKeyDown}>
-                {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay} />}
+              <div ref={menuOverlayRef} role="dialog" aria-modal={summonPending ? undefined : true} aria-label={menuOverlayTitles[menuOverlay]}
+                aria-hidden={summonPending || undefined} inert={summonPending} tabIndex={-1}
+                className={`absolute inset-0 z-[110]${summonPending ? ' summon-preparing' : ''}`} onKeyDown={onMenuOverlayKeyDown}>
+                {menuOverlay === 'summon' && <SummonOverlay diamonds={diamonds} onSummon={handleSummon} onClose={closeMenuOverlay}
+                  preparing={summonPending} onOpeningVideoReady={onSummonVideoReady} />}
                 {menuOverlay === 'roster' && <RosterOverlay collection={collection} breakthroughs={breakthroughs} records={records} onBreakthrough={performBreakthrough} onClose={closeMenuOverlay} />}
                 {menuOverlay === 'save' && (
                   <SaveCodePanel save={{ diamonds, collection, breakthroughs, hasCompletedTutorial }}

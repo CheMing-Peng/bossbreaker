@@ -5,11 +5,12 @@ const videos = import.meta.glob('./img/character-motion/*.mp4', {
 }) as Record<string, string>;
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-export function CharacterMotionVideo({ id, loop = false, active = true, bufferBeforeShowing = false }: {
+export function CharacterMotionVideo({ id, loop = false, active = true, bufferBeforeShowing = false, onPrepared }: {
   id: string;
   loop?: boolean;
   active?: boolean;
   bufferBeforeShowing?: boolean;
+  onPrepared?: () => void;
 }) {
   const [reduceMotion, setReduceMotion] = useState(motionPreference.matches);
   const [playing, setPlaying] = useState(false);
@@ -36,6 +37,13 @@ export function CharacterMotionVideo({ id, loop = false, active = true, bufferBe
     }
   }, [active, reduceMotion, src]);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (reduceMotion || !src || video?.error || (video && video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA)) {
+      onPrepared?.();
+    }
+  }, [reduceMotion, src, onPrepared]);
+
   if (reduceMotion || !src) return null;
   return <video ref={videoRef} aria-hidden="true" className="character-motion-video" data-playing={playing}
     src={src} preload="auto" muted playsInline loop={loop}
@@ -45,7 +53,11 @@ export function CharacterMotionVideo({ id, loop = false, active = true, bufferBe
       }
     }}
     onCanPlayThrough={event => {
+      onPrepared?.();
       if (bufferBeforeShowing && !event.currentTarget.paused) setPlaying(true);
     }}
-    onError={() => setPlaying(false)} />;
+    onError={() => {
+      setPlaying(false);
+      onPrepared?.();
+    }} />;
 }

@@ -61,7 +61,9 @@ export const SummonOverlay: React.FC<{
   diamonds: number;
   onSummon: (count: number, poolType: PoolType) => Character[] | undefined;
   onClose: () => void;
-}> = ({ diamonds, onSummon, onClose }) => {
+  preparing: boolean;
+  onOpeningVideoReady: () => void;
+}> = ({ diamonds, onSummon, onClose, preparing, onOpeningVideoReady }) => {
   const [results, setResults] = useState<Character[] | null>(null);
   const [activePool, setActivePool] = useState<PoolType>(PoolType.EVENT);
   const [stage, setStage] = useState(GachaState.IDLE);
@@ -104,6 +106,7 @@ export const SummonOverlay: React.FC<{
       {!results ? (
         <div className="summon-stage" data-idle={idle}>
           <GachaSystem key={activePool} activePool={activePool} diamonds={diamonds} onStateChange={setStage}
+            preparing={preparing} onOpeningVideoReady={onOpeningVideoReady}
             onSummonTrigger={count => onSummon(count, activePool)} onFinish={(cards, skipped = false) => {
               skippedReveal.current = skipped;
               singleReady.current = skipped;

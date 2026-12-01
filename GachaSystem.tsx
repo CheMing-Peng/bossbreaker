@@ -14,6 +14,8 @@ interface GachaSystemProps {
   onFinish: (results: Character[], skipped?: boolean) => void;
   activePool: PoolType;
   onStateChange?: (state: GachaState) => void;
+  preparing: boolean;
+  onOpeningVideoReady: () => void;
 }
 
 const GACHA_CHARGE_TIME = 1000; // 1秒蓄力
@@ -24,7 +26,9 @@ const FEATURED_CROSSFADE = 300;
 const upCharacterIds = ['schrodinger_ssr', 'bohr_ssr', 'heisenberg_ssr'];
 const upCharacters = upCharacterIds.map(id => CHARACTERS.find(character => character.id === id)!);
 
-const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange }) => {
+export const firstFeaturedPortrait = upCharacters[0].fullArt;
+
+const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, onFinish, activePool, onStateChange, preparing, onOpeningVideoReady }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const observationBall = useRef<Entity>({ pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, radius: 11 });
   const stageRef = useRef<HTMLDivElement>(null);
@@ -68,14 +72,14 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
   // 活動池輪播定時器
   useEffect(() => {
-    if (state !== GachaState.IDLE || activePool !== PoolType.EVENT) return;
+    if (preparing || state !== GachaState.IDLE || activePool !== PoolType.EVENT) return;
     const timer = window.setTimeout(() => {
       setCrossfading(true);
       setOutgoingIndex(featuredIndex);
       setFeaturedIndex((featuredIndex + 1) % upCharacters.length);
     }, FEATURED_DURATION - FEATURED_CROSSFADE);
     return () => window.clearTimeout(timer);
-  }, [state, activePool, featuredIndex]);
+  }, [state, activePool, featuredIndex, preparing]);
 
   useEffect(() => {
     if (outgoingIndex === null) return;
@@ -284,8 +288,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
               {featuredLayers.map(({ character, role }) => (
                 <div key={character.id} className="summon-featured-layer" data-role={role}>
                   {character.fullArt && <LoadingImage className="summon-featured-art" src={character.fullArt} alt="" />}
-                  {(role !== 'outgoing' || crossfading) && (
-                    <CharacterMotionVideo id={character.id} active={role !== 'next'} bufferBeforeShowing />
+                  {(!preparing || role === 'current') && (role !== 'outgoing' || crossfading) && (
+                    <CharacterMotionVideo id={character.id} active={!preparing && role !== 'next'} bufferBeforeShowing
+                      onPrepared={preparing && role === 'current' ? onOpeningVideoReady : undefined} />
                   )}
                 </div>
               ))}
