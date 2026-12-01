@@ -11,6 +11,8 @@ interface Star {
   size: number;
   color: string;
   phase: number;
+  fadeStartsAt: number;
+  fadeDuration: number;
 }
 
 interface SpaceBackgroundProps {
@@ -29,6 +31,7 @@ interface BattleStar {
 }
 
 const STARFIELD_COUNT = 160;
+const BATTLE_BACKGROUND_SPEEDS = { far: 8, near: 24 };
 const BATTLE_STAR_LAYERS = [
   { count: 42, speed: 15, radius: 0.45, opacity: 0.38, tail: 0, color: '#8daee2' },
   { count: 23, speed: 39, radius: 0.62, opacity: 0.49, tail: 3.5, color: '#9ed4ff' },
@@ -92,6 +95,8 @@ const drawBattleStars = (
 
 const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const farTrackRef = useRef<HTMLDivElement>(null);
+  const nearTrackRef = useRef<HTMLDivElement>(null);
   const starsRef = useRef<Star[]>([]);
   const requestRef = useRef<number>(null);
   const modeRef = useRef(mode);
@@ -120,6 +125,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
         py: 0,
         size: 0.6 + Math.random() * 1.2,
         phase: Math.random() * Math.PI * 2,
+        fadeStartsAt: -Infinity,
+        fadeDuration: 0.7 + Math.random() * 0.8,
         // Base color used for radial modes
         color: Math.random() > 0.8 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(255, 255, 255, 0.5)'
       });
@@ -133,12 +140,29 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let battleStars: BattleStar[] = [];
     let previousFrame: number | undefined;
+    let idleTime = 0;
 
     const resize = () => {
+      const previousWidth = canvas.width;
+      const previousHeight = canvas.height;
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
-      initStars(canvas.width, canvas.height);
+      if (starsRef.current.length && previousWidth > 0 && previousHeight > 0 && canvas.width > 0 && canvas.height > 0) {
+        const widthScale = canvas.width / previousWidth;
+        const heightScale = canvas.height / previousHeight;
+        for (const star of starsRef.current) {
+          star.x *= widthScale;
+          star.y *= heightScale;
+          star.z *= widthScale;
+          star.px = 0;
+          star.py = 0;
+        }
+      } else {
+        initStars(canvas.width, canvas.height);
+      }
       battleStars = createBattleStars(canvas.width, canvas.height);
+      farTrackRef.current?.style.setProperty('--battle-scroll-duration', `${canvas.height / BATTLE_BACKGROUND_SPEEDS.far}s`);
+      nearTrackRef.current?.style.setProperty('--battle-scroll-duration', `${canvas.height / BATTLE_BACKGROUND_SPEEDS.near}s`);
     };
 
     window.addEventListener('resize', resize);
@@ -176,10 +200,12 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
 
       // Subtle clear/trail logic
       const movingWarp = modeRef.current === BackgroundMode.WARP && !motion.matches;
+      const isIdle = modeRef.current === BackgroundMode.IDLE;
+      if (isIdle) idleTime += elapsed;
       const warpProgress = movingWarp && warpStartTimeRef.current !== null
         ? Math.max(0, Math.min((now - warpStartTimeRef.current) / 1200, 1))
         : 0;
-      const radialSpeed = motion.matches ? 0 : 0.35 + Math.pow(warpProgress, 3) * 125;
+      const radialSpeed = motion.matches ? 0 : isIdle ? elapsed * 21 : 0.35 + Math.pow(warpProgress, 3) * 125;
       if (movingWarp) {
         ctx.save();
         ctx.globalCompositeOperation = 'destination-out';
@@ -200,6 +226,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
             star.y = (Math.random() - 0.5) * h * 2;
             star.px = 0;
             star.py = 0;
+            star.fadeStartsAt = idleTime + Math.random() * 0.65;
+            star.fadeDuration = 0.7 + Math.random() * 0.8;
           }
 
           const sx = centerX + (star.x / star.z) * 100;
@@ -228,7 +256,8 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
             ctx.lineTo(sx, sy);
             ctx.stroke();
           } else {
-            ctx.globalAlpha = motion.matches ? 0.85 : 0.72 + Math.sin(now / 750 + star.phase) * 0.25;
+            const fade = isIdle ? Math.max(0, Math.min(1, (idleTime - star.fadeStartsAt) / star.fadeDuration)) : 1;
+            ctx.globalAlpha = motion.matches ? 0.85 : (0.72 + Math.sin(now / 750 + star.phase) * 0.25) * fade;
             ctx.fillStyle = star.color;
             ctx.arc(sx, sy, star.size * 0.8, 0, Math.PI * 2);
             ctx.fill();
@@ -251,10 +280,20 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
   }, []);
 
   return (
-    <div className="space-background absolute inset-0 pointer-events-none" data-mode={mode} aria-hidden="true">
+    <div className="space-background absolute inset-0 pointer-events-none" data-mode={mode} data-paused={paused || undefined} aria-hidden="true">
       <div className="space-plate space-plate--far" />
       <div className="space-plate space-plate--middle" />
       <div className="space-plate space-plate--near" />
+      <div className="battle-space-plates">
+        <div className="battle-space-track battle-space-track--far" ref={farTrackRef}>
+          <div className="battle-space-tile" />
+          <div className="battle-space-tile" />
+        </div>
+        <div className="battle-space-track battle-space-track--near" ref={nearTrackRef}>
+          <div className="battle-space-tile" />
+          <div className="battle-space-tile" />
+        </div>
+      </div>
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
