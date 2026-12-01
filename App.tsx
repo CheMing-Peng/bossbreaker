@@ -13,7 +13,10 @@ import { INITIAL_ATTRS, DIAMOND_PER_SCORE, SUMMON_COST_SINGLE, SUMMON_COST_TEN, 
 import { CharacterCard, UpgradeCard, SummonOverlay, RosterOverlay } from './UIComponents';
 
 const isMobileTestSite = import.meta.env.MODE === 'mobile-test'
-  && window.location.hostname === 'dimensional-war-mobile-261126.toastytarragon32.chatgpt.site';
+  && [
+    'dimensional-war-mobile-261126.toastytarragon32.chatgpt.site',
+    'dimensional-war-mobile-boss-261201.pkgo-5188.chatgpt.site',
+  ].includes(window.location.hostname);
 const isGMMode = (import.meta.env.DEV || isMobileTestSite)
   && new URLSearchParams(window.location.search).get('gm') === '1';
 const SAVE_KEY = isGMMode ? 'boss_breaker_save_v1_gm' : 'boss_breaker_save_v1';
