@@ -2,6 +2,8 @@
 import { Entity, Player, AbilityHooks, Vector2D } from './types';
 import * as Physics from './enginePhysics';
 
+const heisenbergBlinkState = new WeakMap<Player, { lastBall?: Entity; lastAngle?: number }>();
+
 /**
  * 海森堡 (量子升級) 邏輯實作
  * 核心：球死亡時機率重生於中心。爆裂分次重定位場上的球。
@@ -43,6 +45,7 @@ export const HeisenbergSSRLogic: AbilityHooks = {
 
   onBurstStart: (player) => {
     player.blinkCooldown = 250;
+    heisenbergBlinkState.set(player, {});
   },
 
   onUpdate: (player, balls, isBurst, getNearestMonster, emitPulse, bounds) => {
@@ -50,30 +53,43 @@ export const HeisenbergSSRLogic: AbilityHooks = {
     player.blinkCooldown = Math.max(0, (player.blinkCooldown ?? 250) - 16.6);
     if (player.blinkCooldown > 0) return;
 
-    const ball = balls.find(candidate => candidate && !candidate.isTemporary);
-    if (!ball) return;
-    const target = getNearestMonster(ball.pos);
-    if (!target || target.x < 0 || target.x > bounds.width || target.y < 0 || target.y > bounds.height) return;
+    const activeBalls = balls.filter(candidate => candidate && !candidate.isTemporary);
+    const state = heisenbergBlinkState.get(player) ?? {};
+    const lastIndex = state.lastBall ? activeBalls.indexOf(state.lastBall) : -1;
+    const candidateCount = lastIndex >= 0 && activeBalls.length > 1 ? activeBalls.length - 1 : activeBalls.length;
+    for (let index = 0; index < candidateCount; index++) {
+      const ball = activeBalls[(lastIndex + 1 + index) % activeBalls.length];
+      const target = getNearestMonster(ball.pos);
+      if (!target || target.x < 0 || target.x > bounds.width || target.y < 0 || target.y > bounds.height) continue;
 
-    const radius = ball.radius || 8;
-    const launchDistance = Math.max(150, 120 + radius);
-    const margin = radius + 4;
-    const launchX = Math.max(margin, Math.min(bounds.width - margin, target.x));
-    const launchY = target.y + launchDistance <= player.pos.y - margin
-      ? target.y + launchDistance
-      : target.y - launchDistance;
-    if (launchY < margin || launchY > bounds.height - margin) return;
+      const radius = ball.radius || 8;
+      const launchDistance = Math.max(150, 120 + radius);
+      const margin = radius + 4;
+      const maxY = Math.min(bounds.height - margin, player.pos.y - margin);
+      const candidates: Array<Vector2D & { angle: number }> = [];
+      const startAngle = Math.random() * Math.PI * 2;
+      for (let direction = 0; direction < 16; direction++) {
+        const angle = startAngle + direction * Math.PI / 8;
+        if (state.lastAngle !== undefined && Math.cos(angle - state.lastAngle) > Math.cos(Math.PI / 5)) continue;
+        const x = target.x + Math.cos(angle) * launchDistance;
+        const y = target.y + Math.sin(angle) * launchDistance;
+        if (x >= margin && x <= bounds.width - margin && y >= margin && y <= maxY) {
+          candidates.push({ x, y, angle });
+        }
+      }
+      if (!candidates.length) continue;
 
-    const dx = target.x - launchX;
-    const dy = target.y - launchY;
-    const distance = Math.hypot(dx, dy);
-    emitPulse(ball.pos, ball.vel, 'warp-out', radius);
-    ball.pos.x = launchX;
-    ball.pos.y = launchY;
-    ball.vel.x = dx / distance * player.attrs.ballSpeed;
-    ball.vel.y = dy / distance * player.attrs.ballSpeed;
-    emitPulse(ball.pos, ball.vel, 'warp-in', radius);
-    player.blinkCooldown = 500;
+      const launch = candidates[Math.floor(Math.random() * candidates.length)];
+      emitPulse(ball.pos, ball.vel, 'warp-out', radius);
+      ball.pos.x = launch.x;
+      ball.pos.y = launch.y;
+      ball.vel.x = -Math.cos(launch.angle) * player.attrs.ballSpeed;
+      ball.vel.y = -Math.sin(launch.angle) * player.attrs.ballSpeed;
+      emitPulse(ball.pos, ball.vel, 'warp-in', radius);
+      heisenbergBlinkState.set(player, { lastBall: ball, lastAngle: launch.angle });
+      player.blinkCooldown = 500;
+      break;
+    }
   }
 };
 
