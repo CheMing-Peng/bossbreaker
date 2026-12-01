@@ -2,7 +2,12 @@ export function LoadingStatus() {
   return (
     <div className="loading-status" role="status">
       <span>LOADING</span>
-      <span className="loading-track" aria-hidden="true" />
+      <span className="loading-ball" aria-hidden="true">
+        <span className="loading-orbit"><span /></span>
+        <span className="loading-orbit" />
+        <span className="loading-orbit" />
+        <span className="loading-orbit" />
+      </span>
     </div>
   );
 }
