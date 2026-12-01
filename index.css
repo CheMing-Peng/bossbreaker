@@ -211,11 +211,12 @@
 }
 
 .battle-space-track--far .battle-space-tile {
+  --far-seam-glow: rgb(59 105 160 / 36%);
   background:
-    radial-gradient(ellipse 66% 24% at 73% 0%, rgb(34 64 112 / 24%), transparent 100%),
-    radial-gradient(ellipse 66% 24% at 73% 100%, rgb(34 64 112 / 24%), transparent 100%),
-    radial-gradient(ellipse 90% 31% at 19% 33%, rgb(44 76 130 / 29%), transparent 100%),
-    radial-gradient(ellipse 83% 27% at 92% 71%, rgb(57 76 139 / 24%), transparent 100%);
+    radial-gradient(ellipse 66% 24% at 73% 0%, var(--far-seam-glow), transparent 100%),
+    radial-gradient(ellipse 66% 24% at 73% 100%, var(--far-seam-glow), transparent 100%),
+    radial-gradient(ellipse 88% 31% at 18% 33%, rgb(76 130 183 / 62%), rgb(52 94 151 / 37%) 48%, transparent 100%),
+    radial-gradient(ellipse 83% 27% at 92% 71%, rgb(90 102 172 / 53%), rgb(61 75 144 / 32%) 47%, transparent 100%);
 }
 
 .battle-space-track--near {
