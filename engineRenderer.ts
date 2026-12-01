@@ -1,3 +1,4 @@
+import { getMinionOutline, getMinionRotation } from './battleEnemyGeometry';
 
 import { Boss, BossShape, Player, Entity, Effect } from './types';
 import { drawEntangledMarks } from './battleAbilityArt';
@@ -514,25 +515,25 @@ export const drawMinion = (ctx: CanvasRenderingContext2D, m: Entity, time: numbe
     : m.monsterType === 'CIRCLE' ? ['#23cb95', '#b0ffe5'] : ['#488dfa', '#b5eaff'];
   ctx.beginPath();
 
-  if (m.monsterType === 'SQUARE') {
-    if (!reduceMotion) ctx.rotate(time * 0.001);
-    ctx.rect(-r, -r, r * 2, r * 2);
-  } else if (m.monsterType === 'TRIANGLE') {
-    if (!reduceMotion) ctx.rotate(time * 0.005);
-    ctx.moveTo(0, -r);
-    ctx.lineTo(r, r);
-    ctx.lineTo(-r, r);
+  const vertices = getMinionOutline(m);
+  if (vertices) {
+    ctx.rotate(getMinionRotation(m, time));
+    ctx.moveTo(vertices[0].x * r, vertices[0].y * r);
+    for (let i = 1; i < vertices.length; i++) ctx.lineTo(vertices[i].x * r, vertices[i].y * r);
     ctx.closePath();
-  } else if (m.monsterType === 'CIRCLE') {
+  } else {
     ctx.arc(0, 0, r, 0, Math.PI * 2);
   }
   if (art && textured) {
+    ctx.save();
+    ctx.clip();
     ctx.drawImage(art, -r, -r, r * 2, r * 2);
+    ctx.restore();
   } else {
     ctx.fillStyle = '#a7b9cb30';
     ctx.fill();
-    outlineCrystal(ctx, 0, 0, r, color, glint, 2.3);
   }
+  outlineCrystal(ctx, 0, 0, r, color, glint, textured ? 1 : 2.3);
   const remaining = m.lastShootTime;
   if (remaining !== undefined && remaining <= MINION_ATTACK_GLINT_MS && remaining >= 0) {
     drawCrystalAttackGlint(ctx, r, color, glint, remaining, reduceMotion);
@@ -741,9 +742,12 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
   
   const phase = reduceMotion ? Math.PI / 3 : x * 0.022 + y * 0.016;
   if (textured) {
+    ctx.save();
+    ctx.clip();
     ctx.drawImage(art, x + bounds.left, y + bounds.top, bounds.width, bounds.height);
+    ctx.restore();
   }
-  if (!textured) outlineCrystal(ctx, x, y, halfWidth, color, glint, 2.1);
+  outlineCrystal(ctx, x, y, halfWidth, color, glint, textured ? 1 : 2.1);
   if (!textured || !reduceMotion) {
     paintCrystal(ctx, x, y, halfWidth, color, glint, phase, boss.shape === BossShape.CIRCLE, 1.1, textured);
   }
@@ -753,7 +757,7 @@ export const drawBoss = (ctx: CanvasRenderingContext2D, boss: Boss, time: number
   const weakX = x + relPos.x;
   const weakY = y + relPos.y;
   const breath = reduceMotion ? 0.5 : (1 - Math.cos(time * Math.PI * 2 / 1800)) / 2;
-  const glowRadius = radius * (0.56 + breath * 0.21);
+  const glowRadius = radius;
   const glow = ctx.createRadialGradient(weakX, weakY, 0, weakX, weakY, glowRadius);
   glow.addColorStop(0, '#fff5d6');
   glow.addColorStop(0.22, '#ffe4a4');

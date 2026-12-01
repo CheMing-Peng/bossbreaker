@@ -1,3 +1,4 @@
+import { updateBossWeakPoint } from './engineMonsters';
 
 import { useRef, useEffect, useImperativeHandle, forwardRef, useCallback } from 'react';
 import { Boss, BossShape, Player, Entity, LevelPhase, Vector2D, EmitAbilityPulse } from './types';
@@ -100,7 +101,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
     ActionExecutor.createBulletShatter(effectsRef.current, x, y, color);
 
   methods.current.performQuantumExplosion = (pos: Vector2D, combo: number, dmgMultiplier: number) => 
-    ActionExecutor.performQuantumExplosion(pos, combo, dmgMultiplier, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, {
+    ActionExecutor.performQuantumExplosion(pos, combo, dmgMultiplier, battleTimeRef.current, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, {
       updateScore: (s) => callbacks.current.updateScore(s),
       onBossDefeat: () => methods.current.handleBossDefeat()
     });
@@ -256,6 +257,8 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
     }
     const time = frameTime - pausedDuration.current;
     battleTimeRef.current = time;
+    const activeBoss = bossRef.current;
+    if (activeBoss && !isBossDefeatedRef.current) updateBossWeakPoint(activeBoss, time);
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -364,7 +367,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
           onTutorialAction: (a) => callbacks.current.onTutorialAction && callbacks.current.onTutorialAction(a)
         });
 
-        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, {
+        CollisionManager.checkBulletCollisions(bulletsRef, playerRef, minionsRef, bossRef, phaseRef, isBossDefeatedRef, effectsRef, screenShake, burstTimerRef.current > 0, canvas.width, canvas.height, isTutorial || false, time, {
           createShatter: (x, y, c) => methods.current.createBulletShatter(x, y, c),
           emitPulse,
           onBossDefeat: () => methods.current.handleBossDefeat(),

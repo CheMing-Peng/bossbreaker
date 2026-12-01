@@ -1,4 +1,5 @@
 
+import { getBossShellBounds, getBossShellVertices } from './battleBossShell';
 import { Entity, Boss, BossShape, Vector2D } from './types';
 import { BOSS_HP_BASE, BOSS_HP_STEP, LOOP_HP_SCALING, LOOP_SPEED_SCALING } from './constants';
 
@@ -118,21 +119,30 @@ export const createBossGuard = (boss: Boss, index: number, canvasWidth: number):
 };
 
 export const updateBossWeakPoint = (boss: Boss, time: number) => {
-  const orbitAngle = time * 0.002;
-  if (boss.shape === BossShape.CIRCLE || boss.shape === BossShape.PENTAGON) {
-    const r = boss.shape === BossShape.PENTAGON ? 70 : boss.radius!;
-    boss.weakPoint.relPos.x = Math.cos(orbitAngle) * r;
-    boss.weakPoint.relPos.y = Math.sin(orbitAngle) * r;
-  } else if (boss.shape === BossShape.RECTANGLE) {
-    const w = boss.width! / 2;
-    const h = boss.height! / 2;
-    const t = orbitAngle % (Math.PI * 2);
-    if (t < Math.PI / 2) { boss.weakPoint.relPos.x = w; boss.weakPoint.relPos.y = -h + (t / (Math.PI/2)) * 2 * h; }
-    else if (t < Math.PI) { boss.weakPoint.relPos.x = w - ((t - Math.PI/2) / (Math.PI/2)) * 2 * w; boss.weakPoint.relPos.y = h; }
-    else if (t < 3 * Math.PI / 2) { boss.weakPoint.relPos.x = -w; boss.weakPoint.relPos.y = h - ((t - Math.PI) / (Math.PI/2)) * 2 * h; }
-    else { boss.weakPoint.relPos.x = -w + ((t - 3*Math.PI/2) / (Math.PI/2)) * 2 * w; boss.weakPoint.relPos.y = -h; }
-  } else {
-    boss.weakPoint.relPos.x = Math.cos(orbitAngle) * 50;
-    boss.weakPoint.relPos.y = Math.sin(orbitAngle) * 50;
+  const angle = time * 0.002;
+  const position = boss.weakPoint.relPos;
+  if (boss.shape === BossShape.CIRCLE) {
+    const radius = getBossShellBounds(boss).width / 2;
+    position.x = Math.cos(angle) * radius;
+    position.y = Math.sin(angle) * radius;
+    return;
   }
+
+  const vertices = getBossShellVertices(boss);
+  const lengths = vertices.map((point, index) => {
+    const next = vertices[(index + 1) % vertices.length];
+    return Math.hypot(next.x - point.x, next.y - point.y);
+  });
+  const perimeter = lengths.reduce((total, length) => total + length, 0);
+  const turns = angle / (Math.PI * 2);
+  let distance = (turns - Math.floor(turns)) * perimeter;
+  let edge = 0;
+  while (edge < lengths.length - 1 && distance >= lengths[edge]) {
+    distance -= lengths[edge++];
+  }
+  const from = vertices[edge];
+  const to = vertices[(edge + 1) % vertices.length];
+  const progress = distance / lengths[edge];
+  position.x = from.x + (to.x - from.x) * progress;
+  position.y = from.y + (to.y - from.y) * progress;
 };

@@ -2,6 +2,7 @@
 import { MutableRefObject } from 'react';
 import { Player, Entity, Boss, LevelPhase, Effect, Vector2D } from './types';
 import { Character } from './registryCharacters';
+import { bossShellContact, bossWeakPointContact, minionContact } from './battleEnemyGeometry';
 import { emitCrystalEffect } from './battleCrystalEffects';
 
 export const createAnnihilationEffect = (effects: Effect[], x: number, y: number) => {
@@ -29,6 +30,7 @@ export const performQuantumExplosion = (
   pos: Vector2D,
   combo: number,
   dmgMultiplier: number,
+  time: number,
   playerRef: MutableRefObject<Player>,
   minionsRef: MutableRefObject<Entity[]>,
   bossRef: MutableRefObject<Boss | null>,
@@ -54,8 +56,7 @@ export const performQuantumExplosion = (
   const minions = minionsRef.current;
   for (let i = minions.length - 1; i >= 0; i--) {
     const m = minions[i];
-    const dist = Math.hypot(pos.x - m.pos.x, pos.y - m.pos.y);
-    if (dist < radius + (m.radius || 0)) {
+    if (minionContact(pos, radius, m, time)) {
       m.hp! -= finalDmg;
       emitCrystalEffect(effectsRef.current, m, m.hp! <= 0 ? 'break' : 'hit', pos);
       if (m.hp! <= 0) {
@@ -67,15 +68,8 @@ export const performQuantumExplosion = (
 
   const boss = bossRef.current;
   if (phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
-    const weakX = boss.pos.x + boss.weakPoint.relPos.x;
-    const weakY = boss.pos.y + boss.weakPoint.relPos.y;
-    const distToCenter = Math.hypot(pos.x - boss.pos.x, pos.y - boss.pos.y);
-    const distToWeak = Math.hypot(pos.x - weakX, pos.y - weakY);
-
-    let weakHit = distToWeak < radius + boss.weakPoint.radius;
-    let bodyHit = distToCenter < radius + boss.radius!;
-
-    if (weakHit || bodyHit) {
+    const weakHit = bossWeakPointContact(pos, radius, boss);
+    if (weakHit || bossShellContact(pos, radius, boss)) {
       const damage = finalDmg * (weakHit ? 2.5 : 1);
       boss.hp -= damage;
       emitCrystalEffect(effectsRef.current, boss, weakHit ? 'weak' : 'hit', pos);
