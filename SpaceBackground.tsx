@@ -244,17 +244,28 @@ const SpaceBackground: React.FC<SpaceBackgroundProps> = ({ mode, paused = false 
               : 1;
             const tailX = sx - dx * stretch;
             const tailY = sy - dy * stretch;
-            const trail = ctx.createLinearGradient(tailX, tailY, sx, sy);
-            trail.addColorStop(0, 'rgba(28, 91, 192, 0)');
-            trail.addColorStop(0.62, 'rgba(52, 132, 255, 0.68)');
-            trail.addColorStop(1, star.size > 1.45 ? '#d8f4ff' : '#73beff');
-            ctx.strokeStyle = trail;
-            ctx.globalAlpha = 0.62 + warpProgress * 0.34;
-            ctx.lineWidth = star.size * (1 + warpProgress * 1.7);
-            ctx.lineCap = 'round';
-            ctx.moveTo(tailX, tailY);
-            ctx.lineTo(sx, sy);
-            ctx.stroke();
+            const rayX = sx - centerX;
+            const rayY = sy - centerY;
+            const toSide = rayX > 0 ? (w - centerX) / rayX : rayX < 0 ? -centerX / rayX : Infinity;
+            const toTopOrBottom = rayY > 0 ? (h - centerY) / rayY : rayY < 0 ? -centerY / rayY : Infinity;
+            const edgeScale = Math.min(toSide, toTopOrBottom);
+
+            // 從投影中心沿星光方向取第一個可見邊界，畫面外的尾端交由星點回收。
+            if (Number.isFinite(edgeScale) && tailX >= 0 && tailX <= w && tailY >= 0 && tailY <= h) {
+              const edgeX = Math.max(0, Math.min(w, centerX + rayX * edgeScale));
+              const edgeY = Math.max(0, Math.min(h, centerY + rayY * edgeScale));
+              const trail = ctx.createLinearGradient(tailX, tailY, edgeX, edgeY);
+              trail.addColorStop(0, 'rgba(28, 91, 192, 0)');
+              trail.addColorStop(0.62, 'rgba(52, 132, 255, 0.68)');
+              trail.addColorStop(1, star.size > 1.45 ? '#d8f4ff' : '#73beff');
+              ctx.strokeStyle = trail;
+              ctx.globalAlpha = 0.24 + warpProgress * 0.72;
+              ctx.lineWidth = star.size * (1 + warpProgress * 1.7);
+              ctx.lineCap = 'round';
+              ctx.moveTo(tailX, tailY);
+              ctx.lineTo(edgeX, edgeY);
+              ctx.stroke();
+            }
           } else {
             const fade = isIdle ? Math.max(0, Math.min(1, (idleTime - star.fadeStartsAt) / star.fadeDuration)) : 1;
             ctx.globalAlpha = motion.matches ? 0.85 : (0.72 + Math.sin(now / 750 + star.phase) * 0.25) * fade;
