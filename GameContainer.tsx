@@ -367,7 +367,7 @@ const GameContainer = forwardRef<any, GameProps>(({ level, initialPlayer, charac
     RenderManager.renderGame(
       ctx, canvas, time, now,
       playerRef, ballsRef, minionsRef, bossRef, bulletsRef, effectsRef, pendingExplosionsRef,
-      phaseRef, isBossDefeatedRef, burstTimerRef, burstDurationRef,
+      phaseRef, phaseTimerRef.current, isBossDefeatedRef, burstTimerRef, burstDurationRef,
       screenShake, illustrationImg, character.burstEyeAnchor, renderFlagsRef.current, isTutorial || false, defeated || (!isTutorial && p.hp <= 0),
       tutorialPaddleCracked.current
     );

@@ -20,6 +20,7 @@ export const renderGame = (
   effectsRef: MutableRefObject<Effect[]>,
   pendingExplosionsRef: MutableRefObject<any[]>,
   phaseRef: MutableRefObject<LevelPhase>,
+  phaseStepsLeft: number,
   isBossDefeatedRef: MutableRefObject<boolean>,
   burstTimerRef: MutableRefObject<number>,
   burstDurationRef: MutableRefObject<number>,
@@ -128,16 +129,10 @@ export const renderGame = (
   // 怪物繪製
   minionsRef.current.forEach(m => m && Renderer.drawMinion(ctx, m, time, reduceMotion));
 
-  // Boss 繪製與血條
+  // Boss 本體跟隨戰場震動。
   const boss = bossRef.current;
   if ((phaseRef.current === LevelPhase.BOSS || phaseRef.current === LevelPhase.BOSS_INCOMING) && boss && !isBossDefeatedRef.current) {
     Renderer.drawBoss(ctx, boss, time, reduceMotion);
-    if (!defeated && phaseRef.current === LevelPhase.BOSS && !isTutorial) {
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(canvas.width / 2 - 120, 50, 240, 10);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(canvas.width / 2 - 120, 50, 240 * (boss.hp / boss.maxHp), 10);
-    }
   }
 
   effectsRef.current.forEach(effect => {
@@ -146,10 +141,7 @@ export const renderGame = (
 
   // Boss 進場警告文字
   if (!defeated && phaseRef.current === LevelPhase.BOSS_INCOMING && !isTutorial) {
-    ctx.fillStyle = '#f43f5e';
-    ctx.font = '900 36px "JetBrains Mono"';
-    ctx.textAlign = 'center';
-    ctx.fillText('CRITICAL THREAT: BOSS', canvas.width / 2, canvas.height / 2);
+    Renderer.drawBossIncomingWarning(ctx, canvas.width, canvas.height, time, phaseStepsLeft, reduceMotion);
   }
 
   // 玩家擋板與狀態
@@ -174,4 +166,9 @@ export const renderGame = (
   bulletsRef.current.forEach(bullet => bullet && Renderer.drawProjectile(ctx, bullet, quiet));
 
   ctx.restore();
+
+  // 固定 HUD 在戰場特效和震動之上。
+  if (!defeated && !isTutorial && phaseRef.current === LevelPhase.BOSS && boss && !isBossDefeatedRef.current) {
+    Renderer.drawBossHpBar(ctx, boss, canvas.width, time, reduceMotion);
+  }
 };

@@ -20,6 +20,9 @@ const paddleArt = {
 };
 const crackedPaddleCore = loadArt(new URL('./img/story-paddle-cracked-core.png', import.meta.url));
 const healthFrame = loadArt(new URL('./img/battle-hp-frame.png', import.meta.url));
+const bossCrestArt = loadArt(new URL('./img/battle-boss-crest.png', import.meta.url));
+const bossHpFrameArt = loadArt(new URL('./img/battle-boss-hp-frame.png', import.meta.url));
+const bossWarningFrameArt = loadArt(new URL('./img/menu-button-red.png', import.meta.url));
 
 const intrusionArt = {
   minion: {
@@ -997,5 +1000,282 @@ export const drawProjectile = (ctx: CanvasRenderingContext2D, bullet: Entity, re
   ctx.lineTo(tip * 0.04, 0);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+};
+
+const drawThreeSliceHorizontal = (
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  endSourceWidth: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+) => {
+  const sw = image.naturalWidth;
+  const sh = image.naturalHeight;
+  const endW = Math.min(width * 0.4, endSourceWidth * (height / sh));
+  const midSourceW = Math.max(1, sw - endSourceWidth * 2);
+  ctx.drawImage(image, 0, 0, endSourceWidth, sh, x, y, endW, height);
+  ctx.drawImage(image, endSourceWidth, 0, midSourceW, sh, x + endW, y, Math.max(0, width - endW * 2), height);
+  ctx.drawImage(image, sw - endSourceWidth, 0, endSourceWidth, sh, x + width - endW, y, endW, height);
+};
+
+const traceChamferRect = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cut: number
+) => {
+  ctx.beginPath();
+  ctx.moveTo(x + cut, y);
+  ctx.lineTo(x + w - cut, y);
+  ctx.lineTo(x + w, y + cut);
+  ctx.lineTo(x + w, y + h - cut);
+  ctx.lineTo(x + w - cut, y + h);
+  ctx.lineTo(x + cut, y + h);
+  ctx.lineTo(x, y + h - cut);
+  ctx.lineTo(x, y + cut);
+  ctx.closePath();
+};
+
+const tracePointedTrack = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tip: number
+) => {
+  const midY = y + h / 2;
+  ctx.beginPath();
+  ctx.moveTo(x + tip, y);
+  ctx.lineTo(x + w - tip, y);
+  ctx.lineTo(x + w, midY);
+  ctx.lineTo(x + w - tip, y + h);
+  ctx.lineTo(x + tip, y + h);
+  ctx.lineTo(x, midY);
+  ctx.closePath();
+};
+
+const bossHpAnimations = new WeakMap<Boss, { enteredAt: number; ratio: number; from: number; hitAt: number }>();
+
+export const drawBossHpBar = (
+  ctx: CanvasRenderingContext2D,
+  boss: Boss,
+  canvasWidth: number,
+  time: number,
+  reduceMotion: boolean
+) => {
+  const ratio = Math.max(0, Math.min(1, boss.hp / Math.max(1, boss.maxHp)));
+  let trail = bossHpAnimations.get(boss);
+  if (!trail || time < trail.hitAt) {
+    trail = { enteredAt: time, ratio, from: ratio, hitAt: time };
+    bossHpAnimations.set(boss, trail);
+  }
+  if (reduceMotion || ratio > trail.ratio) {
+    trail.ratio = ratio;
+    trail.from = ratio;
+    trail.hitAt = time;
+  }
+  const trailAt = (state: NonNullable<typeof trail>) => {
+    const progress = Math.max(0, Math.min(1, (time - state.hitAt - 85) / 390));
+    return state.ratio + (state.from - state.ratio) * (1 - progress) ** 2;
+  };
+  if (ratio < trail.ratio) {
+    trail.from = trailAt(trail);
+    trail.ratio = ratio;
+    trail.hitAt = time;
+  }
+  const trailingRatio = trailAt(trail);
+  const barW = Math.min(canvasWidth - 48, 280);
+  const barH = Math.round(barW * 0.10);
+  const x = (canvasWidth - barW) / 2;
+  const lift = 6 * Math.max(0, Math.min(1, (canvasWidth - 320) / 70));
+  const y = 48 - Math.round(lift);
+
+  const entryProgress = reduceMotion ? 1 : Math.min(1, (time - trail.enteredAt) / 320);
+  const opening = 1 - (1 - Math.max(0, entryProgress)) ** 3;
+  const capW = barW * 0.148;
+  const trackW = barW - capW * 2;
+  const revealedW = trackW * opening;
+  const revealX = (canvasWidth - revealedW) / 2;
+
+  ctx.save();
+
+  if (artReady(bossHpFrameArt)) {
+    if (opening === 1) {
+      ctx.drawImage(bossHpFrameArt, x, y, barW, barH);
+    } else {
+      const art = bossHpFrameArt;
+      const sourceW = art.naturalWidth;
+      const sourceH = art.naturalHeight;
+      const sourceCapW = sourceW * capW / barW;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(revealX, y, revealedW, barH);
+      ctx.clip();
+      ctx.drawImage(art, x, y, barW, barH);
+      ctx.restore();
+      // 左右端件只平移，中央直接顯露原畫面。
+      ctx.drawImage(art, 0, 0, sourceCapW, sourceH, revealX - capW, y, capW, barH);
+      ctx.drawImage(art, sourceW - sourceCapW, 0, sourceCapW, sourceH, revealX + revealedW, y, capW, barH);
+    }
+  } else {
+    const fallbackW = revealedW + barW * 0.176;
+    tracePointedTrack(ctx, (canvasWidth - fallbackW) / 2, y + barH * 0.18, fallbackW, barH * 0.64, 8);
+    ctx.fillStyle = 'rgba(10, 24, 41, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = '#80b7ee';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // 內槽血量填充（保留外框端件與上下邊框）
+  const trackX = x + capW;
+  const trackY = y + barH * 0.295;
+  const trackH = barH * 0.41;
+
+  ctx.save();
+  if (opening < 1) {
+    ctx.beginPath();
+    ctx.rect(revealX, trackY, revealedW, trackH);
+    ctx.clip();
+  }
+  tracePointedTrack(ctx, trackX, trackY, trackW, trackH, trackH * 0.42);
+  ctx.clip();
+
+  if (trailingRatio > ratio) {
+    ctx.fillStyle = '#ffd1b8';
+    ctx.fillRect(trackX + trackW * ratio, trackY, trackW * (trailingRatio - ratio), trackH);
+  }
+
+  if (ratio > 0) {
+    const fillW = trackW * ratio;
+    const fillGrad = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
+    fillGrad.addColorStop(0, '#a81f4e');
+    fillGrad.addColorStop(0.55, '#ec345a');
+    fillGrad.addColorStop(1, '#ff9690');
+    ctx.fillStyle = fillGrad;
+    ctx.fillRect(trackX, trackY, fillW, trackH);
+
+    if (!reduceMotion) {
+      const shineHalfWidth = 24;
+      const highlightX = trackX - shineHalfWidth + ((time % 2300) / 2300) * (trackW + shineHalfWidth * 2);
+      const shine = ctx.createLinearGradient(highlightX - shineHalfWidth, 0, highlightX + shineHalfWidth, 0);
+      shine.addColorStop(0, 'rgba(255, 230, 225, 0)');
+      shine.addColorStop(0.5, 'rgba(255, 230, 225, 0.32)');
+      shine.addColorStop(1, 'rgba(255, 230, 225, 0)');
+      ctx.fillStyle = shine;
+      ctx.fillRect(trackX, trackY, fillW, trackH);
+    }
+
+    // 內槽刻度線
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 10; i++) {
+      const tx = trackX + (trackW * i) / 10;
+      ctx.beginPath();
+      ctx.moveTo(tx, trackY + trackH * 0.62);
+      ctx.lineTo(tx, trackY + trackH);
+      ctx.stroke();
+    }
+
+    // 血量切點白熱斜邊
+    if (ratio < 0.995) {
+      const cutX = trackX + fillW;
+      ctx.strokeStyle = 'rgba(255, 244, 246, 0.92)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cutX - 2, trackY + trackH);
+      ctx.lineTo(cutX + 2, trackY);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // 共用 Boss 徽記（置中於血條上緣）
+  if (artReady(bossCrestArt)) {
+    const crestW = 30;
+    const crestH = Math.round(crestW * (597 / 944));
+    ctx.drawImage(bossCrestArt, canvasWidth / 2 - crestW / 2, y - crestH * 0.55, crestW, crestH);
+  }
+
+  ctx.restore();
+};
+
+export const drawBossIncomingWarning = (
+  ctx: CanvasRenderingContext2D,
+  canvasWidth: number,
+  canvasHeight: number,
+  time: number,
+  phaseStepsLeft: number,
+  reduceMotion = false
+) => {
+  const fadeSteps = 24; // 固定每秒 60 步，最後約 0.4 秒淡出。
+  const opacity = Math.min(1, Math.max(0, (phaseStepsLeft - 1) / fadeSteps));
+  const pulse = reduceMotion ? 1 : 0.77 + 0.23 * Math.cos(time * 0.012);
+  const bannerW = Math.min(canvasWidth - 28, 368);
+  const bannerH = 114;
+  const x = (canvasWidth - bannerW) / 2;
+  const y = Math.round(canvasHeight * 0.46 - bannerH / 2);
+
+  ctx.save();
+  ctx.globalAlpha *= opacity;
+
+  // 全幅左右邊緣紅色警示脈衝
+  const edgeW = Math.min(44, canvasWidth * 0.12);
+  const leftGlow = ctx.createLinearGradient(0, 0, edgeW, 0);
+  leftGlow.addColorStop(0, `rgba(195, 63, 69, ${0.42 * pulse})`);
+  leftGlow.addColorStop(1, 'rgba(195, 63, 69, 0)');
+  ctx.fillStyle = leftGlow;
+  ctx.fillRect(0, 0, edgeW, canvasHeight);
+
+  const rightGlow = ctx.createLinearGradient(canvasWidth, 0, canvasWidth - edgeW, 0);
+  rightGlow.addColorStop(0, `rgba(195, 63, 69, ${0.42 * pulse})`);
+  rightGlow.addColorStop(1, 'rgba(195, 63, 69, 0)');
+  ctx.fillStyle = rightGlow;
+  ctx.fillRect(canvasWidth - edgeW, 0, edgeW, canvasHeight);
+
+  const midY = y + bannerH / 2;
+
+  // 沿用正式紅色三段切片外框（未就緒時以程式雙層斜角紅框備援）
+  if (artReady(bossWarningFrameArt) && bossWarningFrameArt.naturalWidth > 180) {
+    ctx.save();
+    ctx.globalAlpha *= pulse;
+    drawThreeSliceHorizontal(ctx, bossWarningFrameArt, 72, x, y, bannerW, bannerH);
+    ctx.restore();
+  } else {
+    traceChamferRect(ctx, x + 4, midY - 27, bannerW - 8, 54, 12);
+    ctx.fillStyle = 'rgba(55, 8, 15, 0.85)';
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255, 138, 135, ${pulse})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // 共用 Boss 徽記（置中於橫幅上緣）
+  if (artReady(bossCrestArt)) {
+    const crestW = 54;
+    const crestH = Math.round(crestW * (597 / 944));
+    ctx.drawImage(bossCrestArt, canvasWidth / 2 - crestW / 2, midY - 28 - crestH * 0.85, crestW, crestH);
+  }
+
+  // 警示文字
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ff8a87';
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  ctx.fillText('WARNING', canvasWidth / 2, midY - 10);
+
+  const titleSize = bannerW < 310 ? 15 : 18;
+  ctx.fillStyle = '#edf4ff';
+  ctx.font = `900 ${titleSize}px "JetBrains Mono", monospace`;
+  ctx.shadowColor = 'rgba(244, 63, 94, 0.65)';
+  ctx.shadowBlur = 10;
+  ctx.fillText('CRITICAL THREAT: BOSS', canvasWidth / 2, midY + 10);
+
   ctx.restore();
 };
