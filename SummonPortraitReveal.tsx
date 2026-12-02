@@ -1,13 +1,7 @@
 import { LoadingImage } from './LoadingImage';
 import type { CSSProperties, FC } from 'react';
 import type { Character } from './registryCharacters';
-import rankR from './img/summon-badge-r.webp';
-import rankSR from './img/summon-badge-sr.webp';
-import rankSSR from './img/summon-badge-ssr.webp';
 import newBadge from './img/summon-badge-new.webp';
-import quoteFloorRing from './img/summon-quote-floor-ring.webp';
-
-const rarityBadges = { R: rankR, SR: rankSR, SSR: rankSSR };
 
 const quotes: Readonly<Partial<Record<string, string>>> = {
   schrodinger_ssr: '生命以負熵為食。',
@@ -71,10 +65,7 @@ export function SummonCardBadge({ refundDiamonds }: { refundDiamonds?: number })
 }
 
 export function SummonRarityBadge({ rarity }: { rarity: Character['rarity'] }) {
-  return <span className="summon-portrait-rank" role="img" aria-label={rarity}>
-    <LoadingImage src={rarityBadges[rarity]} alt="" />
-    <span aria-hidden="true">{rarity}</span>
-  </span>;
+  return <span className="summon-portrait-rank" data-rank={rarity}>{rarity}</span>;
 }
 
 export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ quote, onSkip }) => {
@@ -85,7 +76,6 @@ export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ 
         <span />
         <span />
       </div>
-      <img className="summon-quote-floor-ring" src={quoteFloorRing} alt="" />
       <div className="summon-quote-burst" aria-hidden="true">
         <span className="summon-quote-flash" />
         <span className="summon-quote-ring" />
