@@ -464,21 +464,27 @@
 .summon-portrait-rank {
   --rank-ink: #b6ddff;
   --rank-highlight: #edf8ff;
+  --rank-shade: #5694ca;
   color: var(--rank-ink);
-  background-image: linear-gradient(165deg, var(--rank-highlight) 24%, var(--rank-ink) 65%);
+  background-image: linear-gradient(172deg, var(--rank-highlight) 12%, var(--rank-ink) 48%, var(--rank-shade) 52%, var(--rank-ink) 79%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 2px #020614) drop-shadow(0 0 4px color-mix(in srgb, var(--rank-ink) 50%, transparent));
-  font: italic 800 1.35rem/1 Georgia, serif;
-  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.45px var(--rank-ink);
+  filter: drop-shadow(1px 2px 0 #020511) drop-shadow(-1px 0 0 #020511)
+    drop-shadow(0 2px 2px #020511) drop-shadow(0 0 4px color-mix(in srgb, var(--rank-ink) 62%, transparent));
+  font: italic 900 1.55rem/1.06 Georgia, serif;
+  letter-spacing: 0.065em;
+  padding-inline: 0.12em 0.26em;
 }
 .summon-portrait-rank[data-rank="SR"] {
   --rank-ink: #d6beff;
   --rank-highlight: #f5eaff;
+  --rank-shade: #9a71d9;
 }
 .summon-portrait-rank[data-rank="SSR"] {
   --rank-ink: #ffd47e;
   --rank-highlight: #fff5d8;
+  --rank-shade: #cf7b25;
 }
 .summon-portrait-copy strong {
   color: #fff;
@@ -898,7 +904,7 @@
   clip-path: polygon(evenodd, 9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px, 9px 0, 9.5px 1px, 1px 9.5px, 1px calc(100% - 9.5px), 9.5px calc(100% - 1px), calc(100% - 9.5px) calc(100% - 1px), calc(100% - 1px) calc(100% - 9.5px), calc(100% - 1px) 9.5px, calc(100% - 9.5px) 1px, 9.5px 1px);
 }
 .summon-result-card[data-rarity="SR"]::before { background: #d6beff; }
-.summon-result-card[data-rarity="SSR"]::before { background: linear-gradient(145deg, #fff0c6, #ce8d3f 54%, #ffe5a5); }
+.summon-result-card[data-rarity="SSR"]::before { content: none; }
 .summon-result-card[data-rarity="SR"]::after {
   inset: -1px;
   z-index: 4;
@@ -908,6 +914,12 @@
 .summon-result-card[data-rarity="SR"] {
   --summon-frame: url('./img/summon-result-frame-sr.png');
   --summon-frame-slice: 11%;
+}
+.summon-result-card[data-rarity="SSR"]::after {
+  inset: -2px;
+  z-index: 4;
+  border: clamp(21px, 7vw, 30px) solid transparent;
+  border-image: url('./img/summon-result-frame-ssr-ornate.webp') 23% stretch;
 }
 .summon-card-wave {
   inset: auto 1px 1px;
@@ -921,8 +933,10 @@
   z-index: 5;
   top: 0.4rem;
   right: 0.45rem;
-  font-size: 1.1rem;
+  font-size: 1.22rem;
 }
+.summon-result-card[data-rarity="SSR"] .summon-portrait-rank { right: 0.85rem; }
+.summon-result-card[data-rarity="SSR"] .summon-card-badge--new { left: 0.85rem; }
 .summon-result-name { z-index: 3; padding-block-end: 0.7em; }
 .summon-result-caption {
   position: relative;
