@@ -55,13 +55,11 @@ export function SummonSkipButton({ onSkip, floating }: { onSkip: () => void; flo
   );
 }
 
-export function SummonCardBadge({ refundDiamonds }: { refundDiamonds?: number }) {
-  return refundDiamonds
-    ? <span className="summon-card-badge summon-card-badge--refund">轉換 +{refundDiamonds} 鑽</span>
-    : <span className="summon-card-badge summon-card-badge--new" role="img" aria-label="首次獲得">
-        <LoadingImage src={newBadge} alt="" />
-        <span aria-hidden="true">NEW</span>
-      </span>;
+export function SummonCardBadge() {
+  return <span className="summon-card-badge summon-card-badge--new" role="img" aria-label="首次獲得">
+    <LoadingImage src={newBadge} alt="" />
+    <span aria-hidden="true">NEW</span>
+  </span>;
 }
 
 export function SummonRarityBadge({ rarity }: { rarity: Character['rarity'] }) {

@@ -146,12 +146,14 @@ export const SummonOverlay: React.FC<{
                 <article key={index} className="summon-result-card" data-rarity={character.rarity} aria-label={character.name}>
                   <AgentPortrait character={character} />
                   <span className="summon-card-wave" aria-hidden="true" />
+                  {character.refundDiamonds > 0 && (
+                    <span className="summon-result-refund" role="img" aria-label={`轉換為 ${character.refundDiamonds} 鑽石`}>
+                      <span aria-hidden="true">{character.refundDiamonds}<span className="menu-icon menu-icon--diamond" /></span>
+                    </span>
+                  )}
                   <SummonRarityBadge rarity={character.rarity} />
                   {character.isNew && <SummonCardBadge />}
-                  <div className="summon-result-caption">
-                    {character.refundDiamonds > 0 && <SummonCardBadge refundDiamonds={character.refundDiamonds} />}
-                    <strong className="summon-result-name">{character.name}</strong>
-                  </div>
+                  <strong className="summon-result-name">{character.name}</strong>
                 </article>
               ))}
             </div>

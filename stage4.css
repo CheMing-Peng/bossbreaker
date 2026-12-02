@@ -938,11 +938,26 @@
 .summon-result-card[data-rarity="SSR"] .summon-portrait-rank { right: 0.85rem; }
 .summon-result-card[data-rarity="SSR"] .summon-card-badge--new { left: 0.85rem; }
 .summon-result-name { z-index: 3; padding-block-end: 0.7em; }
-.summon-result-caption {
-  position: relative;
-  width: 100%;
+.summon-result-refund {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding-block-end: 0.8rem;
+  background: rgb(0 0 0 / 65%);
+  color: #e1faff;
+  font: 850 clamp(1.15rem, 5vw, 1.5rem)/1 system-ui, sans-serif;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+  animation: summon-card-badge-fade 4.8s ease-in-out infinite;
 }
-.summon-result-caption .summon-result-name { display: block; }
+.summon-result-refund > span {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+.summon-result-refund .menu-icon { font-size: 0.8em; }
 .summon-card-badge {
   position: absolute;
   z-index: 6;
@@ -958,10 +973,6 @@
   white-space: nowrap;
   pointer-events: none;
   animation: summon-card-badge-fade 4.8s ease-in-out infinite;
-}
-.summon-card-badge--refund {
-  inset: auto 0.5rem calc(100% + 0.15rem) auto;
-  color: #e1faff;
 }
 .summon-card-badge--new {
   display: grid;
@@ -984,7 +995,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .summon-card-badge, .summon-quote-orbits { animation: none; }
+  .summon-card-badge, .summon-result-refund, .summon-quote-orbits { animation: none; }
   .summon-portrait-scene .summon-reveal-art { animation-duration: 1ms; }
   .summon-reveal-aura, .summon-quote-ring, .summon-quote-text { animation: none; }
   .summon-reveal-aura { opacity: var(--aura-opacity); }
