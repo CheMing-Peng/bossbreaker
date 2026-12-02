@@ -616,7 +616,7 @@ export const drawBurstBar = (
   if (isActive || isReady) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '600 12px Inter, "Microsoft JhengHei", sans-serif';
+    ctx.font = '600 12px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
     ctx.fillStyle = isActive ? '#fff1a6' : '#c8efff';
     ctx.shadowColor = 'rgba(4, 13, 30, 0.95)';
     ctx.shadowBlur = 3;
@@ -624,7 +624,7 @@ export const drawBurstBar = (
 
     if (isActive) {
       const seconds = (Math.ceil(remainingMs / 100) / 10).toFixed(1);
-      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.font = '600 10px Oxanium, "Noto Sans TC", sans-serif';
       ctx.fillText(`${seconds}s`, x, y + 33);
     } else {
       ctx.lineWidth = 1.25;
@@ -1299,12 +1299,12 @@ export const drawBossIncomingWarning = (
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ff8a87';
-  ctx.font = '700 11px "JetBrains Mono", monospace';
+  ctx.font = '700 11px Oxanium, sans-serif';
   ctx.fillText('WARNING', canvasWidth / 2, midY - 10);
 
   const titleSize = bannerW < 310 ? 15 : 18;
   ctx.fillStyle = '#edf4ff';
-  ctx.font = `900 ${titleSize}px "JetBrains Mono", monospace`;
+  ctx.font = `800 ${titleSize}px Oxanium, sans-serif`;
   ctx.shadowColor = 'rgba(244, 63, 94, 0.65)';
   ctx.shadowBlur = 10;
   ctx.fillText('CRITICAL THREAT: BOSS', canvasWidth / 2, midY + 10);

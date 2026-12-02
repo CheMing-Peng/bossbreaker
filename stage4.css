@@ -305,6 +305,7 @@
 
 .summon-balance { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.35em 0.75em; font-weight: 800; overflow-wrap: anywhere; }
 .summon-cost { display: inline-flex; align-items: center; gap: 0.22em; }
+.summon-balance, .summon-cost { font-family: var(--font-readout); font-variant-numeric: tabular-nums; }
 .summon-pools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; margin-top: 0.6rem; }
 
 .summon-pools button {
@@ -473,7 +474,7 @@
   -webkit-text-stroke: 0.45px var(--rank-ink);
   filter: drop-shadow(1px 2px 0 #020511) drop-shadow(-1px 0 0 #020511)
     drop-shadow(0 2px 2px #020511) drop-shadow(0 0 4px color-mix(in srgb, var(--rank-ink) 62%, transparent));
-  font: italic 900 1.55rem/1.06 Georgia, serif;
+  font: 800 1.55rem/1.06 var(--font-readout);
   letter-spacing: 0.065em;
   padding-inline: 0.12em 0.26em;
 }
@@ -526,7 +527,7 @@
   padding: 0.28em 0.7em;
   border-inline-start: 2px solid var(--rarity-light, #b6ddff);
   background: #061022dd;
-  font: 700 0.95em/1.4 'JetBrains Mono', monospace;
+  font: 700 0.95em/1.4 var(--font-readout);
   font-variant-numeric: tabular-nums;
 }
 .summon-results {
@@ -837,7 +838,8 @@
   padding: 0.6em 0.25em;
   background: radial-gradient(ellipse at center, #020615f5 0%, #020615e5 48%, transparent 75%);
   color: #fff5df;
-  font-family: 'Noto Serif TC', 'PMingLiU', serif;
+  font-family: var(--font-story);
+  font-weight: 700;
   font-size: clamp(1.15rem, 5.35vw, 1.65rem);
   line-height: 1.7;
   text-align: center;
@@ -948,7 +950,8 @@
   padding-block-end: 0.8rem;
   background: rgb(0 0 0 / 65%);
   color: #e1faff;
-  font: 850 clamp(1.15rem, 5vw, 1.5rem)/1 system-ui, sans-serif;
+  font: 800 clamp(1.15rem, 5vw, 1.5rem)/1 var(--font-readout);
+  font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 5px #000;
   pointer-events: none;
   animation: summon-card-badge-fade 4.8s ease-in-out infinite;

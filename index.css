@@ -303,9 +303,12 @@
 }
 
 .story-lore {
+  font-family: var(--font-story);
   padding: max(1.25rem, var(--sat, 0px)) max(1.25rem, var(--sar, 0px))
     max(1.25rem, var(--sab, 0px)) max(1.25rem, var(--sal, 0px));
 }
+
+.story-dialog > p { font-family: var(--font-story); }
 
 .story-skip {
   top: max(0.75rem, var(--sat, 0px));

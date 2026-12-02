@@ -57,7 +57,8 @@
   gap: 0.5rem;
   color: #f3f7ff;
   padding: 0.5rem 0.95rem;
-  font: 700 1rem/1.2 'JetBrains Mono', monospace;
+  font: 700 1rem/1.2 var(--font-readout);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
 }
 
@@ -110,7 +111,7 @@
   display: grid;
   place-items: center;
   min-height: 1.1em;
-  font-family: 'Noto Serif TC', 'PMingLiU', 'Microsoft JhengHei', serif;
+  font-family: var(--font-story);
   font-weight: 900;
   font-style: italic;
   line-height: 1.12;
@@ -136,6 +137,7 @@
 }
 
 .menu-subtitle {
+  font-family: var(--font-readout);
   display: flex;
   align-items: center;
   justify-content: center;

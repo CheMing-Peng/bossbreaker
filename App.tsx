@@ -719,7 +719,7 @@ const App: React.FC = () => {
                             {ALL_POWERUPS.filter(upgrade => upgrade.id !== 'heal').map(upgrade => (
                               <div key={upgrade.id} className="flex flex-wrap items-baseline justify-between gap-x-1">
                                 <dt className="text-slate-300">{upgrade.name}</dt>
-                                <dd className="whitespace-nowrap font-mono text-cyan-200">
+                                <dd className="whitespace-nowrap mono text-cyan-200">
                                   Lv.{powerUpCounts[upgrade.id] ?? 0}{upgrade.maxSelection ? `/${upgrade.maxSelection}` : ''}
                                 </dd>
                               </div>
@@ -758,7 +758,7 @@ const App: React.FC = () => {
             <h2 id="result-title" className="text-4xl font-black mb-3 text-red-500 italic uppercase">任務失敗</h2>
             <div className="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 w-full mb-5 scifi-border">
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">最終得分</p>
-              <p className="text-white text-3xl font-mono mb-4">{score.toLocaleString()}</p>
+              <p className="text-white text-3xl mono mb-4">{score.toLocaleString()}</p>
               <div className="h-px bg-slate-800 w-full mb-4"></div>
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">獲得獎勵</p>
               <div className="flex items-center justify-center gap-2 text-cyan-400 font-black text-2xl"><span className="menu-icon menu-icon--particle" role="img" aria-label="觀測粒子" /><span>+{Math.floor(score / DIAMOND_PER_SCORE)}</span></div>
