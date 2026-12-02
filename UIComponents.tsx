@@ -7,7 +7,7 @@ import { CHARACTERS, Character, type SummonResult } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
 import GachaSystem from './GachaSystem';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
-import { SummonCardBadge, SummonPortraitArt } from './SummonPortraitReveal';
+import { SummonCardBadge, SummonPortraitArt, SummonRarityBadge } from './SummonPortraitReveal';
 
 export const CharacterCard: React.FC<{ char: Character; isActive: boolean; onOpenDetails: (trigger: HTMLButtonElement) => void }> = ({ char, isActive, onOpenDetails }) => (
   <div 
@@ -128,7 +128,7 @@ export const SummonOverlay: React.FC<{
           {singleResult.isNew && <SummonCardBadge />}
           <span className="summon-portrait-footer allow-scroll-y">
             <span className="summon-portrait-copy">
-              <span className="summon-portrait-rank">{singleResult.rarity} CLASS</span>
+              <SummonRarityBadge rarity={singleResult.rarity} />
               <strong>{singleResult.name}</strong>
               <span className="summon-portrait-description" id="summon-single-description">
                 <span>能力</span> {singleResult.description}
@@ -146,7 +146,7 @@ export const SummonOverlay: React.FC<{
                 <article key={index} className="summon-result-card" data-rarity={character.rarity} aria-label={character.name}>
                   <AgentPortrait character={character} />
                   <span className="summon-card-wave" aria-hidden="true" />
-                  <span className="archive-card-rarity">{character.rarity}</span>
+                  <SummonRarityBadge rarity={character.rarity} />
                   {character.isNew && <SummonCardBadge />}
                   <div className="summon-result-caption">
                     {character.refundDiamonds > 0 && <SummonCardBadge refundDiamonds={character.refundDiamonds} />}

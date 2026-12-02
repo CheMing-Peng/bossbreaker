@@ -6,7 +6,7 @@ import { CHARACTERS, type SummonResult } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawWaveObservation, loadObservationArt, SINGLE_FLIGHT_TIME, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
-import { SummonCardBadge, SummonPortraitArt, SummonQuoteScreen, SummonSkipButton, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
+import { SummonCardBadge, SummonPortraitArt, SummonQuoteScreen, SummonRarityBadge, SummonSkipButton, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
 
 interface GachaSystemProps {
   onSummonTrigger: (count: number) => SummonResult[] | undefined;
@@ -354,7 +354,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
           {currentChar.isNew && <SummonCardBadge />}
           <div className="summon-portrait-footer allow-scroll-y">
             <div className="summon-portrait-copy" aria-live="polite">
-              <span className="summon-portrait-rank">{currentChar.rarity} CLASS</span>
+              <SummonRarityBadge rarity={currentChar.rarity} />
               <strong>{currentChar.name}</strong>
               <span className="summon-portrait-description"><span>能力</span> {currentChar.description}</span>
             </div>
