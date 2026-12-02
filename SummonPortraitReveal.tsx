@@ -54,9 +54,20 @@ export function SummonSkipButton({ onSkip, floating }: { onSkip: () => void; flo
   );
 }
 
+export function SummonCardBadge({ refundDiamonds }: { refundDiamonds?: number }) {
+  return refundDiamonds
+    ? <span className="summon-card-badge summon-card-badge--refund">轉換 +{refundDiamonds} 鑽</span>
+    : <span className="summon-card-badge" aria-label="首次獲得">NEW</span>;
+}
+
 export const SummonQuoteScreen: FC<{ quote: string; onSkip?: () => void }> = ({ quote, onSkip }) => {
   return (
     <div className="summon-quote-screen" style={{ '--quote-intro': SUMMON_QUOTE_FLASH_MS + 'ms' } as CSSProperties}>
+      <div className="summon-quote-orbits" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <div className="summon-quote-burst" aria-hidden="true">
         <span className="summon-quote-flash" />
         <span className="summon-quote-ring" />

@@ -2,16 +2,16 @@
 import { LoadingImage } from './LoadingImage';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { Entity, GachaState, PoolType } from './types';
-import { Character, CHARACTERS } from './registryCharacters';
+import { CHARACTERS, type SummonResult } from './registryCharacters';
 import { SUMMON_COST_SINGLE, SUMMON_COST_TEN } from './constants';
 import { drawWaveObservation, loadObservationArt, SINGLE_FLIGHT_TIME, TEN_FLIGHT_TIME, TEN_OVERVIEW_TIME } from './summonTenEffects';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
-import { SummonPortraitArt, SummonQuoteScreen, SummonSkipButton, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
+import { SummonCardBadge, SummonPortraitArt, SummonQuoteScreen, SummonSkipButton, summonQuote, summonScanDuration, SUMMON_QUOTE_FLASH_MS, SUMMON_QUOTE_READ_MS } from './SummonPortraitReveal';
 
 interface GachaSystemProps {
-  onSummonTrigger: (count: number) => Character[] | undefined;
+  onSummonTrigger: (count: number) => SummonResult[] | undefined;
   diamonds: number;
-  onFinish: (results: Character[], skipped?: boolean) => void;
+  onFinish: (results: SummonResult[], skipped?: boolean) => void;
   activePool: PoolType;
   onStateChange?: (state: GachaState) => void;
   preparing: boolean;
@@ -35,10 +35,11 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const transitionTimer = useRef<number | null>(null);
   const pullStarted = useRef(false);
   const finished = useRef(false);
+  const usedFirstSkip = useRef(false);
   const revealPressed = useRef(false);
   const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
   const [state, setState] = useState<GachaState>(GachaState.IDLE);
-  const [resultsQueue, setResultsQueue] = useState<Character[]>([]);
+  const [resultsQueue, setResultsQueue] = useState<SummonResult[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [quote, setQuote] = useState<string>();
   
@@ -107,8 +108,6 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
     onFinish(resultsQueue, skipped);
   }, [onFinish, resultsQueue]);
 
-  const skip = () => finish(true);
-
   const beginShowcase = useCallback((index: number) => {
     const character = resultsQueue[index];
     const quoteText = summonQuote(character);
@@ -139,6 +138,23 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       startPortrait();
     }
   }, [finish, reduceMotion, resultsQueue]);
+
+  const skip = () => {
+    if (finished.current) return;
+    const newSsrIndex = resultsQueue.findIndex(result => result.isNew && result.rarity === 'SSR');
+    if (usedFirstSkip.current || newSsrIndex === -1) {
+      finish(true);
+      return;
+    }
+    usedFirstSkip.current = true;
+    if (state === GachaState.SHOWCASE && currentIndex === newSsrIndex && quote) return;
+    if (transitionTimer.current !== null) {
+      window.clearTimeout(transitionTimer.current);
+      transitionTimer.current = null;
+    }
+    impactStartedAt.current ??= performance.now();
+    beginShowcase(newSsrIndex);
+  };
 
   const handleHit = useCallback((time: number) => {
     if (impactStartedAt.current !== null) return;
@@ -335,6 +351,7 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
       {state === GachaState.SHOWCASE && currentChar && !quote && (
         <div key={currentIndex} className="summon-reveal" data-rarity={currentChar.rarity}>
           <SummonPortraitArt character={currentChar} />
+          {currentChar.isNew && <SummonCardBadge />}
           <div className="summon-portrait-footer allow-scroll-y">
             <div className="summon-portrait-copy" aria-live="polite">
               <span className="summon-portrait-rank">{currentChar.rarity} CLASS</span>

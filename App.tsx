@@ -11,6 +11,7 @@ import SaveCodePanel from './SaveCodePanel';
 import type { PortableSave } from './saveCode';
 import { GameStatus, Player, PowerUp, SaveData, CharacterCollection, CharacterRecord, BackgroundMode, PoolType } from './types';
 import { CHARACTERS, Character } from './registryCharacters';
+import type { SummonResult } from './registryCharacters';
 import { ALL_POWERUPS } from './registryPowerups';
 import { INITIAL_ATTRS, DIAMOND_PER_SCORE, SUMMON_COST_SINGLE, SUMMON_COST_TEN, MAX_BREAKTHROUGH_CARDS, DUPLICATE_REFUND_DIAMONDS } from './constants';
 import { CharacterCard, UpgradeCard, SummonOverlay, RosterOverlay } from './UIComponents';
@@ -368,13 +369,16 @@ const App: React.FC = () => {
     }
 
     const next = { ...collection };
-    results.forEach(char => {
-      if (next[char.id] >= MAX_BREAKTHROUGH_CARDS) refundTotal += DUPLICATE_REFUND_DIAMONDS;
-      else next[char.id] = (next[char.id] || 0) + 1;
+    const awarded: SummonResult[] = results.map(character => {
+      const owned = next[character.id] || 0;
+      const refundDiamonds = owned >= MAX_BREAKTHROUGH_CARDS ? DUPLICATE_REFUND_DIAMONDS : 0;
+      if (refundDiamonds) refundTotal += refundDiamonds;
+      else next[character.id] = owned + 1;
+      return { ...character, isNew: owned === 0, refundDiamonds };
     });
     setCollection(next);
     setDiamonds(prev => prev - cost + refundTotal);
-    return results;
+    return awarded;
   };
 
   const performBreakthrough = (id: string) => {

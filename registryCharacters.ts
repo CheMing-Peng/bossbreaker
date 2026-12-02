@@ -2,6 +2,8 @@
 import { Player, Rarity, AbilityHooks } from './types';
 import { SchrodingerSSRLogic, BohrSSRLogic, NewtonSSRLogic, HawkingSSRLogic, HeisenbergSSRLogic } from './logicCharacterAbilities';
 
+export type SummonResult = Character & { isNew: boolean; refundDiamonds: number };
+
 export interface Character {
   id: string;
   name: string;

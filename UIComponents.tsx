@@ -3,11 +3,11 @@ import { LoadingImage } from './LoadingImage';
 import { prepareImages } from './LoadingStatus';
 import archiveBackground from './img/agent-archive.webp';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
-import { CHARACTERS, Character } from './registryCharacters';
+import { CHARACTERS, Character, type SummonResult } from './registryCharacters';
 import { PowerUp, CharacterCollection, CharacterRecord, PoolType, GachaState } from './types';
 import GachaSystem from './GachaSystem';
 import { CharacterMotionVideo } from './CharacterMotionVideo';
-import { SummonPortraitArt } from './SummonPortraitReveal';
+import { SummonCardBadge, SummonPortraitArt } from './SummonPortraitReveal';
 
 export const CharacterCard: React.FC<{ char: Character; isActive: boolean; onOpenDetails: (trigger: HTMLButtonElement) => void }> = ({ char, isActive, onOpenDetails }) => (
   <div 
@@ -66,12 +66,12 @@ export const UpgradeCard: React.FC<{
 
 export const SummonOverlay: React.FC<{
   diamonds: number;
-  onSummon: (count: number, poolType: PoolType) => Character[] | undefined;
+  onSummon: (count: number, poolType: PoolType) => SummonResult[] | undefined;
   onClose: () => void;
   preparing: boolean;
   onOpeningVideoReady: () => void;
 }> = ({ diamonds, onSummon, onClose, preparing, onOpeningVideoReady }) => {
-  const [results, setResults] = useState<Character[] | null>(null);
+  const [results, setResults] = useState<SummonResult[] | null>(null);
   const [activePool, setActivePool] = useState<PoolType>(PoolType.EVENT);
   const [stage, setStage] = useState(GachaState.IDLE);
   const poolButton = useRef<HTMLButtonElement>(null);
@@ -122,9 +122,10 @@ export const SummonOverlay: React.FC<{
         </div>
       ) : singleResult ? (
         <button type="button" ref={confirm} className="summon-single-result"
-          onClick={() => { if (singleReady.current) closeResults(); }} aria-label={`${singleResult.rarity} ${singleResult.name}，確認結果並返回卡池`}
+          onClick={() => { if (singleReady.current) closeResults(); }} aria-label={`${singleResult.rarity} ${singleResult.name}${singleResult.isNew ? '，首次獲得' : ''}，確認結果並返回卡池`}
           aria-describedby="summon-single-description" data-rarity={singleResult.rarity}>
           <SummonPortraitArt character={singleResult} immediate={skippedReveal.current} onReady={() => { singleReady.current = true; }} />
+          {singleResult.isNew && <SummonCardBadge />}
           <span className="summon-portrait-footer allow-scroll-y">
             <span className="summon-portrait-copy">
               <span className="summon-portrait-rank">{singleResult.rarity} CLASS</span>
@@ -146,7 +147,11 @@ export const SummonOverlay: React.FC<{
                   <AgentPortrait character={character} />
                   <span className="summon-card-wave" aria-hidden="true" />
                   <span className="archive-card-rarity">{character.rarity}</span>
-                  <strong className="summon-result-name">{character.name}</strong>
+                  {character.isNew && <SummonCardBadge />}
+                  <div className="summon-result-caption">
+                    {character.refundDiamonds > 0 && <SummonCardBadge refundDiamonds={character.refundDiamonds} />}
+                    <strong className="summon-result-name">{character.name}</strong>
+                  </div>
                 </article>
               ))}
             </div>

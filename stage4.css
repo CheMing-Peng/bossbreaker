@@ -714,6 +714,39 @@
   inset: 0;
   pointer-events: none;
 }
+.summon-quote-orbits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #010411f0 13%, transparent 46%, #b9762529 61%, #03091a8c 85%);
+  animation: summon-quote-text-in 600ms ease-out both;
+}
+.summon-quote-orbits span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(112%, 610px);
+  height: 51%;
+  translate: -50% -50%;
+  rotate: -26deg;
+  border: 1px solid #ffc87983;
+  border-top-color: #fff2c9;
+  border-radius: 50%;
+  box-shadow: 0 -3px 12px #ffbf65a6, inset 0 2px 8px #ffd59191, 0 0 42px #ed91442e;
+}
+.summon-quote-orbits span:nth-child(2) {
+  width: min(97%, 550px);
+  height: 43%;
+  rotate: 19deg;
+  opacity: 0.55;
+}
+.summon-quote-orbits span:nth-child(3) {
+  width: min(130%, 740px);
+  height: 58%;
+  rotate: -14deg;
+  border-style: dotted;
+  opacity: 0.45;
+}
 .summon-quote-flash,
 .summon-quote-ring,
 .summon-quote-spark {
@@ -890,8 +923,38 @@
   font-weight: 950;
 }
 .summon-result-name { z-index: 3; padding-block-end: 0.7em; }
+.summon-result-caption {
+  position: relative;
+  width: 100%;
+}
+.summon-result-caption .summon-result-name { display: block; }
+.summon-card-badge {
+  position: absolute;
+  z-index: 6;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.28em 0.62em;
+  border-radius: 0.2rem;
+  background: rgb(0 0 0 / 78%);
+  color: #a5f8f0;
+  font-size: 0.75rem;
+  font-weight: 850;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: summon-card-badge-fade 4.8s ease-in-out infinite;
+}
+.summon-card-badge--refund {
+  inset: auto 0.5rem calc(100% + 0.15rem) auto;
+  color: #e1faff;
+}
+@keyframes summon-card-badge-fade {
+  0%, 43%, 100% { opacity: 1; }
+  58%, 83% { opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .summon-card-badge, .summon-quote-orbits { animation: none; }
   .summon-portrait-scene .summon-reveal-art { animation-duration: 1ms; }
   .summon-reveal-aura, .summon-quote-ring, .summon-quote-text { animation: none; }
   .summon-reveal-aura { opacity: var(--aura-opacity); }
