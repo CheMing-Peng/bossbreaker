@@ -348,9 +348,8 @@
   color: #a5d6ff;
 }
 
-.menu-icon--diamond {
-  clip-path: polygon(23% 4%, 77% 4%, 100% 36%, 50% 100%, 0 36%);
-  background: conic-gradient(from 35deg, #b6f5ff, #4bb7fe 23%, #1451c4 39%, #5aabfe 65%, #f0fcff 81%, #b6f5ff);
+.menu-icon--particle {
+  background: url('./img/observation-particle.webp') center / contain no-repeat;
 }
 
 .menu-icon--film {

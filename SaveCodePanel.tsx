@@ -62,8 +62,8 @@ export default function SaveCodePanel({ save, isGM, onRestore, onClose }: Props)
         {pending ? (
           <>
             <p className="text-slate-200">備份時間 {pending.savedAt.toLocaleString('zh-TW')}</p>
-            <p className="text-slate-200">鑽石 {pending.save.diamonds.toLocaleString()} · 已解鎖 {Object.values<number>(pending.save.collection).filter(cards => cards > 0).length} 名角色</p>
-            <p className="text-slate-200">匯入後會以備份的鑽石、角色、突破及教學進度覆蓋目前進度。</p>
+            <p className="text-slate-200">觀測粒子 {pending.save.diamonds.toLocaleString()} · 已解鎖 {Object.values<number>(pending.save.collection).filter(cards => cards > 0).length} 名角色</p>
+            <p className="text-slate-200">匯入後會以備份的觀測粒子、角色、突破及教學進度覆蓋目前進度。</p>
             {error && <p role="alert" className="text-rose-300">{error}</p>}
             <button type="button" className={buttonClass} onClick={() => {
               try {

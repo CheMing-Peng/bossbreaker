@@ -59,7 +59,7 @@ const GMPanel: React.FC<GMPanelProps> = ({ gameRef, isSessionActive, level, onAd
                 onClick={() => onAddDiamonds(10000)} 
                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-black p-2 rounded transition-all flex items-center justify-center gap-2"
             >
-              <span>💎</span> +10,000 DIAMONDS
+              <span className="menu-icon menu-icon--particle" aria-hidden="true" /> +10,000 觀測粒子
             </button>
             <button type="button" onClick={onResetSave}
               className="border border-red-400/50 bg-red-950/60 text-red-200 hover:bg-red-900 p-2 rounded font-bold">

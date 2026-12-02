@@ -98,7 +98,7 @@ export const SummonOverlay: React.FC<{
       {idle && (
         <header className="summon-header">
           <div className="summon-header-row">
-            <span className="summon-balance menu-frame" aria-label={`鑽石 ${diamonds}`}>💎 {diamonds.toLocaleString()}</span>
+            <span className="summon-balance menu-frame" aria-label={`觀測粒子餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--particle" aria-hidden="true" />{diamonds.toLocaleString()}</span>
             <button type="button" className="archive-close menu-control" onClick={onClose} aria-label="關閉召喚">✕</button>
           </div>
           <div className="summon-pools" aria-label="觀測卡池">
@@ -147,8 +147,8 @@ export const SummonOverlay: React.FC<{
                   <AgentPortrait character={character} />
                   <span className="summon-card-wave" aria-hidden="true" />
                   {character.refundDiamonds > 0 && (
-                    <span className="summon-result-refund" role="img" aria-label={`轉換為 ${character.refundDiamonds} 鑽石`}>
-                      <span aria-hidden="true">{character.refundDiamonds}<span className="menu-icon menu-icon--diamond" /></span>
+                    <span className="summon-result-refund" role="img" aria-label={`轉換為 ${character.refundDiamonds} 觀測粒子`}>
+                      <span aria-hidden="true">{character.refundDiamonds}<span className="menu-icon menu-icon--particle" /></span>
                     </span>
                   )}
                   <SummonRarityBadge rarity={character.rarity} />

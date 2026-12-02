@@ -37,3 +37,16 @@
 先完成字形與陰影，再裁切邊框並驗證窄版；新增點陣母稿 1 件。
 
 [專屬框母稿](../concepts/observatory-summon-states/ssr-result-frame-ornate-source-v1.png) 取核可十抽稿的淡金屬色，加入四角鑽飾、深藍刻線與雙軌細邊。裁去外部透明空白，保留中央開窗與角光，輸出 `img/summon-result-frame-ssr-ornate.webp`。四側切線各 23%，顯示時保留 21–30 CSS px 的固定角件，只有四條邊沿各自方向伸縮。
+
+## 觀測粒子
+
+採用[方案 C](../concepts/observatory-summon-states/observation-particle-concepts-v1.png)。先生成透明單件母稿，裁切成正方形且保留少量透明邊，輸出共用圖示。沿用現有資源數值與存檔欄位。
+
+| 引用 | 版位與驗收 |
+| --- | --- |
+| 主選單、召喚餘額、單抽與十抽價格、戰鬥獎勵、GM | 沿用原圖示位置，寬高約 1em，檢查小尺寸的紫白光帶與價格、餘額的可讀性 |
+| 十抽溢出卡 | 數字左、粒子右，隨覆層淡入淡出，驗證 320×568 的雙欄畫面 |
+
+先換共用圖示及玩家介面名稱，再檢查各入口與既有存檔相容性。新增透明點陣母稿 1 件。
+
+[C 款單件母稿](../concepts/observatory-summon-states/observation-particle-c-source-v1.png) 保留青藍球緣和斜穿球心的紫白光帶，裁切為 `img/observation-particle.webp`，128×128 透明 WebP，由各畫面等比縮放。

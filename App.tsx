@@ -471,7 +471,7 @@ const App: React.FC = () => {
   };
 
   const resetGMSave = () => {
-    if (!isGMMode || !window.confirm('確定重置 GM 進度？這會清除 GM 的鑽石、角色、突破、戰績及教學進度，並結束目前的戰局。')) return;
+    if (!isGMMode || !window.confirm('確定重置 GM 進度？這會清除 GM 的觀測粒子、角色、突破、戰績及教學進度，並結束目前的戰局。')) return;
     try {
       localStorage.removeItem(SAVE_KEY);
     } catch {
@@ -543,7 +543,7 @@ const App: React.FC = () => {
               <div className="menu-content">
                 {menuOverlay !== 'summon' && menuOverlay !== 'roster' && (
                   <div className="menu-utility">
-                    <div className="menu-diamonds menu-frame" aria-label={`鑽石餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--diamond" aria-hidden="true" />{diamonds.toLocaleString()}</div>
+                    <div className="menu-diamonds menu-frame" aria-label={`觀測粒子餘額 ${diamonds.toLocaleString()}`}><span className="menu-icon menu-icon--particle" aria-hidden="true" />{diamonds.toLocaleString()}</div>
                     <div className="menu-utility-actions">
                       <button
                         type="button"
@@ -761,7 +761,7 @@ const App: React.FC = () => {
               <p className="text-white text-3xl font-mono mb-4">{score.toLocaleString()}</p>
               <div className="h-px bg-slate-800 w-full mb-4"></div>
               <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">獲得獎勵</p>
-              <div className="flex items-center justify-center gap-2 text-cyan-400 font-black text-2xl"><span>💎</span><span>+{Math.floor(score / DIAMOND_PER_SCORE)}</span></div>
+              <div className="flex items-center justify-center gap-2 text-cyan-400 font-black text-2xl"><span className="menu-icon menu-icon--particle" role="img" aria-label="觀測粒子" /><span>+{Math.floor(score / DIAMOND_PER_SCORE)}</span></div>
             </div>
             <div className="flex flex-col gap-3 w-full">
               <button disabled={bgMode === BackgroundMode.WARP} onClick={startGame} className="battle-dialog-action menu-raster-control menu-control menu-deploy">重新部署</button>

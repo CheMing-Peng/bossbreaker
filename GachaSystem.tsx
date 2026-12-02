@@ -332,11 +332,11 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
           <div className="summon-actions">
             <button type="button" disabled={diamonds < SUMMON_COST_SINGLE}
               className="archive-action menu-raster-control menu-control menu-secondary"
-              onClick={() => startSummon(1)}>單次觀測 <span>💎 {SUMMON_COST_SINGLE.toLocaleString()}</span></button>
+              onClick={() => startSummon(1)}>單次觀測 <span className="summon-cost"><span className="menu-icon menu-icon--particle" aria-hidden="true" />{SUMMON_COST_SINGLE.toLocaleString()}<span className="sr-only">觀測粒子</span></span></button>
             <button type="button" disabled={diamonds < SUMMON_COST_TEN}
               className="archive-action menu-raster-control menu-control menu-secondary"
-              onClick={() => startSummon(10)}>十連觀測 <span>💎 {SUMMON_COST_TEN.toLocaleString()}</span></button>
-            {diamonds < SUMMON_COST_SINGLE && <p>鑽石不足</p>}
+              onClick={() => startSummon(10)}>十連觀測 <span className="summon-cost"><span className="menu-icon menu-icon--particle" aria-hidden="true" />{SUMMON_COST_TEN.toLocaleString()}<span className="sr-only">觀測粒子</span></span></button>
+            {diamonds < SUMMON_COST_SINGLE && <p>觀測粒子不足</p>}
           </div>
         </div>
       )}
