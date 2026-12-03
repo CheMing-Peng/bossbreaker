@@ -35,7 +35,6 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const transitionTimer = useRef<number | null>(null);
   const pullStarted = useRef(false);
   const finished = useRef(false);
-  const usedFirstSkip = useRef(false);
   const revealPressed = useRef(false);
   const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
   const [state, setState] = useState<GachaState>(GachaState.IDLE);
@@ -141,15 +140,13 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
 
   const skip = () => {
     if (finished.current) return;
-    const newSsrIndex = resultsQueue.findIndex(result => result.isNew && result.rarity === 'SSR');
-    const passedNewSsrQuote = state === GachaState.SHOWCASE &&
-      (currentIndex > newSsrIndex || (currentIndex === newSsrIndex && !quote));
-    if (usedFirstSkip.current || newSsrIndex === -1 || passedNewSsrQuote) {
+    const lastReachedIndex = state === GachaState.SHOWCASE ? currentIndex : -1;
+    const newSsrIndex = resultsQueue.findIndex((result, index) =>
+      index > lastReachedIndex && result.isNew && result.rarity === 'SSR');
+    if (newSsrIndex === -1) {
       finish(true);
       return;
     }
-    usedFirstSkip.current = true;
-    if (state === GachaState.SHOWCASE && currentIndex === newSsrIndex && quote) return;
     if (transitionTimer.current !== null) {
       window.clearTimeout(transitionTimer.current);
       transitionTimer.current = null;
