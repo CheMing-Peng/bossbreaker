@@ -142,7 +142,9 @@ const GachaSystem: React.FC<GachaSystemProps> = ({ onSummonTrigger, diamonds, on
   const skip = () => {
     if (finished.current) return;
     const newSsrIndex = resultsQueue.findIndex(result => result.isNew && result.rarity === 'SSR');
-    if (usedFirstSkip.current || newSsrIndex === -1) {
+    const passedNewSsrQuote = state === GachaState.SHOWCASE &&
+      (currentIndex > newSsrIndex || (currentIndex === newSsrIndex && !quote));
+    if (usedFirstSkip.current || newSsrIndex === -1 || passedNewSsrQuote) {
       finish(true);
       return;
     }
